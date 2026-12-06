@@ -136,30 +136,32 @@
   .gb-item .tx{margin-top:.3rem;font-size:1.08rem;white-space:pre-wrap;word-break:break-word}
   .gb-empty,.gb-note{margin-top:1rem;font-size:1rem;color:var(--sub)}
 
-  /* 첫 화면: 봉투를 눌러 여는 느낌 (누르는 순간 음악도 시작) */
-  #open{position:fixed;inset:0;z-index:80;background:#f3ecdf;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.5rem;padding:1.4rem;text-align:center;cursor:pointer;transition:opacity .7s 1.15s}
-  #open .top{font-family:var(--serif);line-height:1.6}
-  #open .top small{display:block;font-size:1.05rem;color:var(--point);letter-spacing:.3em;margin-right:-.3em}
-  #open .top b{font-size:1.75rem}
-  #open .top b span{color:var(--point);font-size:1.15rem;margin:0 .45rem}
-  .env{position:relative;width:min(80vw,310px);aspect-ratio:3/2;perspective:900px;filter:drop-shadow(0 10px 18px rgba(80,55,30,.22))}
-  .env>*{position:absolute}
-  .env .back{inset:0;background:#dfcfb4;border-radius:8px}
-  .env .card{left:7%;right:7%;top:7%;bottom:7%;background:#fffdf8;border-radius:4px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:9%;font-family:var(--serif);font-size:1rem;color:var(--sub);line-height:1.6;transition:transform .95s .4s cubic-bezier(.2,.7,.2,1)}
-  .env .card b{color:var(--ink);font-size:1.1rem}
-  .env .front{inset:0;background:#f1e5d0;border-radius:8px;clip-path:polygon(0 0,50% 56%,100% 0,100% 100%,0 100%);z-index:2}
-  .env .front::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(120,85,50,.10))}
-  .env .flap{left:0;right:0;top:0;height:60%;background:#e8d8bc;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;z-index:3;transition:transform .6s ease-in,z-index 0s .3s;border-radius:8px 8px 0 0}
-  .env .seal{left:50%;top:60%;width:58px;height:58px;margin:-34px 0 0 -29px;border-radius:50%;z-index:4;background:radial-gradient(circle at 35% 30%,#b9824f,#7a4b2a 70%);color:#fbeedb;font-size:1.5rem;line-height:58px;box-shadow:0 2px 5px rgba(60,35,15,.35),inset 0 0 0 3px rgba(255,255,255,.14);transition:opacity .3s,transform .3s}
-  #open .go{display:flex;align-items:center;justify-content:center;min-height:3.6rem;width:min(80vw,310px);border-radius:12px;border:0;background:var(--btn);color:#fff;font-size:1.25rem;animation:nudge 1.8s ease-in-out infinite}
-  #open .tip{font-size:1rem;color:var(--sub);margin-top:-.7rem}
-  @keyframes nudge{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
-  #open.opening .flap{transform:rotateX(180deg);z-index:0}
-  #open.opening .seal{opacity:0;transform:scale(.7)}
-  #open.opening .card{transform:translateY(-58%)}
-  #open.opening .go{animation:none;opacity:.5}
-  #open.opening{opacity:0;pointer-events:none}
-  @media (prefers-reduced-motion:reduce){ #open{transition:opacity .3s} #open .go{animation:none} .env .card,.env .flap{transition:none} }
+  /* 첫 화면: 남색 바탕에 금박 글씨의 초대장 표지. 누르면 가운데가 갈라지며 양쪽으로 열린다(누르는 순간 음악 시작) */
+  #open{--u:min(1rem,3.05vh);position:fixed;inset:0;z-index:80;cursor:pointer;perspective:1500px;overflow:hidden;--gold:#d9c08a;--ivory:#f5ecd9}
+  #open .door{position:absolute;top:0;bottom:0;width:50.2%;background:
+      radial-gradient(120% 80% at 50% 38%,rgba(255,255,255,.055),transparent 60%),
+      linear-gradient(180deg,#121c31,#0b1220);
+    transition:transform 1.35s cubic-bezier(.6,.05,.25,1) .35s;backface-visibility:hidden}
+  #open .door.l{left:0;transform-origin:left center;box-shadow:inset -1px 0 0 rgba(217,192,138,.0)}
+  #open .door.r{right:0;transform-origin:right center}
+  #open .face{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(2.6*var(--u)) calc(1.6*var(--u));text-align:center;color:var(--ivory);font-family:var(--serif);transition:opacity .45s}
+  #open .face::before,#open .face::after{content:'';position:absolute;pointer-events:none;border:1px solid var(--gold)}
+  #open .face::before{inset:14px;opacity:.75}
+  #open .face::after{inset:20px;opacity:.28}
+  #open .kicker{font-size:calc(1*var(--u));color:var(--gold);letter-spacing:.55em;margin-right:-.55em}
+  #open .rule{width:1px;height:calc(2.6*var(--u));background:linear-gradient(var(--gold),transparent);margin:calc(1.1*var(--u)) 0 calc(1.3*var(--u));opacity:.8}
+  #open .nm{font-size:calc(2*var(--u));font-weight:700;letter-spacing:.08em;line-height:1.5}
+  #open .nm i{display:block;font-style:normal;font-size:calc(1*var(--u));color:var(--gold);letter-spacing:0;line-height:1.9;font-weight:400}
+  #open .dt{margin-top:calc(1.4*var(--u));font-size:calc(1.08*var(--u));line-height:1.8;color:#d8d2c4}
+  #open .dt b{display:block;font-weight:400;color:var(--gold)}
+  #open .go{margin-top:calc(2.4*var(--u));display:flex;align-items:center;justify-content:center;min-height:calc(3.5*var(--u));width:min(74vw,290px);border:1px solid var(--gold);background:linear-gradient(180deg,#e3cd9c,#c9ad73);color:#1a1408;font-family:var(--serif);font-weight:700;font-size:calc(1.2*var(--u));letter-spacing:.18em;text-indent:.18em;border-radius:2px;box-shadow:0 0 0 0 rgba(217,192,138,.45);animation:glow 2.6s ease-in-out infinite}
+  #open .tip{margin-top:calc(.9*var(--u));font-family:var(--sans);font-size:calc(.98*var(--u));color:#aab1c2}
+  @keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(217,192,138,.0)}50%{box-shadow:0 0 0 9px rgba(217,192,138,.13)}}
+  #open.opening{pointer-events:none}
+  #open.opening .face{opacity:0}
+  #open.opening .door.l{transform:rotateY(-108deg)}
+  #open.opening .door.r{transform:rotateY(108deg)}
+  @media (prefers-reduced-motion:reduce){ #open .door{transition:opacity .4s} #open.opening .door{transform:none;opacity:0} #open .go{animation:none} }
 
   footer{padding:2.2rem 1.3rem calc(2.6rem + env(safe-area-inset-bottom));text-align:center;border-top:1px solid var(--line);font-family:var(--serif);font-size:1.05rem;color:var(--sub)}
   #toast{position:fixed;left:50%;bottom:calc(1.6rem + env(safe-area-inset-bottom));transform:translateX(-50%);max-width:90%;background:#1d1b18;color:#fff;padding:.9rem 1.3rem;border-radius:12px;font-size:1.08rem;opacity:0;pointer-events:none;transition:opacity .2s;z-index:60;text-align:center}
@@ -167,18 +169,17 @@
 </style>
 </head>
 <body>
-<!-- 첫 화면: 봉투 -->
+<!-- 첫 화면: 초대장 표지 -->
 <div id="open" role="button" tabindex="0" aria-label="청첩장 열기">
-  <div class="top"><small>결혼합니다</small><b id="opNames"></b></div>
-  <div class="env" aria-hidden="true">
-    <div class="back"></div>
-    <div class="card"><span id="opDate"></span><b id="opPlace"></b></div>
-    <div class="front"></div>
-    <div class="flap"></div>
-    <div class="seal">♥</div>
+  <div class="door l"></div><div class="door r"></div>
+  <div class="face">
+    <div class="kicker">초대합니다</div>
+    <div class="rule"></div>
+    <div class="nm" id="opNames"></div>
+    <div class="dt"><b id="opDate"></b><span id="opPlace"></span></div>
+    <div class="go">청첩장 열기</div>
+    <div class="tip">화면을 눌러 주세요</div>
   </div>
-  <div class="go">청첩장 열기</div>
-  <div class="tip">화면을 눌러 주세요</div>
 </div>
 <div class="app">
 
@@ -556,17 +557,17 @@ $('#shareBtn').onclick = async ()=>{
 
 $('#foot').textContent = `${g.name} · ${b.name} 올림`;
 
-/* ── 첫 화면: 누르면 봉투가 열리고 음악이 시작된다 ── */
+/* ── 첫 화면: 누르면 표지가 양쪽으로 열리고 음악이 시작된다 ── */
 (function(){
   const o=$('#open'); let done=false;
-  $('#opNames').innerHTML=`${g.name}<span>♥</span>${b.name}`; $('#opDate').textContent=`${Y}년 ${M+1}월 ${DT}일 ${WD}요일`; $('#opPlace').textContent=timeTx;
+  $('#opNames').innerHTML=`${g.name}<i>그리고</i>${b.name}`; $('#opDate').textContent=`${dateTx} ${timeTx}`; $('#opPlace').textContent=v.name;
   document.documentElement.style.overflow='hidden'; scrollTo(0,0);
   function open(){
     if(done) return; done=true;
     if(CONFIG.bgm) $('#bgm').play().catch(()=>{});          // 누르는 동작 안에서 시작해야 브라우저가 허용
     o.classList.add('opening'); document.documentElement.style.overflow='';
-    setTimeout(dotReveal, reduced?0:1100);                   // 봉투가 걷힐 때 사진이 나타나기 시작
-    setTimeout(()=>o.remove(), reduced?400:2000);
+    setTimeout(dotReveal, reduced?0:900);                    // 표지가 열릴 때 사진이 나타나기 시작
+    setTimeout(()=>o.remove(), reduced?500:1900);
   }
   o.addEventListener('click',open);
   o.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); open(); } });
