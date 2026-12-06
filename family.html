@@ -86,6 +86,19 @@
   /* 오시는 길 */
   .addr{font-size:1.15rem;line-height:1.7}
   .addr b{display:block;font-family:var(--serif);font-size:1.3rem;margin-bottom:.2rem}
+  /* 약도: 밝은 종이 지도풍, 글자는 크게·한글로 */
+  .smap{display:block;width:100%;height:auto;margin-top:1.1rem;border-radius:14px;border:1px solid var(--line);background:#efe6d3}
+  .smap .minor{stroke:#fbf7ee;stroke-width:7;stroke-linecap:round;fill:none}
+  .smap .road{stroke:#fffdf8;stroke-width:22;stroke-linecap:round;fill:none}
+  .smap .edge{stroke:#d9cdb4;stroke-width:24;stroke-linecap:round;fill:none}
+  .smap text{font-family:var(--sans);fill:var(--sub);font-size:14px;text-anchor:middle}
+  .smap .lm{fill:#e2d6bd;stroke:#cfc1a3}
+  .smap .big{font-size:16px;font-weight:700;fill:var(--ink)}
+  .smap .route{stroke:var(--point);stroke-width:4;stroke-dasharray:2 9;stroke-linecap:round;fill:none}
+  .smap .walk{font-size:16px;font-weight:700;fill:var(--point);text-anchor:end}
+  .smap .exit rect{fill:var(--point)} .smap .exit text{fill:#fff;font-size:15px;font-weight:700}
+  .smap .tag rect{fill:var(--btn)} .smap .tag text{fill:#fff;font-size:16px;font-weight:700}
+  .smap .pin{fill:var(--point);stroke:#fff;stroke-width:3.5}
   .way{margin-top:1.3rem;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:.4rem 1rem}
   .way div{padding:.85rem 0;font-size:1.05rem}
   .way div+div{border-top:1px solid var(--line)}
@@ -224,6 +237,21 @@
   <section>
     <h2>오시는 길</h2>
     <div class="addr"><b id="aName"></b><span id="aAddr"></span></div>
+    <svg class="smap" viewBox="0 0 384 276" role="img" aria-label="약도: 건대입구역 5번 출구에서 능동로를 따라 걸어서 3분, 롯데백화점 스타시티 맞은편 하우스오브더라움">
+      <g class="minor"><path d="M0 132 L150 116"/><path d="M0 222 L140 206"/><path d="M52 76 L28 276"/><path d="M118 64 L96 276"/></g>
+      <path class="edge" d="M0 86 L384 30"/><path class="edge" d="M236 0 L200 276"/>
+      <path class="road" d="M0 86 L384 30"/><path class="road" d="M236 0 L200 276"/>
+      <text x="318" y="24" transform="rotate(-8.3 318 24)">아차산로</text>
+      <text x="238" y="262">능동로</text>
+      <rect class="lm" x="254" y="84" width="116" height="100" rx="8"/>
+      <text x="312" y="130">롯데백화점</text><text x="312" y="150">스타시티</text>
+      <path class="route" d="M212 74 L201 190"/>
+      <text class="walk" x="192" y="136">걸어서 3분</text>
+      <text class="big" x="100" y="36">건대입구역</text><text x="100" y="56">2호선 · 7호선</text>
+      <g class="exit"><rect x="176" y="40" width="72" height="28" rx="6"/><text x="212" y="59">5번 출구</text></g>
+      <g class="tag"><rect x="18" y="182" width="162" height="38" rx="8"/><text x="99" y="207">하우스오브더라움</text></g>
+      <circle class="pin" cx="200" cy="201" r="10"/>
+    </svg>
     <div class="btns">
       <a class="btn" id="mapNaver" target="_blank" rel="noopener">네이버 지도로 길 찾기</a>
       <a class="btn" id="mapKakao" target="_blank" rel="noopener">카카오맵으로 길 찾기</a>
