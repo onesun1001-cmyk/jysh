@@ -150,8 +150,8 @@
   #open .face::after{inset:20px;opacity:.28}
   #open .kicker{font-size:calc(1*var(--u));color:var(--gold);letter-spacing:.55em;margin-right:-.55em}
   #open .rule{width:1px;height:calc(2.6*var(--u));background:linear-gradient(var(--gold),transparent);margin:calc(1.1*var(--u)) 0 calc(1.3*var(--u));opacity:.8}
-  #open .nm{font-size:calc(2*var(--u));font-weight:700;letter-spacing:.08em;line-height:1.5}
-  #open .nm i{display:block;font-style:normal;font-size:calc(1*var(--u));color:var(--gold);letter-spacing:0;line-height:1.9;font-weight:400}
+  #open .nm{font-size:calc(1.95*var(--u));font-weight:700;letter-spacing:.06em;line-height:1.5;white-space:nowrap}
+  #open .nm svg{width:.62em;height:.62em;fill:var(--gold);margin:0 .5em;vertical-align:.04em}
   #open .dt{margin-top:calc(1.4*var(--u));font-size:calc(1.08*var(--u));line-height:1.8;color:#d8d2c4}
   #open .dt b{display:block;font-weight:400;color:var(--gold)}
   #open .go{margin-top:calc(2.4*var(--u));display:flex;align-items:center;justify-content:center;min-height:calc(3.5*var(--u));width:min(74vw,290px);border:1px solid var(--gold);background:linear-gradient(180deg,#e3cd9c,#c9ad73);color:#1a1408;font-family:var(--serif);font-weight:700;font-size:calc(1.2*var(--u));letter-spacing:.18em;text-indent:.18em;border-radius:2px;box-shadow:0 0 0 0 rgba(217,192,138,.45);animation:glow 2.6s ease-in-out infinite}
@@ -560,7 +560,7 @@ $('#foot').textContent = `${g.name} · ${b.name} 올림`;
 /* ── 첫 화면: 누르면 표지가 양쪽으로 열리고 음악이 시작된다 ── */
 (function(){
   const o=$('#open'); let done=false;
-  $('#opNames').innerHTML=`${g.name}<i>그리고</i>${b.name}`; $('#opDate').textContent=`${dateTx} ${timeTx}`; $('#opPlace').textContent=v.name;
+  $('#opNames').innerHTML=`${g.name}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-10-9.3C.3 8.4 2 4.5 5.8 4.5c2.2 0 3.9 1.2 6.2 3.6 2.3-2.4 4-3.6 6.2-3.6C22 4.5 23.7 8.4 22 11.7 19.5 16.4 12 21 12 21z"/></svg>${b.name}`; $('#opDate').textContent=`${dateTx} ${timeTx}`; $('#opPlace').textContent=v.name;
   document.documentElement.style.overflow='hidden'; scrollTo(0,0);
   function open(){
     if(done) return; done=true;
