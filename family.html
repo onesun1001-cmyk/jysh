@@ -22,7 +22,7 @@
    * 어르신용 청첩장 — 원칙
    *  · 열자마자 내용이 보인다 (오프닝·지문·터미널 없음)
    *  · 글자는 크고 진하게, 버튼은 크게, 영어·전문용어 없음
-   *  · 움직이는 효과와 자동 재생 없음
+   *  · 음악은 기본으로 켜지고, 맨 위 버튼으로 끌 수 있다
    *  크기는 모두 rem 기준이라 "글자 크게" 버튼으로 한 번에 커진다.
    */
   :root{ --bg:#faf7f1; --card:#ffffff; --ink:#1d1b18; --sub:#4d483f; --line:#ddd5c6; --point:#7a4b2a; --btn:#3b2a1c; --serif:'Gowun Batang','Nanum Myeongjo',serif; --sans:'Gowun Dodum','Apple SD Gothic Neo','Malgun Gothic',sans-serif }
@@ -292,7 +292,7 @@ const CONFIG = {
              { who: '신부 어머니 이혜란', bank: '○○은행', num: '000-0000-0000-00' } ],
   },
 
-  bgm: 'audio/bgm-calm.mp3',                  // 비워두면 음악 버튼이 숨겨집니다. 자동 재생은 하지 않습니다.
+  bgm: 'audio/bgm-calm.mp3',                  // 비워두면 음악 없음. 기본으로 켜지며(첫 터치 때 시작) 버튼으로 끌 수 있습니다.
   bgmVolume: 0.5,
 
   // 젊은 하객용(index.html)과 같은 방명록을 함께 씁니다.
@@ -498,13 +498,23 @@ $('#shareBtn').onclick = async ()=>{
   btn.onclick=()=>{ on=!on; set(on); try{ localStorage.setItem(KEY,on?'1':'0'); }catch(e){} };
 })();
 
-/* ── 음악: 누를 때만 재생 ── */
+/* ── 음악: 기본으로 켜짐 ──
+   브라우저는 소리 나는 자동 재생을 막으므로, 열자마자 한 번 시도하고
+   막히면 화면을 처음 누르는 순간 시작한다. 하객이 직접 끈 뒤에는 다시 켜지 않는다. */
 (function(){
   if(!CONFIG.bgm) return;
   const a=$('#bgm'), btn=$('#bgmBtn'); btn.hidden=false; a.src=CONFIG.bgm; a.volume=CONFIG.bgmVolume;
-  const set=on=>{ btn.setAttribute('aria-pressed',on); btn.textContent=on?'♪ 음악 끄기':'♪ 음악 듣기'; };
-  btn.onclick=()=>{ if(a.paused){ a.play().then(()=>set(true)).catch(()=>toast('음악을 재생하지 못했습니다')); } else { a.pause(); set(false); } };
-  document.addEventListener('visibilitychange',()=>{ if(document.hidden&&!a.paused){ a.pause(); set(false); } });
+  let userOff=false;
+  const set=()=>{ const on=!a.paused; btn.setAttribute('aria-pressed',on); btn.textContent=on?'♪ 음악 끄기':'♪ 음악 듣기'; };
+  a.addEventListener('play',set); a.addEventListener('pause',set); set();
+  const EV=['pointerup','touchend','click','keydown'];
+  const auto=()=>{ if(userOff||!a.paused) return; a.play().then(()=>EV.forEach(e=>removeEventListener(e,auto,true))).catch(()=>{}); };
+  EV.forEach(e=>addEventListener(e,auto,true));
+  auto();
+  btn.onclick=()=>{ if(a.paused){ userOff=false; a.play().catch(()=>toast('음악을 재생하지 못했습니다')); } else { userOff=true; a.pause(); } };
+  // 다른 앱으로 나가면 멈추고, 돌아오면 (직접 끄지 않았다면) 이어서 재생
+  let wasOn=false;
+  document.addEventListener('visibilitychange',()=>{ if(document.hidden){ wasOn=!a.paused; a.pause(); } else if(wasOn&&!userOff){ a.play().catch(()=>{}); } });
 })();
 
 $('#foot').textContent = `${g.name} · ${b.name} 올림`;
