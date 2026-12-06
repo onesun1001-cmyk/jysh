@@ -373,6 +373,10 @@ const CONFIG = {
 };
 /* ═════════════════════════════════ */
 
+// 뒤로 가기 등으로 '이전 화면 그대로' 복원되면(아이폰 사파리에서 흔함) 오프닝과 사진 효과가 건너뛰어지므로 새로 불러온다
+addEventListener('pageshow',e=>{ if(e.persisted) location.reload(); });
+// 다시 들어왔을 때 브라우저가 예전 스크롤 위치로 내려 보내면 맨 위의 사진 효과를 못 보게 되므로, 항상 맨 위에서 시작
+try{ history.scrollRestoration='manual'; }catch(e){}
 const $ = s => document.querySelector(s);
 const pad = n => String(n).padStart(2,'0');
 const g = CONFIG.groom, b = CONFIG.bride, v = CONFIG.venue;
@@ -432,7 +436,12 @@ function dotReveal(){
       if(p<1.25) requestAnimationFrame(frame); else finish();
     })(t0);
   };
-  heroImg.complete && heroImg.naturalWidth ? run() : (heroImg.onload=run, heroImg.onerror=finish);
+  // 사진이 '받아지고 그릴 준비까지 끝난' 뒤에 시작. (아이폰 사파리는 캐시된 사진에서 complete/onload 순서가 달라
+  // 효과가 건너뛰어질 수 있어, 순서에 의존하지 않는 decode()를 우선 사용)
+  let started=false; const go=()=>{ if(started) return; started=true; heroImg.naturalWidth ? run() : finish(); };
+  if(heroImg.decode) heroImg.decode().then(go,go);
+  else if(heroImg.complete) go(); else { heroImg.onload=go; heroImg.onerror=go; }
+  setTimeout(go,4000);                                         // 어떤 경우에도 4초 안에는 사진이 보이도록
 }
 
 /* ── Hero: 눈 내리기 (2월 예식) ── */
@@ -611,7 +620,7 @@ $('#foot').textContent = `${g.name} · ${b.name} 올림`;
   function open(){
     if(done) return; done=true;
     if(CONFIG.bgm) $('#bgm').play().catch(()=>{});          // 누르는 동작 안에서 시작해야 브라우저가 허용
-    o.classList.add('opening'); document.documentElement.style.overflow='';
+    o.classList.add('opening'); document.documentElement.style.overflow=''; scrollTo(0,0);
     setTimeout(dotReveal, reduced?0:900);                    // 표지가 열릴 때 사진이 나타나기 시작
     setTimeout(()=>o.remove(), reduced?500:1900);
   }
