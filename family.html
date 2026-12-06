@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>박상현 ♥ 윤지윤 결혼합니다</title>
+<meta name="description" content="2027년 2월 13일 토요일 낮 12시 · 하우스오브더라움">
+<meta property="og:title" content="박상현 ♥ 윤지윤 결혼합니다">
+<meta property="og:description" content="2027년 2월 13일 토요일 낮 12시 · 하우스오브더라움">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://onesun1001-cmyk.github.io/jysh/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!-- 도메인을 바꾸면 og:image 주소도 함께 바꿔야 합니다 -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+  /*
+   * 어르신용 청첩장 — 원칙
+   *  · 열자마자 내용이 보인다 (오프닝·지문·터미널 없음)
+   *  · 글자는 크고 진하게, 버튼은 크게, 영어·전문용어 없음
+   *  · 움직이는 효과와 자동 재생 없음
+   *  크기는 모두 rem 기준이라 "글자 크게" 버튼으로 한 번에 커진다.
+   */
+  :root{ --bg:#faf7f1; --card:#ffffff; --ink:#1d1b18; --sub:#4d483f; --line:#ddd5c6; --point:#7a4b2a; --btn:#3b2a1c; --serif:'Gowun Batang','Nanum Myeongjo',serif; --sans:'Gowun Dodum','Apple SD Gothic Neo','Malgun Gothic',sans-serif }
+  html{font-size:18px;-webkit-text-size-adjust:100%}
+  html.big{font-size:21.5px}
+  *{box-sizing:border-box;margin:0;padding:0}
+  [hidden]{display:none!important}
+  body{background:#ece6da;color:var(--ink);font-family:var(--sans);line-height:1.8;word-break:keep-all;overflow-wrap:anywhere}
+  .app{max-width:480px;margin:0 auto;background:var(--bg);min-height:100vh}
+  img{display:block;max-width:100%}
+  button,a.btn{font-family:var(--sans);font-size:1rem;cursor:pointer}
+
+  /* 상단 도구: 글자 크게 / 음악 */
+  .tools{display:flex;gap:8px;justify-content:flex-end;padding:10px 14px;background:var(--bg)}
+  .tools button{border:1.5px solid var(--btn);background:#fff;color:var(--btn);border-radius:999px;padding:.45rem .95rem;font-size:.9rem;min-height:44px}
+  .tools button[aria-pressed="true"]{background:var(--btn);color:#fff}
+
+  section{padding:2.6rem 1.3rem;text-align:center;border-top:1px solid var(--line)}
+  h2{font-family:var(--serif);font-size:1.45rem;font-weight:700;color:var(--point);margin-bottom:1.2rem}
+  h2::after{content:'';display:block;width:2.2rem;height:2px;background:var(--point);opacity:.45;margin:.7rem auto 0}
+
+  /* 표지 */
+  .cover{padding:0 0 2.4rem;border-top:0}
+  .cover img{width:100%;aspect-ratio:2/3;object-fit:cover;object-position:center 22%}
+  .cover .names{font-family:var(--serif);font-size:1.9rem;font-weight:700;margin-top:1.6rem;letter-spacing:.04em}
+  .cover .names span{color:var(--point);font-size:1.2rem;margin:0 .5rem;vertical-align:.15em}
+  .cover .when{margin-top:.9rem;font-size:1.15rem;line-height:1.7}
+  .cover .when b{display:block;font-family:var(--serif);font-size:1.3rem}
+
+  /* 인사말 */
+  .greet p{font-family:var(--serif);font-size:1.12rem;line-height:2.15}
+  .parents{margin-top:1.8rem;padding-top:1.5rem;border-top:1px dashed var(--line);font-family:var(--serif);font-size:1.12rem;line-height:2.2}
+  .parents small{font-size:.95rem;color:var(--sub);margin:0 .25rem}
+  .parents b{font-size:1.25rem}
+
+  /* 예식 안내 */
+  .info{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1.2rem 1rem;text-align:left}
+  .info dl{display:grid;grid-template-columns:3.6rem minmax(0,1fr);row-gap:.7rem;font-size:1.08rem}
+  .info dt{color:var(--point);font-weight:700}
+  .info dd b{font-size:1.18rem}
+  .dday{margin-top:1.1rem;font-size:1.08rem;color:var(--sub)}
+  .dday b{color:var(--point);font-size:1.3rem}
+  table.cal{width:100%;table-layout:fixed;margin-top:1.3rem;border-collapse:collapse;font-size:1rem;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  table.cal caption{font-family:var(--serif);font-weight:700;font-size:1.15rem;padding:.7rem 0}
+  table.cal th{padding:.45rem 0;color:var(--sub);font-weight:400;border-bottom:1px solid var(--line)}
+  table.cal td{padding:.5rem 0;height:2.7rem}
+  table.cal .sun{color:#b3261e} table.cal .sat{color:#1f4f9c}
+  table.cal td.on span{display:inline-block;width:2.3rem;height:2.3rem;line-height:2.3rem;border-radius:50%;background:var(--point);color:#fff;font-weight:700}
+
+  /* 큰 버튼 */
+  .btns{display:grid;gap:.7rem;margin-top:1.1rem}
+  .btns.two{grid-template-columns:1fr 1fr}
+  .btn{display:flex;align-items:center;justify-content:center;gap:.4rem;min-height:3.4rem;padding:.6rem .8rem;border-radius:12px;border:0;background:var(--btn);color:#fff;font-size:1.1rem;text-decoration:none;line-height:1.3}
+  .btn.line{background:#fff;color:var(--btn);border:1.5px solid var(--btn)}
+  .btn:active{opacity:.75}
+
+  /* 오시는 길 */
+  .addr{font-size:1.15rem;line-height:1.7}
+  .addr b{display:block;font-family:var(--serif);font-size:1.3rem;margin-bottom:.2rem}
+  .way{margin-top:1.3rem;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:.4rem 1rem}
+  .way div{padding:.85rem 0;font-size:1.05rem}
+  .way div+div{border-top:1px solid var(--line)}
+  .way b{display:block;color:var(--point)}
+
+  /* 사진 */
+  .photos{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .photos button{border:0;padding:0;background:#e4dccd;border-radius:8px;overflow:hidden;aspect-ratio:3/4}
+  .photos img{width:100%;height:100%;object-fit:cover}
+  .hint{margin-top:.9rem;font-size:.95rem;color:var(--sub)}
+  .viewer{position:fixed;inset:0;z-index:50;background:#111;display:flex;flex-direction:column}
+  .viewer .pic{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+  .viewer img{max-width:100%;max-height:100%;object-fit:contain}
+  .viewer .bar{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:10px 10px calc(10px + env(safe-area-inset-bottom))}
+  .viewer .bar button{min-height:3.4rem;border-radius:12px;border:1.5px solid #fff;background:#111;color:#fff;font-size:1.1rem}
+  .viewer .bar .close{background:#fff;color:#111}
+  .viewer .cnt{color:#ddd;text-align:center;padding:.5rem 0 0;font-size:1rem}
+
+  /* 연락처 */
+  .person{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1.1rem 1rem}
+  .person+.person{margin-top:.9rem}
+  .person .nm{font-family:var(--serif);font-size:1.25rem;font-weight:700}
+  .person .nm small{font-family:var(--sans);font-weight:400;font-size:.95rem;color:var(--point);margin-right:.5rem}
+  .person .btns{margin-top:.8rem}
+
+  /* 마음 전하실 곳 */
+  .gift p{font-size:1.02rem;color:var(--sub);margin-bottom:1.1rem}
+  details.acc{background:var(--card);border:1px solid var(--line);border-radius:14px;text-align:left;overflow:hidden}
+  details.acc+details.acc{margin-top:.9rem}
+  details.acc summary{list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:3.6rem;padding:.8rem 1.1rem;font-size:1.15rem;font-weight:700;cursor:pointer}
+  details.acc summary::-webkit-details-marker{display:none}
+  details.acc summary::after{content:'눌러서 보기 ▼';font-weight:400;font-size:.95rem;color:var(--point)}
+  details.acc[open] summary::after{content:'접기 ▲'}
+  .acc .row{border-top:1px solid var(--line);padding:1rem 1.1rem}
+  .acc .who{font-size:1rem;color:var(--sub)}
+  .acc .num{font-size:1.25rem;font-weight:700;letter-spacing:.02em;margin:.15rem 0 .7rem;word-break:break-all}
+  .acc .btn{min-height:3rem;width:100%}
+
+  /* 축하 글 */
+  .gb-form{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1rem;text-align:left}
+  .gb-form label{display:block;font-size:1rem;color:var(--sub);margin:.2rem 0 .3rem}
+  .gb-form input[type=text],.gb-form textarea{width:100%;font-family:var(--sans);font-size:1.1rem;color:var(--ink);padding:.75rem .85rem;border:1.5px solid #b9b0a0;border-radius:10px;background:#fff;margin-bottom:.8rem}
+  .gb-form textarea{min-height:7rem;resize:vertical;line-height:1.6}
+  .gb-form input:focus,.gb-form textarea:focus{outline:3px solid rgba(122,75,42,.3);border-color:var(--point)}
+  .gb-item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1rem 1.1rem;text-align:left;margin-top:.8rem}
+  .gb-item .nm{font-weight:700;font-size:1.1rem}
+  .gb-item .tm{font-size:.9rem;color:var(--sub);margin-left:.5rem}
+  .gb-item .tx{margin-top:.3rem;font-size:1.08rem;white-space:pre-wrap;word-break:break-word}
+  .gb-empty,.gb-note{margin-top:1rem;font-size:1rem;color:var(--sub)}
+
+  footer{padding:2.2rem 1.3rem calc(2.6rem + env(safe-area-inset-bottom));text-align:center;border-top:1px solid var(--line);font-family:var(--serif);font-size:1.05rem;color:var(--sub)}
+  #toast{position:fixed;left:50%;bottom:calc(1.6rem + env(safe-area-inset-bottom));transform:translateX(-50%);max-width:90%;background:#1d1b18;color:#fff;padding:.9rem 1.3rem;border-radius:12px;font-size:1.08rem;opacity:0;pointer-events:none;transition:opacity .2s;z-index:60;text-align:center}
+  #toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="tools">
+    <button type="button" id="bigBtn" aria-pressed="false">가 글자 크게</button>
+    <button type="button" id="bgmBtn" aria-pressed="false" hidden>♪ 음악 듣기</button>
+  </div>
+
+  <!-- 표지 -->
+  <section class="cover">
+    <img id="mainPhoto" alt="신랑 신부 사진">
+    <div class="names" id="names"></div>
+    <div class="when"><b id="whenTx"></b><span id="whereTx"></span></div>
+  </section>
+
+  <!-- 인사말 -->
+  <section class="greet">
+    <h2>모시는 글</h2>
+    <p id="greeting"></p>
+    <div class="parents" id="parents"></div>
+  </section>
+
+  <!-- 예식 안내 -->
+  <section>
+    <h2>예식 안내</h2>
+    <div class="info"><dl>
+      <dt>날짜</dt><dd><b id="iDate"></b></dd>
+      <dt>시간</dt><dd><b id="iTime"></b></dd>
+      <dt>장소</dt><dd><b id="iPlace"></b></dd>
+    </dl></div>
+    <div class="dday" id="dday"></div>
+    <table class="cal" id="cal"></table>
+  </section>
+
+  <!-- 오시는 길 -->
+  <section>
+    <h2>오시는 길</h2>
+    <div class="addr"><b id="aName"></b><span id="aAddr"></span></div>
+    <div class="btns">
+      <a class="btn" id="mapNaver" target="_blank" rel="noopener">네이버 지도로 길 찾기</a>
+      <a class="btn" id="mapKakao" target="_blank" rel="noopener">카카오맵으로 길 찾기</a>
+      <button class="btn line" type="button" id="addrCopy">주소 복사하기</button>
+    </div>
+    <div class="way" id="way"></div>
+  </section>
+
+  <!-- 사진 -->
+  <section>
+    <h2>사진</h2>
+    <div class="photos" id="photos"></div>
+    <div class="hint">사진을 누르면 크게 볼 수 있습니다.</div>
+  </section>
+
+  <!-- 연락처 -->
+  <section>
+    <h2>연락처</h2>
+    <div id="contacts"></div>
+  </section>
+
+  <!-- 마음 전하실 곳 -->
+  <section class="gift">
+    <h2>마음 전하실 곳</h2>
+    <p>참석이 어려우신 분들을 위해 계좌번호를 적어 둡니다.</p>
+    <div id="accounts"></div>
+  </section>
+
+  <!-- 축하 글 -->
+  <section>
+    <h2>축하 글 남기기</h2>
+    <form class="gb-form" id="gbForm" autocomplete="off">
+      <label for="gbName">이름</label>
+      <input id="gbName" type="text" maxlength="20" required>
+      <label for="gbMsg">축하 글</label>
+      <textarea id="gbMsg" maxlength="300" required></textarea>
+      <input id="gbHp" type="text" name="website" tabindex="-1" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+      <button class="btn" id="gbSend" type="submit" style="width:100%">축하 글 올리기</button>
+    </form>
+    <div class="gb-note" id="gbNote" hidden></div>
+    <div id="gbList"></div>
+    <div class="btns"><button class="btn line" type="button" id="gbMore" hidden>이전 글 더 보기</button></div>
+  </section>
+
+  <!-- 전달 -->
+  <section>
+    <h2>청첩장 전하기</h2>
+    <div class="btns">
+      <button class="btn" type="button" id="shareBtn">다른 분께 청첩장 보내기</button>
+    </div>
+  </section>
+
+  <footer id="foot"></footer>
+</div>
+
+<!-- 사진 크게 보기 -->
+<div class="viewer" id="viewer" hidden role="dialog" aria-label="사진 크게 보기">
+  <div class="cnt" id="vCnt"></div>
+  <div class="pic"><img id="vImg" alt=""></div>
+  <div class="bar">
+    <button type="button" id="vPrev">◀ 이전</button>
+    <button type="button" class="close" id="vClose">닫기</button>
+    <button type="button" id="vNext">다음 ▶</button>
+  </div>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<audio id="bgm" loop preload="none"></audio>
+
+<script>
+/* ═══════ 여기만 고치면 됩니다 ═══════ */
+const CONFIG = {
+  groom: { name: '박상현', father: '박철원', mother: '조선영', order: '장남', phone: '010-3047-9002' },
+  bride: { name: '윤지윤', father: '윤용원', mother: '이혜란', order: '장녀', phone: '010-4181-1442' },
+
+  date: '2027-02-13T12:00:00+09:00',          // 예식 일시 (한국시간)
+
+  venue: {
+    name: '하우스오브더라움 B1층',
+    address: '서울특별시 광진구 능동로 81 B1층',
+    mapQuery: '서울특별시 광진구 능동로 81',     // 지도 앱 검색용 (층수 제외)
+    way: [
+      ['지하철', '2호선·7호선 건대입구역 5번 출구에서 걸어서 3분'],
+      ['주차',   '건물 주차장 이용 (2시간 무료)'],
+    ],
+  },
+
+  greeting: [
+    '서로 아끼고 사랑하며 살겠습니다.',
+    '',
+    '두 사람이 사랑으로 만나',
+    '이제 부부의 연을 맺고자 합니다.',
+    '',
+    '귀한 걸음 하시어 축복해 주시면',
+    '더없는 기쁨으로 간직하겠습니다.',
+  ],
+
+  mainPhoto: 'images/main.jpg',
+  photos: Array.from({length:11},(_,i)=>`images/g${String(i+1).padStart(2,'0')}.jpg`),
+
+  // ⚠ 계좌번호는 배포 직전에 입력 (레포가 공개입니다)
+  accounts: {
+    groom: [ { who: '신랑 박상현', bank: '○○은행', num: '000-0000-0000-00' },
+             { who: '신랑 아버지 박철원', bank: '○○은행', num: '000-0000-0000-00' } ],
+    bride: [ { who: '신부 윤지윤', bank: '○○은행', num: '000-0000-0000-00' },
+             { who: '신부 어머니 이혜란', bank: '○○은행', num: '000-0000-0000-00' } ],
+  },
+
+  bgm: 'audio/bgm-calm.mp3',                  // 비워두면 음악 버튼이 숨겨집니다. 자동 재생은 하지 않습니다.
+  bgmVolume: 0.5,
+
+  // 젊은 하객용(index.html)과 같은 방명록을 함께 씁니다.
+  guestbookUrl: 'https://script.google.com/macros/s/AKfycbxYdcDjbqHj9gFEUwhXo13Emxm0N9vSDpSF4231ILD7JFB6Sd5qkGRMuJAdOTGk1YwPwg/exec',
+};
+/* ═════════════════════════════════ */
+
+const $ = s => document.querySelector(s);
+const pad = n => String(n).padStart(2,'0');
+const g = CONFIG.groom, b = CONFIG.bride, v = CONFIG.venue;
+const toast = msg => { const t=$('#toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('on'),2600); };
+async function copyText(text, okMsg){
+  try{ await navigator.clipboard.writeText(text); toast(okMsg); }
+  catch(e){                                     // 구형 브라우저·인앱 브라우저 대비
+    const ta=document.createElement('textarea'); ta.value=text; ta.style.cssText='position:fixed;top:0;left:0;opacity:0'; document.body.appendChild(ta); ta.select();
+    let ok=false; try{ ok=document.execCommand('copy'); }catch(_){ } ta.remove(); toast(ok?okMsg:text);
+  }
+}
+
+/* ── 날짜: 한국시간 기준으로 읽기 쉽게 ── */
+const D = new Date(CONFIG.date);
+const kst = new Date(D.getTime() + 9*3600e3);   // UTC 필드를 한국시간으로 읽기 위한 값
+const Y=kst.getUTCFullYear(), M=kst.getUTCMonth(), DT=kst.getUTCDate(), H=kst.getUTCHours(), MI=kst.getUTCMinutes();
+const WD='일월화수목금토'[kst.getUTCDay()];
+const ampm = H===12 ? '낮' : H<12 ? '오전' : H<18 ? '오후' : '저녁';
+const timeTx = `${ampm} ${H%12||12}시${MI?` ${MI}분`:''}`;
+const dateTx = `${Y}년 ${M+1}월 ${DT}일 ${WD}요일`;
+
+/* ── 표지 ── */
+$('#mainPhoto').src = CONFIG.mainPhoto;
+$('#names').innerHTML = `${g.name}<span>♥</span>${b.name}`;
+$('#whenTx').textContent = `${dateTx} ${timeTx}`;
+$('#whereTx').textContent = v.name;
+
+/* ── 인사말 · 혼주 ── */
+$('#greeting').innerHTML = CONFIG.greeting.join('<br>');
+$('#parents').innerHTML =
+  `${g.father} · ${g.mother}<small>의 ${g.order}</small><b>${g.name}</b><br>`+
+  `${b.father} · ${b.mother}<small>의 ${b.order}</small><b>${b.name}</b>`;
+
+/* ── 예식 안내 · 남은 날 · 달력 ── */
+$('#iDate').textContent = dateTx; $('#iTime').textContent = timeTx; $('#iPlace').textContent = v.name;
+(function(){
+  const now=new Date(Date.now()+9*3600e3);
+  const days=Math.round((Date.UTC(Y,M,DT)-Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate()))/864e5);
+  $('#dday').innerHTML = days>0 ? `예식까지 <b>${days}일</b> 남았습니다.` : days===0 ? `<b>오늘</b>이 예식 날입니다.` : `예식을 잘 마쳤습니다. 감사합니다.`;
+  const first=new Date(Date.UTC(Y,M,1)).getUTCDay(), last=new Date(Date.UTC(Y,M+1,0)).getUTCDate();
+  let h=`<caption>${Y}년 ${M+1}월</caption><tr>${[...'일월화수목금토'].map((d,i)=>`<th class="${i===0?'sun':i===6?'sat':''}">${d}</th>`).join('')}</tr><tr>`;
+  for(let i=0;i<first;i++) h+='<td></td>';
+  for(let d=1;d<=last;d++){ const w=(first+d-1)%7; if(w===0&&d>1) h+='</tr><tr>';
+    h+=`<td class="${d===DT?'on':w===0?'sun':w===6?'sat':''}"><span>${d}</span></td>`; }
+  $('#cal').innerHTML=h+'</tr>';
+})();
+
+/* ── 오시는 길 ── */
+$('#aName').textContent = v.name; $('#aAddr').textContent = v.address;
+const mq = encodeURIComponent(v.mapQuery);
+$('#mapNaver').href = `https://map.naver.com/p/search/${mq}`;
+$('#mapKakao').href = `https://map.kakao.com/link/search/${mq}`;
+$('#addrCopy').onclick = ()=>copyText(v.address,'주소를 복사했습니다');
+$('#way').innerHTML = v.way.map(([k,t])=>`<div><b>${k}</b>${t}</div>`).join('');
+
+/* ── 사진: 누르면 크게, 이전·다음·닫기 버튼 ── */
+(function(){
+  const P=CONFIG.photos, box=$('#photos'), V=$('#viewer'); let cur=0;
+  box.innerHTML = P.map((src,i)=>`<button type="button" data-i="${i}" aria-label="사진 ${i+1} 크게 보기"><img src="${src}" alt="" loading="lazy"></button>`).join('');
+  const show=i=>{ cur=(i+P.length)%P.length; $('#vImg').src=P[cur]; $('#vCnt').textContent=`${cur+1} / ${P.length}`; };
+  const open=i=>{ show(i); V.hidden=false; document.body.style.overflow='hidden'; };
+  const close=()=>{ V.hidden=true; document.body.style.overflow=''; };
+  box.addEventListener('click',e=>{ const t=e.target.closest('button'); if(t) open(+t.dataset.i); });
+  $('#vPrev').onclick=()=>show(cur-1); $('#vNext').onclick=()=>show(cur+1); $('#vClose').onclick=close;
+  addEventListener('keydown',e=>{ if(V.hidden) return; if(e.key==='Escape') close(); if(e.key==='ArrowLeft') show(cur-1); if(e.key==='ArrowRight') show(cur+1); });
+})();
+
+/* ── 연락처 ── */
+const tel = p => p.replace(/[^0-9+]/g,'');
+$('#contacts').innerHTML = [['신랑',g],['신부',b]].map(([r,p])=>
+  `<div class="person"><div class="nm"><small>${r}</small>${p.name}</div>`+
+  `<div class="btns two"><a class="btn" href="tel:${tel(p.phone)}">전화 걸기</a><a class="btn line" href="sms:${tel(p.phone)}">문자 보내기</a></div></div>`).join('');
+
+/* ── 마음 전하실 곳 ── */
+$('#accounts').innerHTML = [['신랑측',CONFIG.accounts.groom],['신부측',CONFIG.accounts.bride]].map(([t,list])=>
+  `<details class="acc"><summary>${t} 계좌번호</summary>`+
+  list.map(a=>`<div class="row"><div class="who">${a.who}</div><div class="num">${a.bank} ${a.num}</div>`+
+    `<button class="btn line" type="button" data-copy="${a.bank} ${a.num}">계좌번호 복사하기</button></div>`).join('')+`</details>`).join('');
+document.addEventListener('click',e=>{ const t=e.target.closest('[data-copy]'); if(t) copyText(t.dataset.copy,'계좌번호를 복사했습니다'); });
+
+/* ── 축하 글 (젊은 하객용과 같은 저장소) ── */
+(function(){
+  const URL_=CONFIG.guestbookUrl, list=$('#gbList'), form=$('#gbForm'), nameI=$('#gbName'), msgI=$('#gbMsg'), send=$('#gbSend'), more=$('#gbMore'), note=$('#gbNote');
+  const PAGE=5; let items=[], shown=PAGE;
+  const fmt=ts=>{ const d=new Date(ts); return `${d.getFullYear()}.${pad(d.getMonth()+1)}.${pad(d.getDate())}`; };
+  function render(){
+    list.textContent='';
+    if(!items.length){ const e=document.createElement('div'); e.className='gb-empty'; e.textContent='아직 올라온 글이 없습니다. 첫 축하 글을 남겨 주세요.'; list.appendChild(e); }
+    items.slice(0,shown).forEach(it=>{              // 글은 반드시 textContent로만 넣음 (스크립트 삽입 방지)
+      const el=document.createElement('div'); el.className='gb-item';
+      const nm=document.createElement('span'); nm.className='nm'; nm.textContent=it.name;
+      const tm=document.createElement('span'); tm.className='tm'; tm.textContent=fmt(it.ts);
+      const tx=document.createElement('div'); tx.className='tx'; tx.textContent=it.msg;
+      el.append(nm,tm,tx); list.appendChild(el);
+    });
+    more.hidden=items.length<=shown;
+  }
+  async function load(){
+    if(!URL_){ form.hidden=true; note.hidden=false; note.textContent='축하 글 기능은 준비 중입니다.'; return; }
+    try{ const r=await fetch(URL_,{cache:'no-store'}); const j=await r.json(); if(j.ok) items=j.items||[]; }
+    catch(e){ note.hidden=false; note.textContent='축하 글을 불러오지 못했습니다. 잠시 후 다시 열어 주세요.'; }
+    render();
+  }
+  more.onclick=()=>{ shown+=PAGE; render(); };
+  form.addEventListener('submit',async e=>{
+    e.preventDefault();
+    const name=nameI.value.trim().slice(0,20), msg=msgI.value.trim().slice(0,300);
+    if(!name||!msg){ toast('이름과 축하 글을 모두 적어 주세요'); return; }
+    send.disabled=true; send.textContent='올리는 중입니다…';
+    let it={ts:Date.now(),name,msg}, ok=false;
+    try{ const r=await fetch(URL_,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({name,msg,website:$('#gbHp').value})});
+         const j=await r.json(); ok=!!j.ok; if(j.item) it=j.item;
+         if(!ok) toast(j.error==='busy'?'지금 글이 몰리고 있습니다. 잠시 후 다시 눌러 주세요':'글을 올리지 못했습니다. 다시 눌러 주세요'); }
+    catch(err){ toast('글을 올리지 못했습니다. 인터넷 연결을 확인해 주세요'); }
+    send.disabled=false; send.textContent='축하 글 올리기';
+    if(!ok) return;
+    items.unshift(it); msgI.value=''; render(); toast('축하 글이 올라갔습니다. 감사합니다');
+  });
+  load();
+})();
+
+/* ── 전달 ── */
+$('#shareBtn').onclick = async ()=>{
+  const data={title:document.title,text:`${g.name} ♥ ${b.name} 결혼합니다`,url:location.href};
+  if(navigator.share){ try{ await navigator.share(data); }catch(e){} }
+  else copyText(location.href,'청첩장 주소를 복사했습니다. 붙여넣어 보내 주세요');
+};
+
+/* ── 글자 크게 (다음에 열어도 유지) ── */
+(function(){
+  const btn=$('#bigBtn'), KEY='jysh-family-big';
+  const set=on=>{ document.documentElement.classList.toggle('big',on); btn.setAttribute('aria-pressed',on); btn.textContent=on?'가 글자 보통':'가 글자 크게'; };
+  let on=false; try{ on=localStorage.getItem(KEY)==='1'; }catch(e){} set(on);
+  btn.onclick=()=>{ on=!on; set(on); try{ localStorage.setItem(KEY,on?'1':'0'); }catch(e){} };
+})();
+
+/* ── 음악: 누를 때만 재생 ── */
+(function(){
+  if(!CONFIG.bgm) return;
+  const a=$('#bgm'), btn=$('#bgmBtn'); btn.hidden=false; a.src=CONFIG.bgm; a.volume=CONFIG.bgmVolume;
+  const set=on=>{ btn.setAttribute('aria-pressed',on); btn.textContent=on?'♪ 음악 끄기':'♪ 음악 듣기'; };
+  btn.onclick=()=>{ if(a.paused){ a.play().then(()=>set(true)).catch(()=>toast('음악을 재생하지 못했습니다')); } else { a.pause(); set(false); } };
+  document.addEventListener('visibilitychange',()=>{ if(document.hidden&&!a.paused){ a.pause(); set(false); } });
+})();
+
+$('#foot').textContent = `${g.name} · ${b.name} 올림`;
+</script>
+</body>
+</html>
