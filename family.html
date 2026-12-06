@@ -109,13 +109,22 @@
   .photos button{border:0;padding:0;background:#e4dccd;border-radius:8px;overflow:hidden;aspect-ratio:3/4}
   .photos img{width:100%;height:100%;object-fit:cover}
   .hint{margin-top:.9rem;font-size:.95rem;color:var(--sub)}
-  .viewer{position:fixed;inset:0;z-index:50;background:#111;display:flex;flex-direction:column}
-  .viewer .pic{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
-  .viewer img{max-width:100%;max-height:100%;object-fit:contain}
-  .viewer .bar{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:10px 10px calc(10px + env(safe-area-inset-bottom))}
-  .viewer .bar button{min-height:3.4rem;border-radius:12px;border:1.5px solid #fff;background:#111;color:#fff;font-size:1.1rem}
-  .viewer .bar .close{background:#fff;color:#111}
-  .viewer .cnt{color:#ddd;text-align:center;padding:.5rem 0 0;font-size:1rem}
+  /* 사진 크게 보기 — 표지와 같은 남색·금색, 명조 글씨 */
+  .viewer{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;--gold:#d9c08a;--ivory:#f5ecd9;
+    background:radial-gradient(120% 70% at 50% 40%,#18233c,#0b1220 70%);animation:vIn .3s ease}
+  @keyframes vIn{from{opacity:0}to{opacity:1}}
+  .viewer .cnt{padding:calc(1rem + env(safe-area-inset-top)) 0 .7rem;text-align:center;font-family:var(--serif);font-size:1.05rem;letter-spacing:.3em;text-indent:.3em;color:var(--gold)}
+  .viewer .cnt::after{content:'';display:block;width:1.6rem;height:1px;background:var(--gold);opacity:.55;margin:.55rem auto 0}
+  .viewer .pic{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:0 14px;touch-action:pan-y}
+  .viewer img{max-width:100%;max-height:100%;object-fit:contain;border:1px solid rgba(217,192,138,.55);box-shadow:0 14px 40px rgba(0,0,0,.5);transition:opacity .22s}
+  .viewer img.swap{opacity:0}
+  .viewer .bar{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:10px;padding:1rem 14px calc(1rem + env(safe-area-inset-bottom))}
+  .viewer .bar button{display:flex;align-items:center;justify-content:center;gap:.45rem;min-height:3.4rem;border-radius:2px;border:1px solid rgba(217,192,138,.7);background:transparent;color:var(--ivory);font-family:var(--serif);font-size:1.1rem;letter-spacing:.12em}
+  .viewer .bar button:active{background:rgba(217,192,138,.14)}
+  .viewer .bar svg{width:.6em;height:1em;fill:none;stroke:var(--gold);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+  .viewer .bar .close{border-color:var(--gold);background:linear-gradient(180deg,#e3cd9c,#c9ad73);color:#1a1408;font-weight:700;letter-spacing:.3em;text-indent:.3em}
+  .viewer .bar .close:active{background:#c9ad73}
+  @media (prefers-reduced-motion:reduce){ .viewer{animation:none} .viewer img{transition:none} }
 
   /* 연락처 */
   .person{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1.1rem 1rem}
@@ -312,9 +321,9 @@
   <div class="cnt" id="vCnt"></div>
   <div class="pic"><img id="vImg" alt=""></div>
   <div class="bar">
-    <button type="button" id="vPrev">◀ 이전</button>
+    <button type="button" id="vPrev"><svg viewBox="0 0 6 10" aria-hidden="true"><path d="M5 1 1 5l4 4"/></svg>이전</button>
     <button type="button" class="close" id="vClose">닫기</button>
-    <button type="button" id="vNext">다음 ▶</button>
+    <button type="button" id="vNext">다음<svg viewBox="0 0 6 10" aria-hidden="true"><path d="M1 1l4 4-4 4"/></svg></button>
   </div>
 </div>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -487,8 +496,18 @@ $('#way').innerHTML = v.way.map(([k,t])=>`<div><b>${k}</b>${t}</div>`).join('');
 (function(){
   const P=CONFIG.photos, box=$('#photos'), V=$('#viewer'); let cur=0;
   box.innerHTML = P.map((src,i)=>`<button type="button" data-i="${i}" aria-label="사진 ${i+1} 크게 보기"><img src="${src}" alt="" loading="lazy"></button>`).join('');
-  const show=i=>{ cur=(i+P.length)%P.length; $('#vImg').src=P[cur]; $('#vCnt').textContent=`${cur+1} / ${P.length}`; };
-  const open=i=>{ show(i); V.hidden=false; document.body.style.overflow='hidden'; };
+  const img=$('#vImg'); let first=true;
+  const show=i=>{ cur=(i+P.length)%P.length; $('#vCnt').textContent=`${cur+1} / ${P.length}`;
+    if(first||reduced){ first=false; img.src=P[cur]; return; }
+    img.classList.add('swap');                                   // 살짝 사라졌다가 다음 사진으로 나타남
+    setTimeout(()=>{ img.onload=img.onerror=()=>img.classList.remove('swap'); img.src=P[cur]; },180);
+  };
+  // 손가락으로 좌우로 밀어도 넘어감
+  let sx=null,sy=0; const pic=V.querySelector('.pic');
+  pic.addEventListener('touchstart',e=>{ sx=e.touches[0].clientX; sy=e.touches[0].clientY; },{passive:true});
+  pic.addEventListener('touchend',e=>{ if(sx===null) return; const dx=e.changedTouches[0].clientX-sx, dy=e.changedTouches[0].clientY-sy; sx=null;
+    if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.3) show(cur+(dx<0?1:-1)); },{passive:true});
+  const open=i=>{ first=true; img.classList.remove('swap'); show(i); V.hidden=false; document.body.style.overflow='hidden'; };
   const close=()=>{ V.hidden=true; document.body.style.overflow=''; };
   box.addEventListener('click',e=>{ const t=e.target.closest('button'); if(t) open(+t.dataset.i); });
   $('#vPrev').onclick=()=>show(cur-1); $('#vNext').onclick=()=>show(cur+1); $('#vClose').onclick=close;
