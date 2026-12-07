@@ -254,6 +254,10 @@ const PAGES = {
     </ol>
     <div class="card"><h3>클리어 보상</h3>${CONFIG.rewards.map(r=>`· ${esc(r)}`).join('<br>')}</div>
     <p class="sub">※ ${esc(b.nick)}는 격파한 것이 아니라 영입한 것입니다.</p>`],
+  egg:    ['히든 스킬 발동', ()=>`
+    <picture><source srcset="images/guild-egg.webp" type="image/webp"><img class="cut" src="images/guild-egg.gif" width="356" height="538" alt="배틀이 기를 모아 터뜨리는 장면. 20270213, 파천황!"></picture>
+    <p class="big">${Y}. ${M+1}. ${DT} <span class="red">발동 예정</span></p>
+    <p class="sub">숨어 있던 ${esc(g.nick)}을 잡으셨습니다.</p>`],
 };
 function openWin(id,from){
   const [title,render]=PAGES[id]; lastFocus=from||null;
@@ -322,10 +326,10 @@ function guestbook(){
   document.addEventListener('visibilitychange',()=>{ if(document.hidden){ wasOn=!a.paused; a.pause(); } else if(wasOn&&!userOff){ a.play().catch(()=>{}); } });
 })();
 
-/* ── 숨은 장난: 작은 배틀을 누르면 하늘을 날아다니다 제자리로 돌아온다. 날고 있을 때 또 누르면 더 빨라짐 ── */
+/* ── 숨은 장난: 작은 배틀을 누르면 하늘을 날아다니다 제자리로 돌아온다. 날고 있을 때 잡으면 숨은 창이 열림 ── */
 (function(){
   const bee=$('#bee'), reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const LINES=['배틀이 날아오릅니다!','더 빨리!','배틀 폭주 중!','잡아 보세요!','장가가서 신났습니다','이제 그만 눌러요…'];
+  const LINES=['배틀이 날아오릅니다! 잡아 보세요'];
   let flying=false, taps=0, pts=[], t0=0, dur=0, raf=0, lastX=0;
   const rnd=(a,b)=>a+Math.random()*(b-a);
   function plan(){                                   // 그림 안에서 돌아다닐 지점들(제자리 기준, 화면 폭 대비 %)
@@ -346,9 +350,12 @@ function guestbook(){
     if(u<1) raf=requestAnimationFrame(frame);
     else { flying=false; taps=0; bee.classList.remove('fly'); bee.style.transform=''; bee._dir=1; }
   }
+  const land=()=>{ cancelAnimationFrame(raf); flying=false; taps=0; bee.classList.remove('fly'); bee.style.transform=''; bee._dir=1; };
+  let warmed=false;
   bee.addEventListener('click',()=>{
+    if(!warmed){ warmed=true; const i=new Image(); i.src='images/guild-egg.webp'; }      // 잡기 전에 미리 받아 둠
+    if(flying||reduced){ land(); openWin('egg',bee); return; }                            // 날고 있는 배틀을 잡았다
     toast(LINES[Math.min(taps,LINES.length-1)]); taps++;
-    if(reduced){ bee.animate([{transform:'translateY(0)'},{transform:'translateY(-40%)'},{transform:'translateY(0)'}],{duration:400}); return; }
     cancelAnimationFrame(raf); flying=true; bee.classList.add('fly'); lastX=0; plan(); raf=requestAnimationFrame(frame);
   });
   addEventListener('resize',()=>{ if(flying){ cancelAnimationFrame(raf); flying=false; bee.classList.remove('fly'); bee.style.transform=''; } });
