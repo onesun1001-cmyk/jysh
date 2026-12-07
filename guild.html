@@ -88,6 +88,14 @@
   .smap .exit rect{fill:var(--woodd)} .smap .exit text{fill:#fff3cf;font-size:14px;font-weight:700}
   .smap .tag rect{fill:var(--red);stroke:var(--ink);stroke-width:2} .smap .tag text{fill:#fff;font-size:15px;font-weight:700}
   .smap .pin{fill:var(--red);stroke:#fff;stroke-width:3}
+  /* 공략 일지 */
+  .log{list-style:none;text-align:left;margin:0 0 12px;border-left:3px solid var(--woodd);margin-left:8px}
+  .log li{position:relative;display:flex;gap:8px;align-items:flex-start;padding:0 0 12px 14px}
+  .log li::before{content:'';position:absolute;left:-8px;top:5px;width:10px;height:10px;background:var(--wood);border:2px solid var(--woodd)}
+  .log li.now::before{background:var(--red)}
+  .log .chk{flex:none;font-size:12px;font-weight:700;padding:1px 6px;border:2px solid var(--woodd);background:#fffaf0;color:#3d7a3d;line-height:1.5}
+  .log li.now .chk{color:var(--red)}
+  .log small{display:block;font-size:12.5px;color:#7a5a3a}
   .dday{display:inline-block;margin:4px 0 12px;padding:6px 14px;border:2px solid var(--woodd);background:#fffaf0;font-weight:700;font-size:17px}
   .gb-form input,.gb-form textarea{width:100%;font-family:var(--px);font-size:15px;color:var(--ink);padding:9px 10px;border:2px solid var(--woodd);background:#fffaf0;margin-bottom:8px;border-radius:0}
   .gb-form textarea{min-height:84px;resize:vertical;line-height:1.6}
@@ -127,6 +135,12 @@ const CONFIG = {
   date: '2027-02-13T12:00:00+09:00',
   venue: { name: '하우스오브더라움 B1층', address: '서울특별시 광진구 능동로 81 B1층', mapQuery: '서울특별시 광진구 능동로 81',
            way: [['지하철','2·7호선 건대입구역 5번 출구에서 걸어서 3분'],['주차','건물 주차장 (2시간 무료)']] },
+  // 보상 팻말: 최종 보스 클리어 기록. [날짜, 한 일] 순서대로 적으면 됩니다. 날짜를 모르면 '' 로 비워 두세요.
+  clearLog: [
+    ['2021. 6. 20', '최종 보스와 첫 조우. 파티 신청을 넣어 수락받음'],
+    // ['날짜', '여기에 공략 과정을 한 줄씩 추가'],
+  ],
+  rewards: ['칭호 [유부남] 획득', '평생 파티 버프 (해제 불가)', '귀속 아이템 [결혼반지]'],
   bgm: 'audio/bgm-guild.mp3?v=2', bgmVolume: 0.5,   // 자작곡(모험풍, 51초 반복). 다른 곡으로 바꾸려면 이 파일 이름만 고치면 됩니다
   // 다른 청첩장(젊은 하객용·어르신용)과 같은 방명록을 함께 씁니다.
   guestbookUrl: 'https://script.google.com/macros/s/AKfycbxYdcDjbqHj9gFEUwhXo13Emxm0N9vSDpSF4231ILD7JFB6Sd5qkGRMuJAdOTGk1YwPwg/exec',
@@ -139,6 +153,7 @@ const SIGNS = [
   { id:'map',    x:454,   label:'약도', tip:'예식장 오시는 길' },
   { id:'photo',  x:531.5, label:'사진', tip:'그림 사진첩' },
   { id:'guest',  x:609.5, label:'축하', tip:'축하 글 남기기' },
+  { id:'reward', x:686.5, label:'보상', tip:'최종 보스 클리어 기록' },
 ];
 /* ═════════════════════════════════ */
 
@@ -228,6 +243,14 @@ const PAGES = {
     </form>
     <p class="sub" id="gbNote" style="margin-top:10px">불러오는 중…</p><div id="gbList"></div>
     <button class="btn line" type="button" id="gbMore" hidden>이전 글 더 보기</button>`],
+  reward: ['최종 보스 클리어 기록', ()=>`
+    <p class="big">${esc(g.nick)}의 공략 일지</p>
+    <ol class="log">
+      ${CONFIG.clearLog.map(([d,t])=>`<li class="done"><span class="chk">완료</span><div>${d?`<small>${esc(d)}</small>`:''}${esc(t)}</div></li>`).join('')}
+      <li class="now"><span class="chk">진행</span><div><small>${Y}. ${M+1}. ${DT}</small>${esc(b.nick)} 최종 클리어 — 파티 결성식 (${dday()})</div></li>
+    </ol>
+    <div class="card"><h3>클리어 보상</h3>${CONFIG.rewards.map(r=>`· ${esc(r)}`).join('<br>')}</div>
+    <p class="sub">※ ${esc(b.nick)}는 격파한 것이 아니라 영입한 것입니다.</p>`],
 };
 function openWin(id,from){
   const [title,render]=PAGES[id]; lastFocus=from||null;
