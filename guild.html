@@ -69,7 +69,19 @@
   .btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:46px;margin-top:8px;padding:6px 10px;border:2px solid var(--woodd);background:var(--wood);color:#fff3cf;font-weight:700;font-size:15px;text-shadow:1px 1px 0 #4a2c12;text-decoration:none;box-shadow:0 3px 0 var(--woodd)}
   .btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--woodd)}
   .btn.line{background:#fffaf0;color:var(--ink);text-shadow:none}
-  .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  /* 약도: 양피지 지도풍 */
+  .smap{display:block;width:100%;height:auto;margin:0 0 12px;border:2px solid var(--woodd);background:#efe2bd}
+  .smap .minor{stroke:#f8f0d8;stroke-width:7;stroke-linecap:square;fill:none}
+  .smap .edge{stroke:#b89a66;stroke-width:24;stroke-linecap:square;fill:none}
+  .smap .road{stroke:#fffaf0;stroke-width:20;stroke-linecap:square;fill:none}
+  .smap text{font-family:var(--px);fill:#7a5a3a;font-size:13px;text-anchor:middle}
+  .smap .lm{fill:#dccb9c;stroke:#9a7a4a;stroke-width:2}
+  .smap .big{font-size:15px;font-weight:700;fill:var(--ink)}
+  .smap .route{stroke:var(--red);stroke-width:4;stroke-dasharray:3 8;fill:none}
+  .smap .walk{font-size:15px;font-weight:700;fill:var(--red);text-anchor:end}
+  .smap .exit rect{fill:var(--woodd)} .smap .exit text{fill:#fff3cf;font-size:14px;font-weight:700}
+  .smap .tag rect{fill:var(--red);stroke:var(--ink);stroke-width:2} .smap .tag text{fill:#fff;font-size:15px;font-weight:700}
+  .smap .pin{fill:var(--red);stroke:#fff;stroke-width:3}
   .dday{display:inline-block;margin:4px 0 12px;padding:6px 14px;border:2px solid var(--woodd);background:#fffaf0;font-weight:700;font-size:17px}
   .gb-form input,.gb-form textarea{width:100%;font-family:var(--px);font-size:15px;color:var(--ink);padding:9px 10px;border:2px solid var(--woodd);background:#fffaf0;margin-bottom:8px;border-radius:0}
   .gb-form textarea{min-height:84px;resize:vertical;line-height:1.6}
@@ -103,14 +115,11 @@
 /* ═══════ 여기만 고치면 됩니다 ═══════ */
 const CONFIG = {
   guild: '번개',
-  groom: { nick: '배틀',     name: '박상현', phone: '010-3047-9002' },
-  bride: { nick: '최종 보스', name: '윤지윤', phone: '010-4181-1442' },
+  groom: { nick: '배틀',     name: '박상현' },
+  bride: { nick: '최종 보스', name: '윤지윤' },      // 길드원용이라 연락처는 넣지 않습니다
   date: '2027-02-13T12:00:00+09:00',
   venue: { name: '하우스오브더라움 B1층', address: '서울특별시 광진구 능동로 81 B1층', mapQuery: '서울특별시 광진구 능동로 81',
            way: [['지하철','2·7호선 건대입구역 5번 출구에서 걸어서 3분'],['주차','건물 주차장 (2시간 무료)']] },
-  // ⚠ 계좌번호는 배포 직전에 입력 (레포가 공개입니다)
-  accounts: [ { who: '신랑 배틀(박상현)', bank: '○○은행', num: '000-0000-0000-00' },
-              { who: '신부 최종 보스(윤지윤)', bank: '○○은행', num: '000-0000-0000-00' } ],
   bgm: 'audio/bgm-guild.mp3?v=2', bgmVolume: 0.5,   // 자작곡(모험풍, 51초 반복). 다른 곡으로 바꾸려면 이 파일 이름만 고치면 됩니다
   // 다른 청첩장(젊은 하객용·어르신용)과 같은 방명록을 함께 씁니다.
   guestbookUrl: 'https://script.google.com/macros/s/AKfycbxYdcDjbqHj9gFEUwhXo13Emxm0N9vSDpSF4231ILD7JFB6Sd5qkGRMuJAdOTGk1YwPwg/exec',
@@ -123,7 +132,6 @@ const SIGNS = [
   { id:'map',    x:454,   label:'약도', tip:'예식장 오시는 길' },
   { id:'photo',  x:531.5, label:'사진', tip:'그림 사진첩' },
   { id:'guest',  x:609.5, label:'축하', tip:'축하 글 남기기' },
-  { id:'gift',   x:686.5, label:'마음', tip:'마음 전하실 곳' },
 ];
 /* ═════════════════════════════════ */
 
@@ -163,7 +171,7 @@ SIGNS.forEach(s=>{
 
 /* ── 내용 창 ── */
 const veil=$('#veil'), body=$('#winBody'); let lastFocus=null;
-const mq=encodeURIComponent(v.mapQuery), tel=p=>p.replace(/[^0-9+]/g,'');
+const mq=encodeURIComponent(v.mapQuery);
 const PAGES = {
   invite: ['초대', ()=>`
     <img class="cut" src="images/guild-main.jpg" width="896" height="1200" alt="계단에 앉은 신부에게 기댄 배틀 그림">
@@ -175,8 +183,7 @@ const PAGES = {
     <div class="card"><h3>${esc(g.nick)}<small>신랑 · 본명 ${esc(g.name)}</small></h3>
       <dl><dt>소속</dt><dd>${esc(CONFIG.guild)} 길드</dd><dt>특기</dt><dd>길드원 캐리커처 그리기</dd><dt>상태</dt><dd>${esc(b.nick)}에게 귀속됨</dd></dl></div>
     <div class="card"><h3>${esc(b.nick)}<small>신부 · 본명 ${esc(b.name)}</small></h3>
-      <dl><dt>소속</dt><dd>무소속 (게임 안 함)</dd><dt>특기</dt><dd>${esc(g.nick)} 길들이기</dd><dt>상태</dt><dd>공략 불가</dd></dl></div>
-    <div class="two"><a class="btn" href="tel:${tel(g.phone)}">신랑에게 전화</a><a class="btn" href="tel:${tel(b.phone)}">신부에게 전화</a></div>`],
+      <dl><dt>소속</dt><dd>무소속 (게임 안 함)</dd><dt>특기</dt><dd>${esc(g.nick)} 길들이기</dd><dt>상태</dt><dd>공략 불가</dd></dl></div>`],
   date: ['파티 결성 일시', ()=>`
     <p class="big">${dateTx}<br>${timeTx}</p>
     <div class="dday">${dday()}</div>
@@ -184,6 +191,20 @@ const PAGES = {
     <p class="sub">늦으면 입장 대기열이 있을 수 있습니다.<br>10분 전 접속을 권장합니다.</p>`],
   map: ['오시는 길', ()=>`
     <p class="big">${esc(v.name)}</p><p>${esc(v.address)}</p>
+    <svg class="smap" viewBox="0 0 384 276" role="img" aria-label="약도: 건대입구역 5번 출구에서 능동로를 따라 걸어서 3분, 롯데백화점 스타시티 맞은편 하우스오브더라움">
+      <g class="minor"><path d="M0 132 L150 116"/><path d="M0 222 L140 206"/><path d="M52 76 L28 276"/><path d="M118 64 L96 276"/></g>
+      <path class="edge" d="M0 86 L384 30"/><path class="edge" d="M236 0 L200 276"/>
+      <path class="road" d="M0 86 L384 30"/><path class="road" d="M236 0 L200 276"/>
+      <text x="318" y="24" transform="rotate(-8.3 318 24)">아차산로</text><text x="240" y="264">능동로</text>
+      <rect class="lm" x="254" y="84" width="116" height="100"/>
+      <text x="312" y="130">롯데백화점</text><text x="312" y="150">스타시티</text>
+      <path class="route" d="M212 74 L201 190"/>
+      <text class="walk" x="192" y="136">걸어서 3분</text>
+      <text class="big" x="100" y="36">건대입구역</text><text x="100" y="56">2호선 · 7호선</text>
+      <g class="exit"><rect x="176" y="40" width="72" height="28"/><text x="212" y="59">5번 출구</text></g>
+      <g class="tag"><rect x="14" y="182" width="168" height="38"/><text x="98" y="207">하우스오브더라움</text></g>
+      <circle class="pin" cx="200" cy="201" r="10"/>
+    </svg>
     ${v.way.map(([k,t])=>`<div class="card"><h3>${esc(k)}</h3>${esc(t)}</div>`).join('')}
     <a class="btn" href="https://map.naver.com/p/search/${mq}" target="_blank" rel="noopener">네이버 지도로 길 찾기</a>
     <a class="btn" href="https://map.kakao.com/link/search/${mq}" target="_blank" rel="noopener">카카오맵으로 길 찾기</a>
@@ -200,10 +221,6 @@ const PAGES = {
     </form>
     <p class="sub" id="gbNote" style="margin-top:10px">불러오는 중…</p><div id="gbList"></div>
     <button class="btn line" type="button" id="gbMore" hidden>이전 글 더 보기</button>`],
-  gift: ['마음 전하실 곳', ()=>`
-    <p class="sub">참석이 어려운 길드원을 위해 적어 둡니다.</p>
-    ${CONFIG.accounts.map(a=>`<div class="card"><h3>${esc(a.who)}</h3>${esc(a.bank)} ${esc(a.num)}
-      <button class="btn line" type="button" data-copy="${esc(a.bank)} ${esc(a.num)}" data-msg="계좌번호를 복사했습니다">계좌번호 복사</button></div>`).join('')}`],
 };
 function openWin(id,from){
   const [title,render]=PAGES[id]; lastFocus=from||null;
