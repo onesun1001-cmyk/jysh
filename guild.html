@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>배틀 장가갑니다 — 번개 길드 청첩장</title>
+<meta name="description" content="2027. 2. 13 토요일 낮 12시 · 하우스오브더라움">
+<meta property="og:title" content="배틀 장가갑니다 — 번개 길드 청첩장">
+<meta property="og:description" content="2027. 2. 13 토요일 낮 12시 · 하우스오브더라움">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://sh-and-jy.site/og-guild.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/Galmuri11-Bold.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+  /*
+   * 길드 "번개"용 청첩장
+   *  · 첫 화면 그림(images/guild-first.jpg) 위에 글자와 누르는 영역만 얹는다. 그림 속 팻말 하나 = 메뉴 하나.
+   *  · 위치는 모두 원본 그림(896×1200) 좌표를 %로 바꿔 적었다. 그림을 바꾸면 SIGNS·HOT 좌표만 고치면 된다.
+   *  · 글꼴 Galmuri11 (SIL OFL 1.1, fonts/Galmuri-OFL.md) — 레포에 직접 넣어 외부 연결 없이 쓴다.
+   */
+  @font-face{font-family:'Galmuri11';src:url('fonts/Galmuri11.woff2') format('woff2');font-weight:400;font-display:swap}
+  @font-face{font-family:'Galmuri11';src:url('fonts/Galmuri11-Bold.woff2') format('woff2');font-weight:700;font-display:swap}
+  :root{--paper:#f4ecd2;--ink:#3a2412;--wood:#a8733a;--woodd:#5a3a1e;--red:#cf1020;--px:'Galmuri11','Malgun Gothic','Apple SD Gothic Neo',sans-serif}
+  *{box-sizing:border-box;margin:0;padding:0}
+  [hidden]{display:none!important}
+  html,body{height:100%}
+  body{background:#2b241d;color:var(--ink);font-family:var(--px);font-size:16px;line-height:1.75;word-break:keep-all;overflow-wrap:anywhere;
+       display:flex;align-items:center;justify-content:center;min-height:100vh;min-height:100dvh}
+  button{font-family:var(--px);cursor:pointer;-webkit-tap-highlight-color:transparent}
+
+  /* ── 첫 화면: 그림 + 얹은 글자 ── */
+  .stage{position:relative;width:min(100vw,calc(100dvh*896/1200),520px);aspect-ratio:896/1200;container-type:inline-size;user-select:none;-webkit-user-select:none}
+  .stage>img{display:block;width:100%;height:100%;image-rendering:auto}
+  .sign{position:absolute;top:10.6%;height:14.1%;width:7.8%;border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:1.2cqw}
+  .sign b{font-weight:700;font-size:3.5cqw;line-height:1.12;color:#fff3cf;text-shadow:0.2cqw 0.2cqw 0 #4a2c12,-0.1cqw 0 0 #4a2c12,0 -0.1cqw 0 #4a2c12;display:block;text-align:center;transition:transform .12s}
+  .sign::before{content:'';position:absolute;inset:0;border-radius:.6cqw;background:#fff;opacity:0;transition:opacity .15s}
+  .sign:focus-visible::before,.sign.on::before{opacity:.22}
+  .sign:active b,.sign.on b{transform:translateY(.5cqw)}
+  .sign:focus-visible{outline:.4cqw solid #fff3cf;outline-offset:.2cqw}
+  .tip{position:absolute;left:25%;top:25.2%;width:51.6%;height:3.6%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:2.9cqw;color:#5a3a1e;white-space:nowrap;pointer-events:none}
+  .tip.blink{animation:blink 1.6s steps(2) infinite}
+  @keyframes blink{50%{opacity:.35}}
+  .hot{position:absolute;border:0;background:none;padding:0}
+  #bgmBtn{left:0;top:81.2%;width:21.5%;height:7.2%}
+  #bgmBtn span{position:absolute;left:62%;top:-38%;font-size:4.2cqw;color:#fff3cf;text-shadow:.25cqw .25cqw 0 #4a2c12;animation:note 1s steps(2) infinite}
+  @keyframes note{50%{transform:translateY(-.8cqw) rotate(8deg)}}
+  @media (prefers-reduced-motion:reduce){ .tip.blink,#bgmBtn span{animation:none} }
+
+  /* ── 내용 창: 양피지 종이 ── */
+  .veil{position:fixed;inset:0;z-index:20;background:rgba(30,20,10,.62);display:flex;align-items:center;justify-content:center;padding:14px}
+  .win{width:min(100%,460px);max-height:min(92vh,92dvh);display:flex;flex-direction:column;background:var(--paper);border:3px solid var(--woodd);box-shadow:0 0 0 3px #d9b36a,0 0 0 6px var(--woodd),6px 10px 0 6px rgba(0,0,0,.35);animation:pop .18s steps(3)}
+  @keyframes pop{from{transform:scale(.92);opacity:0}to{transform:none;opacity:1}}
+  .win header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 10px 9px 14px;background:var(--wood);border-bottom:3px solid var(--woodd);color:#fff3cf;font-weight:700;font-size:17px;text-shadow:1px 1px 0 #4a2c12}
+  .win header button{min-width:64px;min-height:36px;border:2px solid var(--woodd);background:#f4ecd2;color:var(--ink);font-weight:700;font-size:14px}
+  .win .body{padding:16px 16px 20px;overflow-y:auto;-webkit-overflow-scrolling:touch;text-align:center}
+  .win img.cut{display:block;width:auto;height:auto;max-width:100%;max-height:56vh;border:2px solid var(--ink);margin:0 auto 14px}
+  .win p{margin:0 0 12px}
+  .win .big{font-weight:700;font-size:19px;line-height:1.6}
+  .win .red{color:var(--red)}
+  .win .sub{font-size:13.5px;color:#7a5a3a}
+  .card{border:2px solid var(--woodd);background:#fffaf0;padding:12px;margin:0 0 12px;text-align:left}
+  .card h3{font-size:16px;font-weight:700;margin-bottom:4px}
+  .card h3 small{font-weight:400;font-size:13px;color:#7a5a3a;margin-left:6px}
+  .card dl{display:grid;grid-template-columns:4.6em minmax(0,1fr);row-gap:2px;font-size:14.5px}
+  .card dt{color:#7a5a3a}
+  .btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:46px;margin-top:8px;padding:6px 10px;border:2px solid var(--woodd);background:var(--wood);color:#fff3cf;font-weight:700;font-size:15px;text-shadow:1px 1px 0 #4a2c12;text-decoration:none;box-shadow:0 3px 0 var(--woodd)}
+  .btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--woodd)}
+  .btn.line{background:#fffaf0;color:var(--ink);text-shadow:none}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .dday{display:inline-block;margin:4px 0 12px;padding:6px 14px;border:2px solid var(--woodd);background:#fffaf0;font-weight:700;font-size:17px}
+  .gb-form input,.gb-form textarea{width:100%;font-family:var(--px);font-size:15px;color:var(--ink);padding:9px 10px;border:2px solid var(--woodd);background:#fffaf0;margin-bottom:8px;border-radius:0}
+  .gb-form textarea{min-height:84px;resize:vertical;line-height:1.6}
+  .gb-item{border:2px solid var(--woodd);background:#fffaf0;padding:9px 11px;margin-top:8px;text-align:left}
+  .gb-item .nm{font-weight:700}
+  .gb-item .tm{font-size:12px;color:#7a5a3a;margin-left:6px}
+  .gb-item .tx{white-space:pre-wrap;word-break:break-word;font-size:15px}
+  #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);max-width:90%;z-index:40;background:var(--ink);color:#fff3cf;border:2px solid #d9b36a;padding:9px 14px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;text-align:center}
+  #toast.on{opacity:1}
+</style>
+</head>
+<body>
+
+<main class="stage" id="stage">
+  <img src="images/guild-first.jpg" width="896" height="1200" alt="번개 길드 청첩장 첫 화면: 나무 팻말 일곱 개가 걸린 그림책">
+  <!-- 팻말 버튼은 스크립트가 SIGNS 대로 만든다 -->
+  <div class="tip blink" id="tip" aria-live="polite">팻말을 눌러 주세요</div>
+  <button class="hot" id="bgmBtn" type="button" aria-label="음악 켜기" aria-pressed="false"><span hidden>♪</span></button>
+</main>
+
+<div class="veil" id="veil" hidden>
+  <section class="win" role="dialog" aria-modal="true" aria-labelledby="winTitle">
+    <header><span id="winTitle"></span><button type="button" id="winClose">닫기</button></header>
+    <div class="body" id="winBody"></div>
+  </section>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<audio id="bgm" loop preload="none"></audio>
+
+<script>
+/* ═══════ 여기만 고치면 됩니다 ═══════ */
+const CONFIG = {
+  guild: '번개',
+  groom: { nick: '배틀',     name: '박상현', phone: '010-3047-9002' },
+  bride: { nick: '최종 보스', name: '윤지윤', phone: '010-4181-1442' },
+  date: '2027-02-13T12:00:00+09:00',
+  venue: { name: '하우스오브더라움 B1층', address: '서울특별시 광진구 능동로 81 B1층', mapQuery: '서울특별시 광진구 능동로 81',
+           way: [['지하철','2·7호선 건대입구역 5번 출구에서 걸어서 3분'],['주차','건물 주차장 (2시간 무료)']] },
+  // ⚠ 계좌번호는 배포 직전에 입력 (레포가 공개입니다)
+  accounts: [ { who: '신랑 배틀(박상현)', bank: '○○은행', num: '000-0000-0000-00' },
+              { who: '신부 최종 보스(윤지윤)', bank: '○○은행', num: '000-0000-0000-00' } ],
+  bgm: 'audio/bgm-calm.mp3', bgmVolume: 0.5,
+  // 다른 청첩장(젊은 하객용·어르신용)과 같은 방명록을 함께 씁니다.
+  guestbookUrl: 'https://script.google.com/macros/s/AKfycbxYdcDjbqHj9gFEUwhXo13Emxm0N9vSDpSF4231ILD7JFB6Sd5qkGRMuJAdOTGk1YwPwg/exec',
+};
+// 팻말: x = 그림(가로 896) 안에서 팻말 가운데의 가로 위치, label = 세로로 쓸 두 글자, tip = 두루마리에 뜨는 설명
+const SIGNS = [
+  { id:'invite', x:221,   label:'초대', tip:'배틀 장가갑니다' },
+  { id:'couple', x:298.5, label:'소개', tip:'신랑 신부 소개' },
+  { id:'date',   x:376.5, label:'날짜', tip:'파티 결성 일시' },
+  { id:'map',    x:454,   label:'약도', tip:'예식장 오시는 길' },
+  { id:'photo',  x:531.5, label:'사진', tip:'그림 사진첩' },
+  { id:'guest',  x:609.5, label:'축하', tip:'축하 글 남기기' },
+  { id:'gift',   x:686.5, label:'마음', tip:'마음 전하실 곳' },
+];
+/* ═════════════════════════════════ */
+
+const $ = s => document.querySelector(s);
+const pad = n => String(n).padStart(2,'0');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const g = CONFIG.groom, b = CONFIG.bride, v = CONFIG.venue;
+const toast = msg => { const t=$('#toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('on'),2400); };
+async function copyText(text, okMsg){
+  try{ await navigator.clipboard.writeText(text); toast(okMsg); }
+  catch(e){ const ta=document.createElement('textarea'); ta.value=text; ta.style.cssText='position:fixed;top:0;left:0;opacity:0'; document.body.appendChild(ta); ta.select();
+    let ok=false; try{ ok=document.execCommand('copy'); }catch(_){ } ta.remove(); toast(ok?okMsg:text); }
+}
+
+/* ── 날짜(한국시간) ── */
+const D=new Date(CONFIG.date), kst=new Date(D.getTime()+9*3600e3);
+const Y=kst.getUTCFullYear(), M=kst.getUTCMonth(), DT=kst.getUTCDate(), H=kst.getUTCHours();
+const WD='일월화수목금토'[kst.getUTCDay()];
+const timeTx=`${H===12?'낮':H<12?'오전':'오후'} ${H%12||12}시`;
+const dateTx=`${Y}년 ${M+1}월 ${DT}일 ${WD}요일`;
+function dday(){ const n=new Date(Date.now()+9*3600e3);
+  const d=Math.round((Date.UTC(Y,M,DT)-Date.UTC(n.getUTCFullYear(),n.getUTCMonth(),n.getUTCDate()))/864e5);
+  return d>0?`파티 결성까지 D-${d}`:d===0?'오늘이 파티 결성일!':'파티 결성 완료'; }
+
+/* ── 팻말 버튼 만들기 ── */
+const stage=$('#stage'), tip=$('#tip'); let tipTimer;
+SIGNS.forEach(s=>{
+  const el=document.createElement('button'); el.type='button'; el.className='sign'; el.dataset.id=s.id;
+  el.style.left=((s.x-35)/896*100)+'%'; el.setAttribute('aria-label',`${s.label} — ${s.tip}`);
+  el.innerHTML=[...s.label].map(ch=>`<b>${esc(ch)}</b>`).join('');
+  const show=()=>{ clearTimeout(tipTimer); tip.classList.remove('blink'); tip.textContent=s.tip; };
+  el.addEventListener('pointerenter',show); el.addEventListener('focus',show);
+  el.addEventListener('pointerleave',()=>{ tipTimer=setTimeout(()=>{ tip.textContent='팻말을 눌러 주세요'; tip.classList.add('blink'); },600); });
+  el.addEventListener('click',()=>{ show(); el.classList.add('on'); setTimeout(()=>{ el.classList.remove('on'); openWin(s.id,el); },170); });
+  stage.insertBefore(el,tip);
+});
+
+/* ── 내용 창 ── */
+const veil=$('#veil'), body=$('#winBody'); let lastFocus=null;
+const mq=encodeURIComponent(v.mapQuery), tel=p=>p.replace(/[^0-9+]/g,'');
+const PAGES = {
+  invite: ['초대', ()=>`
+    <img class="cut" src="images/guild-main.jpg" width="896" height="1200" alt="계단에 앉은 신부에게 기댄 배틀 그림">
+    <p class="big">${esc(CONFIG.guild)} 길드원 여러분께 알립니다.</p>
+    <p>${esc(g.nick)}이 드디어 <span class="red">${esc(b.nick)}</span>를 만났습니다.<br>격파는 포기하고<br>평생 파티를 맺기로 했습니다.</p>
+    <p>${dateTx} ${timeTx},<br>파티 결성식에 초대합니다.<br>오셔서 버프 한 번씩 부탁드립니다.</p>
+    <p class="sub">${esc(g.nick)}(${esc(g.name)}) · ${esc(b.nick)}(${esc(b.name)}) 올림</p>`],
+  couple: ['신랑 신부 소개', ()=>`
+    <div class="card"><h3>${esc(g.nick)}<small>신랑 · 본명 ${esc(g.name)}</small></h3>
+      <dl><dt>소속</dt><dd>${esc(CONFIG.guild)} 길드</dd><dt>특기</dt><dd>길드원 캐리커처 그리기</dd><dt>상태</dt><dd>${esc(b.nick)}에게 귀속됨</dd></dl></div>
+    <div class="card"><h3>${esc(b.nick)}<small>신부 · 본명 ${esc(b.name)}</small></h3>
+      <dl><dt>소속</dt><dd>무소속 (게임 안 함)</dd><dt>특기</dt><dd>${esc(g.nick)} 길들이기</dd><dt>상태</dt><dd>공략 불가</dd></dl></div>
+    <div class="two"><a class="btn" href="tel:${tel(g.phone)}">신랑에게 전화</a><a class="btn" href="tel:${tel(b.phone)}">신부에게 전화</a></div>`],
+  date: ['파티 결성 일시', ()=>`
+    <p class="big">${dateTx}<br>${timeTx}</p>
+    <div class="dday">${dday()}</div>
+    <p>${esc(v.name)}</p>
+    <p class="sub">늦으면 입장 대기열이 있을 수 있습니다.<br>10분 전 접속을 권장합니다.</p>`],
+  map: ['오시는 길', ()=>`
+    <p class="big">${esc(v.name)}</p><p>${esc(v.address)}</p>
+    ${v.way.map(([k,t])=>`<div class="card"><h3>${esc(k)}</h3>${esc(t)}</div>`).join('')}
+    <a class="btn" href="https://map.naver.com/p/search/${mq}" target="_blank" rel="noopener">네이버 지도로 길 찾기</a>
+    <a class="btn" href="https://map.kakao.com/link/search/${mq}" target="_blank" rel="noopener">카카오맵으로 길 찾기</a>
+    <button class="btn line" type="button" data-copy="${esc(v.address)}" data-msg="주소를 복사했습니다">주소 복사</button>`],
+  photo: ['그림 사진첩', ()=>`
+    <img class="cut" src="images/guild-main.jpg" width="896" height="1200" alt="계단에 앉은 신부에게 기댄 배틀 그림">
+    <p class="sub">다음 컷은 준비 중입니다.</p>`],
+  guest: ['축하 글 남기기', ()=>`
+    <form class="gb-form" id="gbForm" autocomplete="off">
+      <input id="gbName" type="text" maxlength="20" placeholder="닉네임" aria-label="닉네임" required>
+      <textarea id="gbMsg" maxlength="300" placeholder="축하 한마디 (모두에게 보입니다)" aria-label="축하 글" required></textarea>
+      <input id="gbHp" type="text" name="website" tabindex="-1" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+      <button class="btn" id="gbSend" type="submit">축하 글 올리기</button>
+    </form>
+    <p class="sub" id="gbNote" style="margin-top:10px">불러오는 중…</p><div id="gbList"></div>
+    <button class="btn line" type="button" id="gbMore" hidden>이전 글 더 보기</button>`],
+  gift: ['마음 전하실 곳', ()=>`
+    <p class="sub">참석이 어려운 길드원을 위해 적어 둡니다.</p>
+    ${CONFIG.accounts.map(a=>`<div class="card"><h3>${esc(a.who)}</h3>${esc(a.bank)} ${esc(a.num)}
+      <button class="btn line" type="button" data-copy="${esc(a.bank)} ${esc(a.num)}" data-msg="계좌번호를 복사했습니다">계좌번호 복사</button></div>`).join('')}`],
+};
+function openWin(id,from){
+  const [title,render]=PAGES[id]; lastFocus=from||null;
+  $('#winTitle').textContent=title; body.innerHTML=render(); body.scrollTop=0;
+  veil.hidden=false; document.body.style.overflow='hidden'; $('#winClose').focus();
+  if(id==='guest') guestbook();
+}
+function closeWin(){ veil.hidden=true; document.body.style.overflow=''; body.innerHTML=''; if(lastFocus) lastFocus.focus(); }
+$('#winClose').onclick=closeWin;
+veil.addEventListener('click',e=>{ if(e.target===veil) closeWin(); });
+addEventListener('keydown',e=>{ if(e.key==='Escape'&&!veil.hidden) closeWin(); });
+document.addEventListener('click',e=>{ const t=e.target.closest('[data-copy]'); if(t) copyText(t.dataset.copy,t.dataset.msg); });
+
+/* ── 축하 글 (다른 청첩장과 같은 저장소) ── */
+let gbCache=null;
+function guestbook(){
+  const URL_=CONFIG.guestbookUrl, list=$('#gbList'), form=$('#gbForm'), send=$('#gbSend'), more=$('#gbMore'), note=$('#gbNote');
+  const PAGE=5; let shown=PAGE, items=gbCache||[];
+  const fmt=ts=>{ const d=new Date(ts); return `${d.getFullYear()}.${pad(d.getMonth()+1)}.${pad(d.getDate())}`; };
+  function render(){
+    list.textContent='';
+    items.slice(0,shown).forEach(it=>{            // 글은 textContent로만 넣음 (스크립트 삽입 방지)
+      const el=document.createElement('div'); el.className='gb-item';
+      const nm=document.createElement('span'); nm.className='nm'; nm.textContent=it.name;
+      const tm=document.createElement('span'); tm.className='tm'; tm.textContent=fmt(it.ts);
+      const tx=document.createElement('div'); tx.className='tx'; tx.textContent=it.msg;
+      el.append(nm,tm,tx); list.appendChild(el);
+    });
+    more.hidden=items.length<=shown;
+    note.textContent=items.length?'':'아직 글이 없습니다. 첫 축하를 남겨 주세요.'; note.hidden=!!items.length;
+  }
+  more.onclick=()=>{ shown+=PAGE; render(); };
+  if(gbCache) render();
+  (async()=>{ try{ const r=await fetch(URL_,{cache:'no-store'}); const j=await r.json(); if(j.ok){ items=gbCache=j.items||[]; } if(document.body.contains(list)) render(); }
+              catch(e){ if(document.body.contains(note)){ note.hidden=false; note.textContent='글을 불러오지 못했습니다. 잠시 후 다시 열어 주세요.'; } } })();
+  form.addEventListener('submit',async e=>{
+    e.preventDefault();
+    const name=$('#gbName').value.trim().slice(0,20), msg=$('#gbMsg').value.trim().slice(0,300);
+    if(!name||!msg){ toast('닉네임과 글을 모두 적어 주세요'); return; }
+    send.disabled=true; send.textContent='올리는 중…';
+    let it={ts:Date.now(),name,msg}, ok=false;
+    try{ const r=await fetch(URL_,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({name,msg,website:$('#gbHp').value})});
+         const j=await r.json(); ok=!!j.ok; if(j.item) it=j.item;
+         if(!ok) toast(j.error==='busy'?'지금 글이 몰리고 있어요. 잠시 후 다시 눌러 주세요':'글을 올리지 못했어요. 다시 눌러 주세요'); }
+    catch(err){ toast('글을 올리지 못했어요. 연결을 확인해 주세요'); }
+    send.disabled=false; send.textContent='축하 글 올리기';
+    if(!ok) return;
+    items.unshift(it); gbCache=items; $('#gbMsg').value=''; render(); toast('축하 글이 올라갔습니다. 고맙습니다!');
+  });
+}
+
+/* ── 음악: 그림 속 "음악 켜기" 팻말을 누르면 켜고 끔 ── */
+(function(){
+  const a=$('#bgm'), btn=$('#bgmBtn'), note=btn.querySelector('span');
+  if(!CONFIG.bgm){ btn.hidden=true; return; }
+  a.src=CONFIG.bgm; a.volume=CONFIG.bgmVolume;
+  const set=()=>{ const on=!a.paused; note.hidden=!on; btn.setAttribute('aria-pressed',on); btn.setAttribute('aria-label',on?'음악 끄기':'음악 켜기'); };
+  a.addEventListener('play',set); a.addEventListener('pause',set);
+  btn.onclick=()=>{ if(a.paused){ a.play().then(()=>toast('♪ 음악을 켰습니다')).catch(()=>toast('음악을 재생하지 못했습니다')); } else { a.pause(); toast('음악을 껐습니다'); } };
+  document.addEventListener('visibilitychange',()=>{ if(document.hidden&&!a.paused) a.pause(); });
+})();
+</script>
+</body>
+</html>
