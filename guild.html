@@ -47,7 +47,13 @@
   #bgmBtn{left:0;top:81.2%;width:21.5%;height:7.2%}
   #bgmBtn span{position:absolute;left:62%;top:-38%;font-size:4.2cqw;color:#fff3cf;text-shadow:.25cqw .25cqw 0 #4a2c12;animation:note 1s steps(2) infinite}
   @keyframes note{50%{transform:translateY(-.8cqw) rotate(8deg)}}
-  @media (prefers-reduced-motion:reduce){ .tip.blink,#bgmBtn span{animation:none} }
+  /* 숨은 장난: 하늘의 작은 배틀을 누르면 날아다닌다 (그림에서 오려 낸 조각을 제자리에 얹어 둠) */
+  #bee{left:72.545%;top:36.333%;width:10.938%;height:7.667%;z-index:5;touch-action:manipulation;will-change:transform}
+  #bee img{display:block;width:100%;height:100%;image-rendering:pixelated;animation:bob 1.6s ease-in-out infinite alternate;pointer-events:none}
+  #bee.fly img{animation:flap .16s steps(2) infinite}
+  @keyframes bob{to{transform:translateY(-6%)}}
+  @keyframes flap{50%{transform:translateY(-5%) scaleY(.94)}}
+  @media (prefers-reduced-motion:reduce){ .tip.blink,#bgmBtn span,#bee img{animation:none} }
 
   /* ── 내용 창: 양피지 종이 ── */
   .veil{position:fixed;inset:0;z-index:20;background:rgba(30,20,10,.62);display:flex;align-items:center;justify-content:center;padding:14px}
@@ -96,9 +102,10 @@
 <body>
 
 <main class="stage" id="stage">
-  <img src="images/guild-first.jpg" width="896" height="1200" alt="번개 길드 청첩장 첫 화면: 나무 팻말 일곱 개가 걸린 그림책">
+  <img src="images/guild-first.jpg?v=2" width="896" height="1200" alt="번개 길드 청첩장 첫 화면: 나무 팻말 일곱 개가 걸린 그림책">
   <!-- 팻말 버튼은 스크립트가 SIGNS 대로 만든다 -->
   <div class="tip blink" id="tip" aria-live="polite">팻말을 눌러 주세요</div>
+  <button class="hot" id="bee" type="button" aria-label="날아다니는 배틀"><img src="images/guild-bee.png" width="98" height="92" alt=""></button>
   <button class="hot" id="bgmBtn" type="button" aria-label="음악 켜기" aria-pressed="false"><span hidden>♪</span></button>
 </main>
 
@@ -272,15 +279,53 @@ function guestbook(){
   });
 }
 
-/* ── 음악: 그림 속 "음악 켜기" 팻말을 누르면 켜고 끔 ── */
+/* ── 음악: 화면에서 무엇이든 처음 누르는 순간 시작. 그림 속 "음악 켜기" 팻말로 끄고 켬 ──
+   (브라우저는 누르기 전에는 소리를 못 내게 막으므로, 첫 누름이 가장 빠른 시작 시점) */
 (function(){
   const a=$('#bgm'), btn=$('#bgmBtn'), note=btn.querySelector('span');
   if(!CONFIG.bgm){ btn.hidden=true; return; }
-  a.src=CONFIG.bgm; a.volume=CONFIG.bgmVolume;
+  a.src=CONFIG.bgm; a.volume=CONFIG.bgmVolume; a.preload='auto';
+  let userOff=false, wasOn=false;
   const set=()=>{ const on=!a.paused; note.hidden=!on; btn.setAttribute('aria-pressed',on); btn.setAttribute('aria-label',on?'음악 끄기':'음악 켜기'); };
   a.addEventListener('play',set); a.addEventListener('pause',set);
-  btn.onclick=()=>{ if(a.paused){ a.play().then(()=>toast('♪ 음악을 켰습니다')).catch(()=>toast('음악을 재생하지 못했습니다')); } else { a.pause(); toast('음악을 껐습니다'); } };
-  document.addEventListener('visibilitychange',()=>{ if(document.hidden&&!a.paused) a.pause(); });
+  const EV=['pointerdown','pointerup','touchend','click','keydown'];
+  const first=e=>{ if(userOff||!a.paused) return; if(e.target.closest&&e.target.closest('#bgmBtn')) return;      // 음악 팻말은 아래에서 따로 처리
+    a.play().then(()=>EV.forEach(x=>removeEventListener(x,first,true))).catch(()=>{}); };
+  EV.forEach(x=>addEventListener(x,first,true));
+  btn.onclick=()=>{ if(a.paused){ userOff=false; a.play().then(()=>toast('♪ 음악을 켰습니다')).catch(()=>toast('음악을 재생하지 못했습니다')); } else { userOff=true; a.pause(); toast('음악을 껐습니다'); } };
+  document.addEventListener('visibilitychange',()=>{ if(document.hidden){ wasOn=!a.paused; a.pause(); } else if(wasOn&&!userOff){ a.play().catch(()=>{}); } });
+})();
+
+/* ── 숨은 장난: 작은 배틀을 누르면 하늘을 날아다니다 제자리로 돌아온다. 날고 있을 때 또 누르면 더 빨라짐 ── */
+(function(){
+  const bee=$('#bee'), reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const LINES=['배틀이 날아오릅니다!','더 빨리!','배틀 폭주 중!','잡아 보세요!','장가가서 신났습니다','이제 그만 눌러요…'];
+  let flying=false, taps=0, pts=[], t0=0, dur=0, raf=0, lastX=0;
+  const rnd=(a,b)=>a+Math.random()*(b-a);
+  function plan(){                                   // 그림 안에서 돌아다닐 지점들(제자리 기준, 화면 폭 대비 %)
+    const W=stage.clientWidth, H=stage.clientHeight, hx=bee.offsetLeft, hy=bee.offsetTop, n=7+Math.min(taps,6)*2;
+    pts=[[0,0]];
+    for(let i=0;i<n;i++) pts.push([rnd(W*.06,W*.82)-hx, rnd(H*.05,H*.70)-hy]);
+    pts.push([0,0]); dur=Math.max(3200, (5200+n*420)/(1+Math.min(taps,6)*.28)); t0=performance.now();
+  }
+  function at(u){                                    // 지점들을 부드럽게 잇는 곡선(Catmull-Rom)
+    const n=pts.length-1, f=Math.min(u,0.9999)*n, i=Math.floor(f), t=f-i;
+    const P=k=>pts[Math.max(0,Math.min(n,k))], p0=P(i-1),p1=P(i),p2=P(i+1),p3=P(i+2), t2=t*t, t3=t2*t;
+    return [0,1].map(j=>.5*((2*p1[j])+(-p0[j]+p2[j])*t+(2*p0[j]-5*p1[j]+4*p2[j]-p3[j])*t2+(-p0[j]+3*p1[j]-3*p2[j]+p3[j])*t3));
+  }
+  function frame(now){
+    const u=Math.min(1,(now-t0)/dur), e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2, [x,y]=at(e);
+    const dir = x-lastX>0.4 ? -1 : x-lastX<-0.4 ? 1 : (bee._dir||1); bee._dir=dir; lastX=x;      // 그림은 왼쪽을 보고 있으므로 오른쪽으로 갈 땐 뒤집음
+    bee.style.transform=`translate(${x.toFixed(1)}px,${(y+Math.sin(now/90)*4).toFixed(1)}px) scaleX(${dir}) rotate(${(Math.sin(now/130)*10).toFixed(1)}deg)`;
+    if(u<1) raf=requestAnimationFrame(frame);
+    else { flying=false; taps=0; bee.classList.remove('fly'); bee.style.transform=''; bee._dir=1; }
+  }
+  bee.addEventListener('click',()=>{
+    toast(LINES[Math.min(taps,LINES.length-1)]); taps++;
+    if(reduced){ bee.animate([{transform:'translateY(0)'},{transform:'translateY(-40%)'},{transform:'translateY(0)'}],{duration:400}); return; }
+    cancelAnimationFrame(raf); flying=true; bee.classList.add('fly'); lastX=0; plan(); raf=requestAnimationFrame(frame);
+  });
+  addEventListener('resize',()=>{ if(flying){ cancelAnimationFrame(raf); flying=false; bee.classList.remove('fly'); bee.style.transform=''; } });
 })();
 </script>
 </body>
