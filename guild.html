@@ -171,7 +171,7 @@ const SIGNS = [
   { id:'invite', x:221,   label:'초대', tip:'배틀 장가갑니다' },
   { id:'couple', x:298.5, label:'소개', tip:'신랑 신부 소개' },
   { id:'date',   x:376.5, label:'날짜', tip:'파티 결성 일시' },
-  { id:'map',    x:454,   label:'약도', tip:'예식장 오시는 길' },
+  { id:'map',    x:454,   label:'약도', tip:'던전 오는 길' },
   { id:'photo',  x:531.5, label:'사진', tip:'그림 사진첩' },
   { id:'guest',  x:609.5, label:'축하', tip:'축하 글 남기기' },
   { id:'reward', x:686.5, label:'보상', tip:'최종 보스 클리어 기록' },
@@ -232,7 +232,7 @@ const PAGES = {
     <div class="dday">${dday()}</div>
     <p>${esc(v.name)}</p>
     <p class="sub">늦으면 입장 대기열이 있을 수 있습니다.<br>10분 전 접속을 권장합니다.</p>`],
-  map: ['오시는 길', ()=>`
+  map: ['던전 오는 길', ()=>`
     <p class="big">${esc(v.name)}</p><p>${esc(v.address)}</p>
     <svg class="smap" viewBox="0 0 384 276" role="img" aria-label="약도: 건대입구역 5번 출구에서 능동로를 따라 걸어서 3분, 롯데백화점 스타시티 맞은편 하우스오브더라움">
       <g class="minor"><path d="M0 132 L150 116"/><path d="M0 222 L140 206"/><path d="M52 76 L28 276"/><path d="M118 64 L96 276"/></g>
