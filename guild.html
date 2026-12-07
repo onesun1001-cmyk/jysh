@@ -134,8 +134,8 @@
 /* ═══════ 여기만 고치면 됩니다 ═══════ */
 const CONFIG = {
   guild: '번개',
-  groom: { nick: '배틀',     name: '박상현' },
-  bride: { nick: '최종 보스', name: '윤지윤' },      // 길드원용이라 연락처는 넣지 않습니다
+  groom: { nick: '배틀' },
+  bride: { nick: '최종 보스' },                      // 길드원용이라 실명과 연락처는 넣지 않습니다
   date: '2027-02-13T12:00:00+09:00',
   venue: { name: '하우스오브더라움 B1층', address: '서울특별시 광진구 능동로 81 B1층', mapQuery: '서울특별시 광진구 능동로 81',
            way: [['지하철','2·7호선 건대입구역 5번 출구에서 걸어서 3분'],['주차','건물 주차장 (2시간 무료)']] },
@@ -221,11 +221,11 @@ const PAGES = {
     <p class="big">${esc(CONFIG.guild)} 길드원 여러분께 알립니다.</p>
     <p>${esc(g.nick)}이 드디어 <span class="red">${esc(b.nick)}</span>를 만났습니다.<br>격파는 포기하고<br>평생 파티를 맺기로 했습니다.</p>
     <p>${dateTx} ${timeTx},<br>파티 결성식에 초대합니다.<br>오셔서 버프 한 번씩 부탁드립니다.</p>
-    <p class="sub">${esc(g.nick)}(${esc(g.name)}) · ${esc(b.nick)}(${esc(b.name)}) 올림</p>`],
+    <p class="sub">${esc(g.nick)} · ${esc(b.nick)} 올림</p>`],
   couple: ['신랑 신부 소개', ()=>`
-    <div class="card"><h3>${esc(g.nick)}<small>신랑 · 본명 ${esc(g.name)}</small></h3>
+    <div class="card"><h3>${esc(g.nick)}<small>신랑</small></h3>
       <dl><dt>소속</dt><dd>${esc(CONFIG.guild)} 길드</dd><dt>특기</dt><dd>길드원 캐리커처 그리기</dd><dt>상태</dt><dd>${esc(b.nick)}에게 귀속됨</dd></dl></div>
-    <div class="card"><h3>${esc(b.nick)}<small>신부 · 본명 ${esc(b.name)}</small></h3>
+    <div class="card"><h3>${esc(b.nick)}<small>신부</small></h3>
       <dl><dt>소속</dt><dd>무소속 (게임 안 함)</dd><dt>특기</dt><dd>${esc(g.nick)} 길들이기</dd><dt>상태</dt><dd>공략 불가</dd></dl></div>`],
   date: ['파티 결성 일시', ()=>`
     <p class="big">${dateTx}<br>${timeTx}</p>
