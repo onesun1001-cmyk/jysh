@@ -5,11 +5,11 @@
  * 시트 열: A 시간 | B 이름 | C 메시지 | D 숨김(아무 글자나 적으면 목록에서 제외)
  *
  * 방명록은 두 권입니다. 서로의 글은 보이지 않습니다.
- *   - 'guestbook'       : 젊은 하객용 + 어르신용 (기본)
- *   - 'guestbook-guild' : 길드용 (요청에 book=guild 가 붙어 올 때)
+ *   - 'guestbook'      : 길드용 (요청에 book=guild 가 붙어 올 때). 처음부터 쓰던 탭이며 길드원 글이 이미 있음
+ *   - 'guestbook-main' : 젊은 하객용 + 어르신용 (기본)
  */
-const SHEET_NAME = 'guestbook';
-const BOOKS = { guild: 'guestbook-guild' };      // book 값 → 시트 탭 이름. 목록에 없는 값은 기본 방명록으로
+const SHEET_NAME = 'guestbook-main';
+const BOOKS = { guild: 'guestbook' };      // book 값 → 시트 탭 이름. 목록에 없는 값은 기본 방명록으로
 const MAX_NAME = 20, MAX_MSG = 300, MAX_LIST = 300;
 const MAX_POSTS_PER_MIN = 20;          // 전체 기준 분당 등록 한도(도배 방지)
 
