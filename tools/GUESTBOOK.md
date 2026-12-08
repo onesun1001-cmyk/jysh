@@ -9,7 +9,7 @@
    - 다음 사용자 인증 정보로 실행: **나**
    - 액세스 권한이 있는 사용자: **모든 사용자**
 5. 권한 승인 후 나오는 **웹 앱 URL**(`https://script.google.com/macros/s/…/exec`)을 복사합니다.
-6. `index.html` 의 `CONFIG.guestbookUrl` 에 붙여넣고 커밋·푸시합니다.
+6. `invite.html` 의 `CONFIG.guestbookUrl` 에 붙여넣고 커밋·푸시합니다.
 
 ## 관리
 - 글 숨기기: 시트의 D열(hide)에 아무 글자나 적으면 목록에서 빠집니다. 행을 지워도 됩니다.
