@@ -163,7 +163,7 @@ const CONFIG = {
   ],
   rewards: ['칭호 [유부남] 획득', '평생 파티 버프 (해제 불가)', '귀속 아이템 [결혼반지]'],
   bgm: 'audio/bgm-guild.mp3?v=2', bgmVolume: 0.5,   // 자작곡(모험풍, 51초 반복). 다른 곡으로 바꾸려면 이 파일 이름만 고치면 됩니다
-  // 다른 청첩장(젊은 하객용·어르신용)과 같은 방명록을 함께 씁니다.
+  // 주소는 다른 청첩장과 같지만, 길드 글은 시트의 guestbook-guild 탭에 따로 쌓입니다.
   guestbookUrl: 'https://script.google.com/macros/s/AKfycbxYdcDjbqHj9gFEUwhXo13Emxm0N9vSDpSF4231ILD7JFB6Sd5qkGRMuJAdOTGk1YwPwg/exec',
 };
 // 팻말: x = 그림(가로 896) 안에서 팻말 가운데의 가로 위치, label = 세로로 쓸 두 글자, tip = 두루마리에 뜨는 설명
@@ -299,10 +299,10 @@ veil.addEventListener('click',e=>{ if(e.target===veil) closeWin(); });
 addEventListener('keydown',e=>{ if(e.key==='Escape'&&!veil.hidden) closeWin(); });
 document.addEventListener('click',e=>{ const t=e.target.closest('[data-copy]'); if(t) copyText(t.dataset.copy,t.dataset.msg); });
 
-/* ── 축하 글 (다른 청첩장과 같은 저장소) ── */
+/* ── 축하 글 (길드 전용 방명록. 다른 청첩장의 글과 섞이지 않음) ── */
 let gbCache=null;
 function guestbook(){
-  const URL_=CONFIG.guestbookUrl, list=$('#gbList'), form=$('#gbForm'), send=$('#gbSend'), more=$('#gbMore'), note=$('#gbNote');
+  const URL_=CONFIG.guestbookUrl, BOOK='guild', list=$('#gbList'), form=$('#gbForm'), send=$('#gbSend'), more=$('#gbMore'), note=$('#gbNote');
   const PAGE=5; let shown=PAGE, items=gbCache||[];
   const fmt=ts=>{ const d=new Date(ts); return `${d.getFullYear()}.${pad(d.getMonth()+1)}.${pad(d.getDate())}`; };
   function render(){
@@ -319,7 +319,7 @@ function guestbook(){
   }
   more.onclick=()=>{ shown+=PAGE; render(); };
   if(gbCache) render();
-  (async()=>{ try{ const r=await fetch(URL_,{cache:'no-store'}); const j=await r.json(); if(j.ok){ items=gbCache=j.items||[]; } if(document.body.contains(list)) render(); }
+  (async()=>{ try{ const r=await fetch(URL_+'?book='+BOOK,{cache:'no-store'}); const j=await r.json(); if(j.ok){ items=gbCache=j.items||[]; } if(document.body.contains(list)) render(); }
               catch(e){ if(document.body.contains(note)){ note.hidden=false; note.textContent='글을 불러오지 못했습니다. 잠시 후 다시 열어 주세요.'; } } })();
   form.addEventListener('submit',async e=>{
     e.preventDefault();
@@ -327,7 +327,7 @@ function guestbook(){
     if(!name||!msg){ toast('닉네임과 글을 모두 적어 주세요'); return; }
     send.disabled=true; send.textContent='올리는 중…';
     let it={ts:Date.now(),name,msg}, ok=false;
-    try{ const r=await fetch(URL_,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({name,msg,website:$('#gbHp').value})});
+    try{ const r=await fetch(URL_,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({name,msg,book:BOOK,website:$('#gbHp').value})});
          const j=await r.json(); ok=!!j.ok; if(j.item) it=j.item;
          if(!ok) toast(j.error==='busy'?'지금 글이 몰리고 있어요. 잠시 후 다시 눌러 주세요':'글을 올리지 못했어요. 다시 눌러 주세요'); }
     catch(err){ toast('글을 올리지 못했어요. 연결을 확인해 주세요'); }
