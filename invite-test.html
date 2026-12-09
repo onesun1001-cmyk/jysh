@@ -38,23 +38,35 @@ button{font-family:inherit;color:inherit}
 .batt i::before{content:"";display:block;height:100%;width:87%;background:var(--mint);border-radius:1px}
 #lock{align-items:center;text-align:center}
 #lock .sbar{align-self:stretch}
-#lock .clock{margin-top:9vh;font-family:var(--serif);font-size:76px;line-height:1;font-variant-numeric:tabular-nums}
+#lock .clock{margin-top:min(7vh,56px);font-family:var(--serif);font-size:clamp(54px,10.5vh,76px);line-height:1;font-variant-numeric:tabular-nums}
 #lock .date{margin-top:10px;font-size:17px;color:var(--soft)}
 #lock .names{margin-top:6px;font-family:var(--serif);font-size:19px;display:flex;align-items:center;gap:8px;justify-content:center}
 #lock .names svg{width:14px;height:14px;fill:var(--gold)}
-#lock .noti{margin:5vh 18px 0;align-self:stretch;text-align:left;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:12px 14px;display:flex;gap:12px;align-items:center}
+#lock .noti{margin:min(4vh,32px) 18px 0;align-self:stretch;text-align:left;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:12px 14px;display:flex;gap:12px;align-items:center}
 .ic{flex:0 0 auto;display:grid;place-items:center;border-radius:22%;color:#fff}
 .ic svg{width:56%;height:56%;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 #lock .noti .ic{width:38px;height:38px}
 #lock .noti b{display:block;font-weight:400;font-size:14px}
 #lock .noti span{font-size:14px;color:var(--soft)}
-#lock .spacer{flex:1}
-#fp{width:76px;height:76px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);display:grid;place-items:center;cursor:pointer;position:relative}
-#fp svg{width:38px;height:38px;stroke:var(--mint);fill:none;stroke-width:1.6;stroke-linecap:round}
-#fp::after{content:"";position:absolute;inset:-7px;border-radius:50%;border:2px solid var(--mint);opacity:0}
-#fp.scan::after{animation:ring .9s ease-out forwards}
-@keyframes ring{0%{opacity:.9;transform:scale(.9)}100%{opacity:0;transform:scale(1.3)}}
-#lock .sub{margin:12px 0 5vh;font-size:14px;color:var(--soft)}
+#lock{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;transition:opacity .7s ease}
+#lock.gone{opacity:0}
+/* 지문: 정식 청첩장과 같은 연출(길게 누르면 스캔 → 하트로 변함). 알림과 화면 아래 사이 가운데에 둠 */
+.fpwrap{flex:1;align-self:stretch;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 0 min(4vh,30px)}
+.fpbox{position:relative;display:flex;align-items:center;justify-content:center;outline:none;cursor:pointer}
+.fpbox:focus-visible{outline:2px solid var(--gold);outline-offset:4px;border-radius:20px}
+#fp{width:min(200px,27vh);aspect-ratio:260/300;height:auto;display:block}
+.fpring{position:absolute;width:76%;aspect-ratio:1;border-radius:50%;border:1px solid rgba(61,219,184,.35);animation:fprip 2.4s ease-out infinite;pointer-events:none}
+.fpring.b{animation-delay:1.2s}
+@keyframes fprip{0%{transform:scale(.72);opacity:.7}100%{transform:scale(1.25);opacity:0}}
+#lock.holding .fpring,#lock.fp-ok .fpring{display:none}
+.seal-cap{margin-top:6px;font-family:var(--mono);font-size:11.5px;letter-spacing:.16em;color:var(--mint);transition:color .6s;min-height:16px}
+.seal-sub{margin-top:8px;font-size:14px;color:var(--soft);min-height:22px}
+#lock.fp-ok .seal-cap{color:var(--gold)}
+#lock.nudge .seal-sub{animation:fpnudge .5s}
+@keyframes fpnudge{0%,100%{transform:none;color:var(--soft)}30%{transform:scale(1.08);color:#fff}}
+.seal-skip{position:absolute;top:34px;right:14px;min-width:44px;min-height:44px;background:none;border:0;color:#8a97b2;font-family:var(--mono);font-size:12px;cursor:pointer}
+#lock{position:relative}
+@media (max-height:620px){#lock .clock{margin-top:12px;font-size:46px}#lock .date{margin-top:6px;font-size:15px}#lock .noti{margin-top:12px;padding:9px 12px}.fpwrap{padding:2px 0 8px}#fp{width:min(140px,24vh)}.seal-sub{margin-top:4px}}
 
 #home{position:relative}
 .widget{margin:18px 18px 0;padding:16px 18px;border-radius:22px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.12);display:flex;justify-content:space-between;align-items:center;gap:12px}
@@ -92,9 +104,12 @@ button{font-family:inherit;color:inherit}
   <div class="date">2027년 2월 13일 토요일</div>
   <div class="names">박상현<svg viewBox="0 0 24 24" role="img" aria-label="하트"><path d="M12 21s-8-5.3-8-11a4.7 4.7 0 0 1 8-3 4.7 4.7 0 0 1 8 3c0 5.7-8 11-8 11z"/></svg>윤지윤</div>
   <div class="noti"><span class="ic" style="background:#34c759"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14v10H10l-4 3v-3H5z"/></svg></span><div><b>메시지 · 지금</b><span>초대장이 도착했습니다. 잠금을 풀어 확인하세요.</span></div></div>
-  <div class="spacer"></div>
-  <button id="fp" type="button" aria-label="지문으로 잠금 풀기"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 40c-3-6-3-13 0-19a11 11 0 0 1 20 0c2 5 2 11 1 17"/><path d="M20 42c-2-6-2-12 0-17a5 5 0 0 1 9 1c1 5 1 10 0 15"/><path d="M24 26v10"/><path d="M9 30c-1-6 0-12 4-16a15 15 0 0 1 22 0c4 4 5 10 4 16"/></svg></button>
-  <div class="sub" id="gateSub">지문을 눌러 잠금을 푸세요</div>
+  <div class="fpwrap">
+    <div class="fpbox" id="fpBox" role="button" tabindex="0" aria-label="지문을 길게 눌러 잠금 풀기"><div class="fpring"></div><div class="fpring b"></div><canvas id="fp"></canvas></div>
+    <div class="seal-cap" id="sealCap">BIOMETRIC AUTH REQUIRED</div>
+    <div class="seal-sub" id="sealSub">지문을 길게 눌러 인증하세요</div>
+  </div>
+  <button class="seal-skip" id="sealSkip" type="button">SKIP ›</button>
 </div>
 
 <div class="screen" id="home" hidden>
@@ -292,11 +307,79 @@ function devPanel(from){
    <p class="small">${n===4?'네 가지를 모두 마쳤습니다. 검증된 하객입니다.':'남은 항목을 마치고 설정을 다시 누르면 점검표가 채워집니다.'}</p>`,from); }
 
 /* 잠금 해제 → 홈, 잠시 뒤 알림이 내려옴 */
-const fp=$('#fp'), banner=$('#banner'); let going=false, bT;
-fp.addEventListener('click',()=>{ if(going) return; going=true; fp.classList.add('scan'); $('#gateSub').textContent='인증 중…';
-  setTimeout(()=>{ $('#lock').hidden=true; $('#home').hidden=false; window.scrollTo(0,0);
-    setTimeout(()=>{ banner.classList.add('on'); bT=setTimeout(()=>banner.classList.remove('on'),6000); },1100); },950); });
+const banner=$('#banner'), lockEl=$('#lock'); let bT, opened=false;
+function unlock(){ if(opened) return; opened=true; lockEl.classList.add('gone');
+  setTimeout(()=>{ lockEl.hidden=true; $('#home').hidden=false; window.scrollTo(0,0);
+    setTimeout(()=>{ banner.classList.add('on'); bT=setTimeout(()=>banner.classList.remove('on'),6000); },1100); },700); }
 banner.addEventListener('click',()=>{ clearTimeout(bT); banner.classList.remove('on'); openMod(byId.invite,apps.querySelector('[data-id=invite]')); });
+function bgmStart(){ if(!audio.src) audio.src=CONFIG.bgm; if(audio.paused) audio.play().catch(()=>{}); }
+
+/* 지문 스캔 → 하트 (invite.html 의 오프닝과 같은 코드) */
+(function(){
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const sealEl=lockEl, cv=$('#fp'), ctx=cv.getContext('2d');
+  const Wc=260,Hc=300,dpr=Math.min(2.5,devicePixelRatio||1); cv.width=Wc*dpr; cv.height=Hc*dpr; ctx.scale(dpr,dpr);
+  const N=9, cx=130, cy=168, HOLD=1500, MORPH=reduced?1:1100;
+  const DELTA=[1.25,0.25,0.95,0.5,1.05,0.35,0.85,0.55,0.72];
+  const GAPS={2:[0.30,0.37],4:[0.70,0.76],5:[0.62,0.70],7:[0.14,0.20],8:[0.44,0.49]};
+  const ridges=[];
+  for(let i=0;i<N;i++){ const g=GAPS[i], mid=g?(g[0]+g[1])/2:0;
+    ridges.push({rx:12+i*12.5,ry:(12+i*12.5)*1.2,d:DELTA[i],segs:g?[[0,g[0]],[g[1],1]]:[[0,1]],tgt:g?[[0,mid],[mid,1]]:[[0,1]],s:(i+1)/N*6.3}); }
+  const lerp=(a,b,t)=>a+(b-a)*t, ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+  const fpPoint=(r,t)=>{ const ph=(Math.PI+r.d)-t*(Math.PI+2*r.d); return [cx+r.rx*Math.cos(ph), cy-r.ry*Math.sin(ph)]; };
+  const heartPoint=(r,t)=>{ const u=Math.PI+2*Math.PI*t;
+    return [cx+r.s*16*Math.pow(Math.sin(u),3), 142-r.s*(13*Math.cos(u)-5*Math.cos(2*u)-2*Math.cos(3*u)-Math.cos(4*u))]; };
+  function strokeAll(m,alpha,color,blur){
+    ctx.lineCap='round'; ctx.lineJoin='round'; ctx.lineWidth=3.1; ctx.strokeStyle=color; ctx.globalAlpha=alpha; ctx.shadowColor=color; ctx.shadowBlur=blur;
+    const e=ease(m);
+    for(const r of ridges) r.segs.forEach((sg,k)=>{ const tg=r.tgt[k], n=64; ctx.beginPath();
+      for(let j=0;j<=n;j++){ const q=j/n, a=fpPoint(r,lerp(sg[0],sg[1],q)), b=heartPoint(r,lerp(tg[0],tg[1],q));
+        const x=lerp(a[0],b[0],e), y=lerp(a[1],b[1],e); j?ctx.lineTo(x,y):ctx.moveTo(x,y); }
+      ctx.stroke(); });
+    ctx.globalAlpha=1; ctx.shadowBlur=0;
+  }
+  const mix=m=>`rgb(${[61,219,184].map((v,i)=>Math.round(lerp(v,[232,201,138][i],m))).join(',')})`;
+  let hold=0, morph=0, holding=false, done=false, tDone=0, last=performance.now(), alive=true, leaving=false, downAt=0;
+  function leave(){ if(leaving) return; leaving=true; setTimeout(()=>alive=false,900); unlock(); }
+  function frame(now){
+    if(!alive) return;
+    const dt=now-last; last=now;
+    if(!done){
+      hold=Math.max(0,Math.min(1,hold+(holding?dt/HOLD:-dt/500)));
+      $('#sealCap').textContent=holding?`SCANNING… ${String(Math.round(hold*100)).padStart(2,'0')}%`:'BIOMETRIC AUTH REQUIRED';
+      if(hold>=1){ done=true; tDone=now; if(navigator.vibrate) try{navigator.vibrate([20,40,30]);}catch(_){}
+        sealEl.classList.remove('holding');
+        $('#sealCap').textContent='IDENTITY VERIFIED'; $('#sealSub').textContent='소중한 분, 환영합니다'; }
+    } else {
+      morph=Math.min(1,(now-tDone)/MORPH);
+      if(morph>=.5) sealEl.classList.add('fp-ok');
+      if(now-tDone>MORPH+1300) leave();
+    }
+    ctx.clearRect(0,0,Wc,Hc); ctx.save();
+    if(done&&morph>=1){ const b=1+Math.sin((now-tDone-MORPH)/420)*0.022; ctx.translate(cx,150); ctx.scale(b,b); ctx.translate(-cx,-150); }
+    if(done) strokeAll(morph,1,mix(ease(morph)),10+8*morph);
+    else{
+      strokeAll(0,0.32+Math.sin(now/600)*0.06,'#3ddbb8',0);
+      if(hold>0){ const y=Hc-hold*Hc; ctx.save(); ctx.beginPath(); ctx.rect(0,y,Wc,Hc-y); ctx.clip(); strokeAll(0,1,'#3ddbb8',12); ctx.restore();
+        const g=ctx.createLinearGradient(0,y-26,0,y+3); g.addColorStop(0,'rgba(61,219,184,0)'); g.addColorStop(1,'rgba(61,219,184,.55)');
+        ctx.fillStyle=g; ctx.fillRect(18,y-26,Wc-36,28); ctx.fillStyle='#d6fff4'; ctx.fillRect(18,y,Wc-36,1.6); }
+    }
+    ctx.restore();
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  sealEl.addEventListener('pointerdown',e=>{ if(done||e.target.closest('#sealSkip')) return; holding=true; downAt=performance.now(); sealEl.classList.add('holding'); });
+  const up=()=>{
+    if(done&&!leaving) bgmStart();                // 손을 뗀 순간 = 사용자 동작 → 배경음악 자동재생 허용
+    else if(holding&&performance.now()-downAt<350){ sealEl.classList.remove('nudge'); void sealEl.offsetWidth; sealEl.classList.add('nudge'); }  // 짧게 누르면 안내 강조
+    holding=false; sealEl.classList.remove('holding');
+  };
+  addEventListener('pointerup',up); addEventListener('pointercancel',()=>{ holding=false; sealEl.classList.remove('holding'); });
+  sealEl.addEventListener('contextmenu',e=>e.preventDefault());
+  $('#fpBox').addEventListener('keyup',e=>{ if(e.key==='Enter'||e.key===' '){ if(done) bgmStart(); holding=false; sealEl.classList.remove('holding'); } });
+  $('#fpBox').addEventListener('keydown',e=>{ if((e.key==='Enter'||e.key===' ')&&!done){ e.preventDefault(); holding=true; sealEl.classList.add('holding'); } });
+  $('#sealSkip').onclick=()=>leave();
+})();
 })();
 </script>
 </body>
