@@ -63,20 +63,26 @@
   .seal-id i{width:6px;height:6px;border-radius:50%;background:var(--sage-l);animation:sealdot 2s ease-in-out infinite}
   @keyframes sealdot{50%{opacity:.35}}
   .seal-skip{min-height:34px;padding:0 14px;border-radius:999px;border:1px solid rgba(250,248,245,.18);background:none;color:rgba(250,248,245,.7);font-family:var(--mono);font-size:11px;letter-spacing:.14em;cursor:pointer}
-  #sealFx{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+  #sealFx{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;will-change:transform,opacity;transform:translateZ(0)}
   /* 입체 기울기: 마우스나 폰 기울기에 따라 지문과 글자가 살짝 기운다. 입력이 없으면 숨 쉬듯 떠 있는다(.float) */
   .seal-mid{position:relative;z-index:1;perspective:800px}
-  .tilt{display:flex;flex-direction:column;align-items:center;text-align:center;transform-style:preserve-3d;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .2s ease-out;will-change:transform}
+  .tilt{display:flex;flex-direction:column;align-items:center;text-align:center;transform-style:preserve-3d;will-change:transform}
   .tilt.float{animation:tiltfloat 6s ease-in-out infinite}
   @keyframes tiltfloat{0%,100%{transform:rotateX(2.5deg) rotateY(-3deg) translateY(0)}50%{transform:rotateX(-2deg) rotateY(3deg) translateY(-7px)}}
   .tilt .fpbox{transform:translateZ(38px)} .tilt .seal-brand{transform:translateZ(16px)} .tilt .seal-cap,.tilt .seal-sub,.tilt .seal-done{transform:translateZ(12px)}
   .seal-brand{font-family:var(--batang);font-size:14px;letter-spacing:.24em;margin-right:-.24em;color:rgba(181,148,97,.92);margin-bottom:6px}
   .fpbox{position:relative;display:flex;align-items:center;justify-content:center;outline:none}
   .fpbox:focus-visible{outline:1px solid var(--gold);outline-offset:6px;border-radius:24px}
-  .fpglow{position:absolute;width:190px;height:190px;border-radius:50%;background:rgba(62,123,109,.2);filter:blur(26px);opacity:calc(.7 + var(--h,0)*.3);transform:scale(calc(1 + var(--h,0)*.3));transition:background .6s;pointer-events:none}
-  #seal.holding .fpglow{background:rgba(229,201,139,.3)}
-  #seal.fp-ok .fpglow{background:rgba(229,201,139,.38);transform:scale(1.3);transition:background .6s,transform .8s}
-  #fp{position:relative;width:260px;height:300px;display:block;cursor:pointer}
+  /* 발광: 실시간 blur 필터 대신 미리 그려진 그라데이션 두 장(세이지·골드)의 투명도와 크기만 바꿈 → GPU 합성만으로 처리 */
+  .fpglow{position:absolute;width:300px;height:300px;border-radius:50%;pointer-events:none;will-change:transform,opacity;transform:translateZ(0)}
+  .fpglow.s{background:radial-gradient(closest-side,rgba(62,123,109,.3),rgba(62,123,109,.14) 45%,rgba(62,123,109,0));opacity:.7}
+  .fpglow.g{background:radial-gradient(closest-side,rgba(229,201,139,.42),rgba(229,201,139,.18) 45%,rgba(229,201,139,0));opacity:0}
+  .fpscanbox{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+  .fpscan{position:absolute;left:18px;right:18px;top:0;height:28px;pointer-events:none;opacity:0;will-change:transform,opacity;transform:translate3d(0,0,0);
+    background:linear-gradient(rgba(181,148,97,0),rgba(223,193,141,.5) 93%,#FFF4DC 93%,#FFF4DC 100%)}
+  #fp.idle{animation:fpbreath 3.8s ease-in-out infinite}
+  @keyframes fpbreath{0%,100%{opacity:.86}50%{opacity:1}}
+  #fp{position:relative;width:260px;height:300px;display:block;cursor:pointer;will-change:opacity}
   .fpring{position:absolute;width:236px;height:236px;border-radius:50%;border:1px solid rgba(127,185,169,.32);animation:fprip 2.4s ease-out infinite;pointer-events:none}
   .fpring.b{animation-delay:1.2s}
   @keyframes fprip{0%{transform:scale(.72);opacity:.7}100%{transform:scale(1.22);opacity:0}}
@@ -93,7 +99,7 @@
   #seal.fp-ok .seal-names{opacity:1;transform:translateZ(24px)}
   #seal.fp-ok .seal-done{opacity:1}
   .seal-foot{position:relative;z-index:1;font-family:var(--mono);font-size:10px;letter-spacing:.16em;color:rgba(250,248,245,.4);white-space:nowrap}
-  @media (max-height:640px){#fp{width:208px;height:240px}.fpring{width:190px;height:190px}.fpglow{width:150px;height:150px}.seal-brand{font-size:12.5px}.seal-names{font-size:18px;margin-top:8px}}
+  @media (max-height:640px){#fp{width:208px;height:240px}.fpring{width:190px;height:190px}.fpglow{width:240px;height:240px}.seal-brand{font-size:12.5px}.seal-names{font-size:18px;margin-top:8px}}
 
   /* ═════ 첫 화면 ═════ */
   .hero{padding:0;background:var(--navy);color:var(--ivory);border:0}
@@ -401,7 +407,7 @@
   </div>
   <div class="seal-mid"><div class="tilt float" id="tilt">
     <p class="seal-brand">THE NEW CHAPTER</p>
-    <div class="fpbox" id="fpBox" role="button" tabindex="0" aria-label="지문을 길게 누르거나 가볍게 눌러 초대장 열기"><div class="fpglow"></div><div class="fpring"></div><div class="fpring b"></div><canvas id="fp"></canvas></div>
+    <div class="fpbox" id="fpBox" role="button" tabindex="0" aria-label="지문을 길게 누르거나 가볍게 눌러 초대장 열기"><div class="fpglow s" id="fpGlowS"></div><div class="fpglow g" id="fpGlowG"></div><div class="fpring"></div><div class="fpring b"></div><canvas id="fp" class="idle"></canvas><div class="fpscanbox"><div class="fpscan" id="fpScan"></div></div></div>
     <div class="seal-cap" id="sealCap">BIOMETRIC AUTH REQUIRED</div>
     <div class="seal-sub" id="sealSub">지문을 길게 눌러 인증하세요<small>또는 가볍게 탭</small></div>
     <div class="seal-names" id="sealNames"></div>
@@ -669,7 +675,7 @@ const CONFIG = {
   ],
 
   // 배경음악: audio/ 폴더에 mp3를 넣고 경로 입력. 비워두면 BGM 버튼이 숨겨집니다.
-  bgm: 'audio/bgm-calm.mp3',   // 자작곡(잔잔한 피아노). 이전 곡: audio/bgm-lovely.mp3(오르골풍), audio/bgm.mp3
+  bgm: 'audio/wedding-bgm.mp3',   // 이 페이지 전용 배경음악 (이전 곡: audio/bgm-calm.mp3)
   bgmVolume: 0.5,
 
   // 잠금 화면의 기울기 반응: 아이폰은 '동작 및 방향 접근' 허용 창이 한 번 뜹니다. false로 두면 묻지 않고 떠 있는 애니메이션만 보여 줍니다.
@@ -1146,11 +1152,14 @@ function confettiBurst(){
   })(t0);
 }
 /* ── 잠금 화면: 지문 길게 누르기(또는 탭) → 스캔 → 금색 하트 → 본문 ──
-   빛 입자, 입체 기울기, 진동과 빛 파동, 차임벨이 함께 반응한다 */
+   빛 입자, 입체 기울기, 진동과 빛 파동, 차임벨이 함께 반응한다.
+   성능: 지문·발광은 처음 한 번만 그려 둔 그림을 붙여 넣고(매 프레임 shadowBlur 없음), 진행률은 변수에만 두고
+   스캔 선(transform)·퍼센트 글자·발광 투명도만 DOM에 직접 갱신. 본문으로 넘어가면 루프와 이벤트를 모두 정리 */
 let sealOpened=false, replayLock=()=>{};
 (function(){
   const sealEl=$('#seal'), cv=$('#fp'), ctx=cv.getContext('2d'), fx=$('#sealFx'), fctx=fx.getContext('2d'), tiltEl=$('#tilt');
-  const Wc=260,Hc=300,dpr=Math.min(2.5,devicePixelRatio||1); cv.width=Wc*dpr; cv.height=Hc*dpr; ctx.scale(dpr,dpr);
+  const capEl=$('#sealCap'), subEl=$('#sealSub'), scanEl=$('#fpScan'), glowS=$('#fpGlowS'), glowG=$('#fpGlowG');
+  const Wc=260,Hc=300,dpr=Math.min(2,devicePixelRatio||1); cv.width=Wc*dpr; cv.height=Hc*dpr; ctx.scale(dpr,dpr);
   const N=9, cx=130, cy=168, HOLD=1500, TAP=560, MORPH=reduced?1:1100;
   const C1=[111,180,161], C2=[223,193,141], SCAN='#7FB9A9';                     // 세이지 → 샴페인 골드
   const SUB0='지문을 길게 눌러 인증하세요<small>또는 가볍게 탭</small>';
@@ -1163,17 +1172,25 @@ let sealOpened=false, replayLock=()=>{};
   const fpPoint=(r,t)=>{ const ph=(Math.PI+r.d)-t*(Math.PI+2*r.d); return [cx+r.rx*Math.cos(ph), cy-r.ry*Math.sin(ph)]; };
   const heartPoint=(r,t)=>{ const u=Math.PI+2*Math.PI*t;
     return [cx+r.s*16*Math.pow(Math.sin(u),3), 142-r.s*(13*Math.cos(u)-5*Math.cos(2*u)-2*Math.cos(3*u)-Math.cos(4*u))]; };
-  function strokeAll(m,alpha,color,blur){
-    ctx.lineCap='round'; ctx.lineJoin='round'; ctx.lineWidth=3.1; ctx.strokeStyle=color; ctx.globalAlpha=alpha; ctx.shadowColor=color; ctx.shadowBlur=blur;
-    const e=ease(m);
-    for(const r of ridges) r.segs.forEach((sg,k)=>{ const tg=r.tgt[k], n=64; ctx.beginPath();
-      for(let j=0;j<=n;j++){ const q=j/n, a=fpPoint(r,lerp(sg[0],sg[1],q)), b=heartPoint(r,lerp(tg[0],tg[1],q));
-        const x=lerp(a[0],b[0],e), y=lerp(a[1],b[1],e); j?ctx.lineTo(x,y):ctx.moveTo(x,y); }
-      ctx.stroke(); });
-    ctx.globalAlpha=1; ctx.shadowBlur=0;
+  // 지문·하트의 점 좌표는 처음 한 번만 계산 (매 프레임 삼각함수 계산 없음)
+  const SEG=[], NP=48;
+  for(const r of ridges) r.segs.forEach((sg,k)=>{ const tg=r.tgt[k], a=new Float32Array((NP+1)*2), h=new Float32Array((NP+1)*2);
+    for(let j=0;j<=NP;j++){ const q=j/NP, p=fpPoint(r,lerp(sg[0],sg[1],q)), t=heartPoint(r,lerp(tg[0],tg[1],q)); a[j*2]=p[0]; a[j*2+1]=p[1]; h[j*2]=t[0]; h[j*2+1]=t[1]; }
+    SEG.push({a,h}); });
+  function trace(c,e){                                 // e=0 지문, e=1 하트. 모든 선을 한 경로로
+    c.beginPath();
+    for(const s of SEG) for(let j=0;j<=NP;j++){ const x=s.a[j*2]+(s.h[j*2]-s.a[j*2])*e, y=s.a[j*2+1]+(s.h[j*2+1]-s.a[j*2+1])*e; j?c.lineTo(x,y):c.moveTo(x,y); }
+  }
+  function sprite(e,color,glow){                       // 발광(shadowBlur)은 여기서 딱 한 번만 그림
+    const c=document.createElement('canvas'); c.width=Wc*dpr; c.height=Hc*dpr; const x=c.getContext('2d'); x.scale(dpr,dpr);
+    x.lineCap='round'; x.lineJoin='round'; x.lineWidth=3.1; x.strokeStyle=color; if(glow){ x.shadowColor=color; x.shadowBlur=glow; }
+    trace(x,e); x.stroke(); return c;
   }
   const mix=m=>`rgb(${C1.map((v,i)=>Math.round(lerp(v,C2[i],m))).join(',')})`;
+  const SP_DIM=sprite(0,SCAN,0), SP_LIT=sprite(0,SCAN,reduced?0:16); let SP_HEART=null;
+  ctx.lineCap='round'; ctx.lineJoin='round';
   let hold=0, morph=0, holding=false, auto=false, done=false, tDone=0, last=performance.now(), alive=false, leaving=false, downAt=0;
+  let rafId=0, capTxt='', gk=0, fpDirty=true, scanOn=false, scanH=300, idleCls=true;
 
   /* ── 진동: 누르는 동안 심장박동처럼, 완료 순간에는 또렷하게 (지원 기기만) ── */
   const vib=p=>{ if(navigator.vibrate) try{ navigator.vibrate(p); }catch(_){} };
@@ -1207,18 +1224,19 @@ let sealOpened=false, replayLock=()=>{};
   /* ── 빛 입자와 파동 (잠금 화면 뒤의 캔버스) ── */
   const PCOL=['229,201,139','79,209,197'];             // 샴페인 골드 #E5C98B, 민트 #4FD1C5
   let FW=0, FH=0, fcx=0, fcy=0, parts=[], rips=[], lastRip=0;
+  const DOT=PCOL.map(c=>{ const s=document.createElement('canvas'); s.width=s.height=32; const x=s.getContext('2d'), g=x.createRadialGradient(16,16,0,16,16,16);
+    g.addColorStop(0,`rgba(${c},1)`); g.addColorStop(.28,`rgba(${c},.85)`); g.addColorStop(.36,`rgba(${c},.2)`); g.addColorStop(1,`rgba(${c},0)`); x.fillStyle=g; x.fillRect(0,0,32,32); return s; });
   function fxSize(){
     const d=Math.min(2,devicePixelRatio||1); FW=sealEl.clientWidth; FH=sealEl.clientHeight; fx.width=FW*d; fx.height=FH*d; fctx.setTransform(d,0,0,d,0,0);
-    const r=cv.getBoundingClientRect(), s=sealEl.getBoundingClientRect(); fcx=r.left-s.left+r.width/2; fcy=r.top-s.top+r.height*0.53;
+    const r=cv.getBoundingClientRect(), s=sealEl.getBoundingClientRect(); fcx=r.left-s.left+r.width/2; fcy=r.top-s.top+r.height*0.53; scanH=cv.clientHeight||300;
   }
   const mkP=edge=>{ let x,y;
     if(edge){ const a=Math.random()*6.283, R=Math.max(FW,FH)*(.45+Math.random()*.2); x=fcx+Math.cos(a)*R; y=fcy+Math.sin(a)*R; } else { x=Math.random()*FW; y=Math.random()*FH; }
-    return {x,y,vx:(Math.random()-.5)*.16,vy:-(Math.random()*.18+.04),r:Math.random()*1.3+.5,c:PCOL[Math.random()<.6?0:1],a:Math.random()*.45+.2,tw:Math.random()*6.283}; };
-  function fxInit(){ fxSize(); parts=reduced?[]:Array.from({length:FW<380?54:70},()=>mkP(false)); rips=[]; }
+    return {x,y,vx:(Math.random()-.5)*.16,vy:-(Math.random()*.18+.04),r:Math.random()*1.3+.5,c:Math.random()<.6?0:1,a:Math.random()*.45+.2,tw:Math.random()*6.283}; };
+  function fxInit(){ fxSize(); parts=reduced?[]:Array.from({length:FW<380?24:28},()=>mkP(false)); rips=[]; }
   function fxDraw(now,dt,on){
     fctx.clearRect(0,0,FW,FH); if(reduced) return;
     const k=dt/16.7, burst=done?Math.max(0,1-(now-tDone)/1300):0;
-    fctx.globalCompositeOperation='lighter';
     for(const p of parts){
       const dx=fcx-p.x, dy=fcy-p.y, d=Math.hypot(dx,dy)||1;
       if(on&&!done){                                   // 누르는 동안: 지문 가운데로 빨려 듦
@@ -1230,9 +1248,9 @@ let sealOpened=false, replayLock=()=>{};
       p.tw+=.02*k; p.x+=p.vx*k; p.y+=p.vy*k;
       if(!(on&&!done)){ if(p.y<-8){ p.y=FH+8; p.x=Math.random()*FW; } if(p.y>FH+8) p.y=-8; if(p.x<-8) p.x=FW+8; if(p.x>FW+8) p.x=-8; }
       const a=Math.min(1,p.a*(.65+Math.sin(p.tw*2)*.35)*(on&&!done?1.25:1));
-      fctx.fillStyle=`rgba(${p.c},${a})`; fctx.beginPath(); fctx.arc(p.x,p.y,p.r,0,6.283); fctx.fill();
-      fctx.fillStyle=`rgba(${p.c},${a*.18})`; fctx.beginPath(); fctx.arc(p.x,p.y,p.r*3.2,0,6.283); fctx.fill();
+      const z=p.r*3.6; fctx.globalAlpha=a; fctx.drawImage(DOT[p.c],p.x-z,p.y-z,z*2,z*2);
     }
+    fctx.globalAlpha=1;
     // 진동이 없는 기기에서도 손맛이 나도록: 스캔이 진행될수록 더 자주, 더 진하게 퍼지는 동심원
     if(on&&!done&&now-lastRip>620-380*hold){ lastRip=now; rips.push({t:now,big:false,s:hold}); }
     rips=rips.filter(r=>now-r.t<(r.big?1500:1100));
@@ -1240,19 +1258,23 @@ let sealOpened=false, replayLock=()=>{};
       const rad=(r.big?80:66)+q*(r.big?260:120), al=(1-q)*(r.big?.5:.16+.36*r.s);
       fctx.strokeStyle=r.big?`rgba(229,201,139,${al})`:`rgba(${q<.5?'79,209,197':'229,201,139'},${al})`;
       fctx.lineWidth=r.big?1.6:1.2; fctx.beginPath(); fctx.arc(fcx,fcy,rad,0,6.283); fctx.stroke(); }
-    fctx.globalCompositeOperation='source-over';
   }
 
   /* ── 입체 기울기: PC는 마우스, 폰은 기울기. 입력이 없으면 CSS 부유 애니메이션(.float) ── */
   let tiltOn=false, oriBase=null, oriAsked=false;
   const clamp=(v,m)=>Math.max(-m,Math.min(m,v));
+  let tRx=0,tRy=0,cRx=0,cRy=0;
   function setTilt(rx,ry){
     if(reduced) return;
     if(!tiltOn){ tiltOn=true; tiltEl.classList.remove('float'); }
-    tiltEl.style.setProperty('--rx',rx.toFixed(2)+'deg'); tiltEl.style.setProperty('--ry',ry.toFixed(2)+'deg');
+    tRx=rx; tRy=ry;
   }
-  sealEl.addEventListener('pointermove',e=>{ if(e.pointerType!=='mouse') return;
-    const r=sealEl.getBoundingClientRect(); setTilt(-((e.clientY-r.top)/r.height-.5)*14, ((e.clientX-r.left)/r.width-.5)*16); });
+  function tiltStep(k){
+    if(!tiltOn) return;
+    const nx=cRx+(tRx-cRx)*k, ny=cRy+(tRy-cRy)*k; if(Math.abs(nx-cRx)<.01&&Math.abs(ny-cRy)<.01) return;
+    cRx=nx; cRy=ny; tiltEl.style.transform=`rotateX(${nx.toFixed(2)}deg) rotateY(${ny.toFixed(2)}deg)`;
+  }
+  const onMove=e=>{ if(e.pointerType!=='mouse') return; setTilt(-(e.clientY/innerHeight-.5)*14, (e.clientX/innerWidth-.5)*16); };
   function onOri(e){
     if(!alive||e.beta==null||e.gamma==null) return;
     if(!oriBase) oriBase={b:e.beta,g:e.gamma};                                   // 처음 든 자세를 기준으로
@@ -1266,31 +1288,42 @@ let sealOpened=false, replayLock=()=>{};
     if(fromGesture&&!oriAsked&&CONFIG.askTiltPermission&&typeof D.requestPermission==='function'){ oriAsked=true; try{ D.requestPermission().catch(()=>{}); }catch(_){} }
   }
 
+  function setCap(t){ if(t!==capTxt){ capTxt=t; capEl.textContent=t; } }
   function reset(){                                    // 처음 열 때와 '잠금화면 다시보기'에서 함께 씀
     hold=0; morph=0; holding=false; auto=false; done=false; tDone=0; leaving=false; downAt=0; pendingChime=false; last=performance.now();
-    sealEl.classList.remove('gone','fp-ok','holding','nudge'); sealEl.style.setProperty('--h','0');
-    $('#sealCap').textContent='BIOMETRIC AUTH REQUIRED'; $('#sealSub').innerHTML=SUB0;
+    sealEl.classList.remove('gone','fp-ok','holding','nudge');
+    capTxt=''; setCap('BIOMETRIC AUTH REQUIRED'); subEl.innerHTML=SUB0;
+    gk=0; fpDirty=true; scanOn=false; scanEl.style.opacity='0'; glowS.style.opacity=''; glowG.style.opacity=''; glowS.style.transform=glowG.style.transform='';
+    idleCls=true; cv.classList.add('idle'); SP_HEART=null;
     document.body.style.overflow='hidden';
-    oriBase=null; fxInit();
-    if(!alive){ alive=true; requestAnimationFrame(frame); }
+    oriBase=null; fxInit(); attach();
+    if(!alive){ alive=true; rafId=requestAnimationFrame(frame); }
+  }
+  function stop(){                                     // 본문으로 넘어간 뒤: 그리기 루프와 이벤트를 모두 정리
+    alive=false; cancelAnimationFrame(rafId); rafId=0; detach();
+    fctx.clearRect(0,0,FW,FH); parts=[]; rips=[]; SP_HEART=null;
+    // 손가락을 아직 떼지 않았다면, 떼는 순간(=사용자 동작)에 음악만 한 번 켜 주고 끝
+    if(holding){ holding=false; addEventListener('pointerup',()=>{ if(!alive){ audioUnlock(); bgmStart(); } },{once:true}); }
   }
   function leave(){
     if(leaving) return; leaving=true; sealOpened=true;
-    sealEl.classList.add('gone'); setTimeout(()=>{ if(leaving) alive=false; },900);
+    sealEl.classList.add('gone'); setTimeout(()=>{ if(leaving) stop(); },900);
     finishBoot();                                      // 별도의 '복호화하기' 버튼 없이 바로 본문으로 (음악도 여기서 켜짐)
   }
   function frame(now){
     if(!alive) return;
+    rafId=requestAnimationFrame(frame);
     const dt=Math.min(100,now-last); last=now;
     const on=(holding||auto)&&!done;
     if(!done){
+      const h0=hold;
       hold=Math.max(0,Math.min(1,hold+(on?dt/(auto?TAP:HOLD):-dt/500)));
-      sealEl.style.setProperty('--h',hold.toFixed(3));
-      $('#sealCap').textContent=on?`SCANNING… ${String(Math.round(hold*100)).padStart(2,'0')}%`:'BIOMETRIC AUTH REQUIRED';
+      if(hold!==h0) fpDirty=true;
+      setCap(on?`SCANNING… ${String(Math.round(hold*100)).padStart(2,'0')}%`:'BIOMETRIC AUTH REQUIRED');
       if(on&&now-lastBeat>720-260*hold){ lastBeat=now; vib([14,70,22]); }          // 두근, 두근 (진행될수록 빨라짐)
       if(hold>=1){ done=true; tDone=now; vib([30,60,30,60,90]);
         sealEl.classList.remove('holding');
-        $('#sealCap').textContent='IDENTITY VERIFIED'; $('#sealSub').textContent='소중한 분, 환영합니다';
+        setCap('IDENTITY VERIFIED'); subEl.textContent='소중한 분, 환영합니다';
         rips.push({t:now,big:true},{t:now+170,big:true},{t:now+340,big:true});
         if(!chime()) pendingChime=true;               // 하트로 변하는 순간 차임벨. 아직 소리가 막혀 있으면 손을 뗄 때 울림
         bgmStart(); }                                  // 같은 순간 음악이 1.5초에 걸쳐 커짐
@@ -1299,21 +1332,34 @@ let sealOpened=false, replayLock=()=>{};
       if(morph>=.5) sealEl.classList.add('fp-ok');
       if(now-tDone>MORPH+1300) leave();
     }
+    // 대기 중 숨쉬는 밝기는 CSS 애니메이션(합성만)으로. 누르는 동안과 완료 뒤에는 끔
+    const idle=!done&&hold===0; if(idle!==idleCls){ idleCls=idle; cv.classList.toggle('idle',idle); }
+    // 발광: 세이지 ↔ 골드 두 장의 투명도와 크기만 변경
+    const gk1=Math.max(0,Math.min(1,gk+((on||done)?dt:-dt)/400));
+    if(gk1!==gk||fpDirty){ gk=gk1; const lv=.7+.3*hold, sc=`translateZ(0) scale(${(1+.3*hold).toFixed(3)})`;
+      glowS.style.opacity=((1-gk)*lv).toFixed(3); glowG.style.opacity=(gk*lv).toFixed(3); glowS.style.transform=sc; glowG.style.transform=sc; }
+    // 스캔 선: DOM 한 줄을 translate3d로만 이동
+    const showScan=!done&&hold>0;
+    if(showScan!==scanOn){ scanOn=showScan; scanEl.style.opacity=showScan?'1':'0'; }
+    if(showScan&&fpDirty) scanEl.style.transform=`translate3d(0,${((1-hold)*scanH-26).toFixed(1)}px,0)`;
+    tiltStep(Math.min(1,dt/90));
     fxDraw(now,dt,on);
-    ctx.clearRect(0,0,Wc,Hc); ctx.save();
-    if(done&&morph>=1){ const b=1+Math.sin((now-tDone-MORPH)/420)*0.022; ctx.translate(cx,150); ctx.scale(b,b); ctx.translate(-cx,-150); }
-    if(done) strokeAll(morph,1,mix(ease(morph)),10+8*morph);
-    else{
-      strokeAll(0,0.5+hold*0.2+Math.sin(now/600)*0.07,SCAN,hold*7);
-      if(hold>0){ const y=Hc-hold*Hc; ctx.save(); ctx.beginPath(); ctx.rect(0,y,Wc,Hc-y); ctx.clip(); strokeAll(0,1,SCAN,8+hold*22); ctx.restore();   // 진행될수록 발광이 강해짐
-        const g=ctx.createLinearGradient(0,y-26,0,y+3); g.addColorStop(0,'rgba(181,148,97,0)'); g.addColorStop(1,'rgba(223,193,141,.5)');
-        ctx.fillStyle=g; ctx.fillRect(18,y-26,Wc-36,28); ctx.fillStyle='#FFF4DC'; ctx.fillRect(18,y,Wc-36,1.6); }
+    if(done){
+      ctx.clearRect(0,0,Wc,Hc);
+      if(morph<1){ const e=ease(morph), col=mix(e); trace(ctx,e);        // 지문 → 하트로 변하는 1.1초만 선을 직접 그림 (넓고 옅은 선으로 빛 번짐 대신)
+        ctx.strokeStyle=col; ctx.globalAlpha=.16; ctx.lineWidth=9; ctx.stroke(); ctx.globalAlpha=1; ctx.lineWidth=3.1; ctx.stroke(); }
+      else{ if(!SP_HEART) SP_HEART=sprite(1,mix(1),reduced?0:16);
+        const s=1+Math.sin((now-tDone-MORPH)/420)*0.022; ctx.drawImage(SP_HEART,cx-cx*s,150-150*s,Wc*s,Hc*s); }
+    } else if(fpDirty){
+      fpDirty=false; ctx.clearRect(0,0,Wc,Hc);
+      ctx.globalAlpha=0.56+hold*0.2; ctx.drawImage(SP_DIM,0,0,Wc,Hc);
+      if(hold>0){ const y=Math.round((Hc-hold*Hc)*dpr)/dpr, sh=Hc-y;                // 스캔 선 아래쪽만 밝은 지문으로
+        ctx.globalAlpha=.8+.2*hold; if(sh>0) ctx.drawImage(SP_LIT,0,y*dpr,Wc*dpr,sh*dpr,0,y,Wc,sh); }
+      ctx.globalAlpha=1;
     }
-    ctx.restore();
-    requestAnimationFrame(frame);
   }
-  sealEl.addEventListener('pointerdown',e=>{ if(done||leaving||e.target.closest('#sealSkip')) return;
-    holding=true; downAt=performance.now(); lastBeat=0; sealEl.classList.add('holding'); audioUnlock(); });
+  const onDown=e=>{ if(done||leaving||e.target.closest('#sealSkip')) return;
+    holding=true; downAt=performance.now(); last=downAt; lastBeat=0; fpDirty=true; sealEl.classList.add('holding'); audioUnlock(); };
   const up=()=>{
     if(!alive&&!pendingChime) return;                  // 잠금 화면이 사라진 뒤에는 아무것도 하지 않음
     const wasHold=holding;
@@ -1322,10 +1368,18 @@ let sealOpened=false, replayLock=()=>{};
     else if(wasHold&&performance.now()-downAt<350){ auto=true; bgmPrime(); }   // 가볍게 탭: 스캔을 끝까지 이어서 진행
     holding=false; if(!auto||done) sealEl.classList.remove('holding');
   };
-  addEventListener('pointerup',up); addEventListener('pointercancel',()=>{ holding=false; if(!auto) sealEl.classList.remove('holding'); });
-  addEventListener('resize',()=>{ if(alive) fxSize(); });
-  sealEl.addEventListener('contextmenu',e=>e.preventDefault());
-  $('#fpBox').addEventListener('keydown',e=>{ if((e.key==='Enter'||e.key===' ')&&!done&&!leaving){ e.preventDefault(); auto=true; sealEl.classList.add('holding'); audioUnlock(); bgmPrime(); } });
+  const onCancel=()=>{ holding=false; if(!auto) sealEl.classList.remove('holding'); };
+  const onResize=()=>{ if(alive) fxSize(); };
+  // 손가락이 닿는 즉시 시작: 스크롤 판단 대기·길게 누르기 메뉴·글자 선택·돋보기가 끼어들지 않게 기본 동작을 막음 (SKIP 버튼은 제외)
+  const noDefault=e=>{ if(!e.target.closest('#sealSkip')&&e.cancelable) e.preventDefault(); };
+  const onKey=e=>{ if((e.key==='Enter'||e.key===' ')&&!done&&!leaving){ e.preventDefault(); auto=true; sealEl.classList.add('holding'); audioUnlock(); bgmPrime(); } };
+  const NP_={passive:false};
+  const LISTEN=[[sealEl,'pointerdown',onDown],[sealEl,'pointermove',onMove],[sealEl,'touchstart',noDefault,NP_],[sealEl,'touchmove',noDefault,NP_],
+    [sealEl,'contextmenu',noDefault],[sealEl,'selectstart',noDefault],[sealEl,'dragstart',noDefault],[$('#fpBox'),'keydown',onKey],
+    [window,'pointerup',up],[window,'pointercancel',onCancel],[window,'resize',onResize]];
+  let attached=false;
+  function attach(){ if(attached) return; attached=true; LISTEN.forEach(([t,n,f,o])=>t.addEventListener(n,f,o)); if(oriListening) addEventListener('deviceorientation',onOri); }
+  function detach(){ if(!attached) return; attached=false; LISTEN.forEach(([t,n,f,o])=>t.removeEventListener(n,f,o)); removeEventListener('deviceorientation',onOri); }
   $('#sealSkip').onclick=()=>leave();
   replayLock=reset;
   reset();
