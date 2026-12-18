@@ -894,7 +894,7 @@ const CONFIG={
   hiddenPhoto:'images/behind.jpg',
   cheerStart:142,          // AirDrop 앱의 축하 불빛 시작 숫자 (시트에 저장하게 되면 실제 횟수로 바뀜)
   // images/ 폴더의 사진. 파일이 없으면 그 칸은 비워 두고, 하나도 없으면 "준비 중" 화면이 나옵니다.
-  photos:Array.from({length:17},(_,i)=>`images/g${String(i+1).padStart(2,'0')}.jpg`),
+  photos:['images/main.jpg',...Array.from({length:17},(_,i)=>`images/g${String(i+1).padStart(2,'0')}.jpg`)],
   accounts:[['신랑','○○은행','000-0000-0000-00'],['신랑 아버지','○○은행','000-0000-0000-00'],['신부','○○은행','000-0000-0000-00'],['신부 어머니','○○은행','000-0000-0000-00']],
   // 터미널 앱(우리의 커밋 로그). 오래된 순서로 한 줄씩 추가
   story:[['2021-06-20','첫 커밋, 우리의 시작']],
