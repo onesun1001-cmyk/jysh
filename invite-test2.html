@@ -311,6 +311,60 @@
   footer b{color:var(--sage-l);font-weight:500}
   footer .dim{color:rgba(250,248,245,.4);font-size:9.5px}
 
+  /* ═════ 축하 꽃다발 ═════ */
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .bq-count{font-family:var(--serif);font-size:13.5px;color:var(--ink);margin:-8px 0 4px}
+  .bq-count b{font-weight:600;color:var(--gold)}
+  .bq-stage{position:relative;max-width:340px;margin:0 auto}
+  .bq-svg{display:block;width:100%;height:auto;overflow:visible}
+  .bq-svg .fl{cursor:pointer;outline:none}
+  .bq-svg .fl .in{transition:transform .25s;transform-box:fill-box;transform-origin:50% 100%}
+  .bq-svg .fl.sel .in{transform:scale(1.2)}
+  .bq-svg .fl.new{animation:bqdrop 1.3s cubic-bezier(.3,.9,.3,1) both}
+  @keyframes bqdrop{0%{transform:translateY(-260px);opacity:0}22%{opacity:1}76%{transform:translateY(5px)}100%{transform:none}}
+  .bq-bubble{position:absolute;left:var(--bx,50%);top:var(--by,60%);z-index:2;width:min(88%,276px);padding:13px 15px 14px;border-radius:16px;background:rgba(255,255,255,.97);border:1px solid rgba(181,148,97,.4);box-shadow:0 10px 26px rgba(19,26,36,.14);text-align:left;opacity:0;transform:translate(-50%,8px);transition:opacity .25s,transform .25s;pointer-events:none}
+  .bq-bubble.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+  .bq-bubble::before{content:'';position:absolute;left:var(--ax,50%);top:-6px;width:10px;height:10px;margin-left:-5px;background:#fff;border-left:1px solid rgba(181,148,97,.4);border-top:1px solid rgba(181,148,97,.4);transform:rotate(45deg)}
+  .bq-bubble .bh{display:flex;align-items:center;gap:8px;font-family:var(--serif);font-size:13.5px;font-weight:500}
+  .bq-bubble .bh svg{flex:0 0 auto;width:24px;height:30px}
+  .bq-bubble .bh small{margin-left:auto;font-family:var(--sans);font-size:11px;font-weight:400;color:var(--gold);white-space:nowrap}
+  .bq-bubble p{margin-top:6px;font-size:13.5px;line-height:1.6;color:rgba(30,32,34,.92);word-break:break-word}
+  .bq-tags{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:20px}
+  .bq-tag{display:inline-flex;align-items:center;gap:5px;min-height:36px;padding:0 13px 0 8px;border-radius:999px;background:var(--crisp);border:1px solid var(--hair);font-size:12px;cursor:pointer}
+  .bq-tag svg{flex:0 0 auto;width:18px;height:23px}
+  .bq-tag i{font-style:normal;color:var(--muted)}
+  .bq-tag.sel{border-color:var(--gold);background:var(--gold-soft)}
+  #bqMore{margin-top:12px}
+  .bq-form{margin-top:30px}
+  .bq-pick{display:grid;grid-template-columns:1fr 1fr;gap:10px;border:0;margin-bottom:12px}
+  .bq-opt{position:relative}
+  .bq-opt input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+  .bq-opt label{display:flex;align-items:center;gap:8px;min-height:68px;padding:8px 10px;border-radius:14px;background:var(--crisp);border:1px solid var(--hair)}
+  .bq-opt label svg{flex:0 0 auto;width:30px;height:38px}
+  .bq-opt b{display:block;font-family:var(--serif);font-size:14px;font-weight:500;line-height:1.3}
+  .bq-opt em{display:block;font-style:normal;font-size:11px;color:var(--muted)}
+  .bq-opt input:checked+label{border-color:var(--gold);background:#FFFDF9;box-shadow:0 0 0 3px rgba(181,148,97,.16)}
+  .bq-opt input:focus-visible+label{outline:2px solid var(--gold);outline-offset:2px}
+  .bq-form input[type=text]+input[type=text]{margin-top:10px}
+  .bq-note{margin-top:10px;font-size:12px;color:var(--muted);text-align:center}
+
+  /* ═════ 축하 불빛: 따라다니는 버튼, 전 화면 빛방울, 첫 화면의 별 ═════ */
+  #cheerFx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:999}
+  .cheer{position:fixed;right:max(16px,calc(50% - 215px + 16px));bottom:calc(20px + env(safe-area-inset-bottom));z-index:75;display:flex;align-items:center;gap:7px;min-height:44px;padding:0 16px 0 13px;border-radius:999px;border:1px solid rgba(229,201,139,.55);background:rgba(19,26,36,.6);-webkit-backdrop-filter:blur(12px) saturate(1.3);backdrop-filter:blur(12px) saturate(1.3);box-shadow:0 6px 20px rgba(19,26,36,.25),inset 0 1px 0 rgba(255,255,255,.18);color:var(--ivory);font-family:var(--mono);font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+  .cheer svg{width:17px;height:17px;fill:#E5C98B;animation:cheertw 2.4s ease-in-out infinite}
+  @keyframes cheertw{50%{transform:scale(.78) rotate(18deg);opacity:.7}}
+  .cheer.pop{animation:cheerpop .3s}
+  @keyframes cheerpop{40%{transform:scale(1.12)}}
+  .cheer-tip{position:fixed;right:max(16px,calc(50% - 215px + 16px));bottom:calc(74px + env(safe-area-inset-bottom));z-index:75;padding:8px 13px;border-radius:12px;background:rgba(19,26,36,.92);border:1px solid rgba(229,201,139,.4);color:var(--ivory);font-size:12px;white-space:nowrap;opacity:0;transform:translateY(6px);transition:opacity .25s,transform .25s;pointer-events:none}
+  .cheer-tip::after{content:'';position:absolute;right:26px;bottom:-5px;width:8px;height:8px;background:rgba(19,26,36,.92);border-right:1px solid rgba(229,201,139,.4);border-bottom:1px solid rgba(229,201,139,.4);transform:rotate(45deg)}
+  .cheer-tip.on{opacity:1;transform:none}
+  .hero-stars{position:absolute;left:0;right:0;top:0;height:46%;z-index:3;pointer-events:none;overflow:hidden}
+  .hero-stars svg{position:absolute;width:var(--s);height:var(--s);overflow:visible;filter:drop-shadow(0 0 2px rgba(19,26,36,.4));animation:startw var(--d) ease-in-out var(--l) infinite}
+  .hero-stars svg path{fill:#F2DDA8;stroke:rgba(140,108,56,.55);stroke-width:.7}
+  .hero-stars svg.new{animation:starin .9s ease-out,startw var(--d) ease-in-out .9s infinite}
+  @keyframes startw{0%,100%{opacity:.5;transform:scale(.85)}50%{opacity:1;transform:scale(1.1)}}
+  @keyframes starin{0%{opacity:0;transform:scale(0) rotate(-90deg)}60%{opacity:1;transform:scale(1.7)}100%{transform:scale(1)}}
+
   /* ═════ 떠 있는 버튼, 알림 ═════ */
   .bgm-btn{position:fixed;top:14px;right:max(14px,calc(50% - 215px + 14px));z-index:80;display:flex;align-items:center;gap:8px;min-height:34px;padding:0 14px;border-radius:999px;border:1px solid rgba(250,248,245,.25);background:rgba(19,26,36,.72);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:var(--ivory);font-family:var(--mono);font-size:11px;letter-spacing:.08em;cursor:pointer}
   .bgm-btn .bars{display:flex;gap:2px;align-items:flex-end;height:11px}
@@ -320,7 +374,7 @@
   .bgm-btn:not(.on){color:rgba(250,248,245,.7)}
   .bgm-btn:not(.on) .bars i{background:rgba(250,248,245,.45)}
   @keyframes eq{0%,100%{height:3px}50%{height:11px}}
-  .relock{position:fixed;right:max(14px,calc(50% - 215px + 14px));bottom:calc(14px + env(safe-area-inset-bottom));z-index:70;display:flex;align-items:center;gap:6px;min-height:38px;padding:0 15px;border-radius:999px;background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(181,148,97,.4);box-shadow:0 4px 14px rgba(19,26,36,.12);font-size:11.5px;font-weight:500;color:var(--ink);cursor:pointer}
+  .relock{position:fixed;left:max(14px,calc(50% - 215px + 14px));bottom:calc(23px + env(safe-area-inset-bottom));z-index:70;display:flex;align-items:center;gap:6px;min-height:38px;padding:0 15px;border-radius:999px;background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(181,148,97,.4);box-shadow:0 4px 14px rgba(19,26,36,.12);font-size:11.5px;font-weight:500;color:var(--ink);cursor:pointer}
   .relock:active{background:var(--gold-soft)}
   .relock svg{width:13px;height:13px;fill:none;stroke:var(--gold);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
   #confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:130}
@@ -332,7 +386,7 @@
   :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
   @media (max-width:360px){.seal-foot{font-size:8.5px;letter-spacing:.1em}.seal-id{font-size:9px;letter-spacing:.14em}.relock{width:40px;padding:0;justify-content:center}.relock span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.relock svg{width:15px;height:15px}}
   @media (max-width:350px){section{padding:64px 18px}.hero-names{font-size:24px}.cdb{min-width:56px}.cert dd{font-size:12px}.cf{padding-left:calc(50% - 104px);padding-right:calc(50% - 104px)}.ev{flex-basis:208px}}
-  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}#sealFx{display:none}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}#sealFx,#cheerFx{display:none}}
 </style>
 </head>
 <body>
@@ -363,6 +417,7 @@
     <div class="hero-photo" id="heroPhoto">
       <canvas id="dotReveal" aria-hidden="true"></canvas>
       <canvas id="snow" aria-hidden="true"></canvas>
+      <div class="hero-stars" id="heroStars" aria-hidden="true"></div>
       <div class="ph" id="heroPh"></div>
       <button class="hero-fx" id="fxBtn" type="button">✨ 복호화 효과</button>
     </div>
@@ -491,6 +546,43 @@
     <div id="accounts"></div>
   </section>
 
+  <!-- ═════════ 축하 꽃다발 ═════════ -->
+  <section id="bouquet">
+    <div class="label">Digital Bouquet</div>
+    <h2>우리의 축하 꽃다발</h2>
+    <p class="lead">한 송이씩 꽂아 함께 완성하는 꽃다발입니다</p>
+    <p class="bq-count" id="bqCount" aria-live="polite"></p>
+    <div class="bq-stage" id="bqStage">
+      <svg class="bq-svg" id="bqSvg" viewBox="0 0 320 372" role="group" aria-label="축하 꽃이 꽂힌 유리 화병">
+        <defs>
+          <linearGradient id="bqGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".72"/><stop offset=".55" stop-color="#E4EFEC" stop-opacity=".3"/><stop offset="1" stop-color="#D5E4E0" stop-opacity=".42"/></linearGradient>
+          <linearGradient id="bqWater" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#BFD9D3" stop-opacity=".3"/><stop offset="1" stop-color="#A9CBC4" stop-opacity=".16"/></linearGradient>
+          <clipPath id="bqClip"><path d="M128 238 C130 250 138 252 138 260 C132 276 108 288 110 314 C112 336 126 348 140 350 L180 350 C194 348 208 336 210 314 C212 288 188 276 182 260 C182 252 190 250 192 238 Z"/></clipPath>
+        </defs>
+        <ellipse cx="160" cy="354" rx="66" ry="6" fill="#1E2022" opacity=".06"/>
+        <g id="bqFlowers"></g>
+        <g clip-path="url(#bqClip)"><g id="bqStemsIn"></g><path d="M100 296 C128 290 190 302 222 294 L222 360 L100 360 Z" fill="url(#bqWater)"/></g>
+        <path d="M128 238 C130 250 138 252 138 260 C132 276 108 288 110 314 C112 336 126 348 140 350 L180 350 C194 348 208 336 210 314 C212 288 188 276 182 260 C182 252 190 250 192 238" fill="url(#bqGlass)" stroke="#AFC1BD" stroke-width="1.1" stroke-linejoin="round"/>
+        <ellipse cx="160" cy="238" rx="32" ry="5.5" fill="#FFFFFF" fill-opacity=".35" stroke="#AFC1BD" stroke-width="1"/>
+        <path d="M112 296 C132 290 186 302 208 295" fill="none" stroke="#9FBDB7" stroke-width=".8" opacity=".7"/>
+        <path d="M121 300 C118 314 122 330 134 341" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" opacity=".85"/>
+        <path d="M143 262 C140 268 135 273 130 278" fill="none" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" opacity=".7"/>
+        <path d="M196 300 C199 312 197 326 190 336" fill="none" stroke="#B59461" stroke-width=".7" stroke-linecap="round" opacity=".35"/>
+      </svg>
+      <div class="bq-bubble" id="bqBubble" role="status"></div>
+    </div>
+    <div class="bq-tags" id="bqTags"></div>
+    <button class="pill" id="bqMore" type="button" hidden>리본 더 보기</button>
+    <form class="gb-form bq-form" id="bqForm" autocomplete="off">
+      <fieldset class="bq-pick" id="bqPick"><legend class="sr">꽂을 꽃 고르기</legend></fieldset>
+      <input id="bqName" type="text" maxlength="20" placeholder="이름" aria-label="이름" required>
+      <input id="bqMsg" type="text" maxlength="25" placeholder="리본 문구 (25자 이내)" aria-label="리본 문구" required>
+      <input id="bqHp" type="text" name="website" tabindex="-1" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+      <div class="gb-row"><span class="gb-count" id="bqLen">0 / 25</span><button class="btn-main" id="bqSend" type="submit">화병에 꽃 꽂기</button></div>
+    </form>
+    <div class="bq-note" id="bqNote" hidden></div>
+  </section>
+
   <!-- ═════════ 방명록 ═════════ -->
   <section id="guestbook" style="border-bottom:0">
     <div class="label">Guest Log</div>
@@ -526,6 +618,9 @@
 <canvas id="confetti" aria-hidden="true"></canvas>
 <audio id="bgm" loop preload="none" playsinline></audio>
 <button class="bgm-btn" id="bgmBtn" type="button" hidden aria-label="배경음악 켜기/끄기"><span class="bars"><i></i><i></i><i></i></span><span id="bgmLabel">BGM ON</span></button>
+<canvas id="cheerFx" aria-hidden="true"></canvas>
+<div class="cheer-tip" id="cheerTip" role="status"></div>
+<button class="cheer" id="cheerBtn" type="button" hidden aria-label="축하 불빛 쏘아 올리기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5 14.2 9.8 22.5 12 14.2 14.2 12 22.5 9.8 14.2 1.5 12 9.8 9.8Z"/></svg><span id="cheerNum">0</span></button>
 <button class="relock" id="relockBtn" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>잠금화면 다시보기</span></button>
 
 <script>
@@ -581,6 +676,10 @@ const CONFIG = {
   askTiltPermission: true,
 
   // 방명록: Google Apps Script 웹 앱 URL (tools/GUESTBOOK.md 참고). 비워두면 이 기기에만 저장되는 체험 모드.
+  // 축하 꽃다발·축하 불빛을 방명록과 같은 구글 시트에 저장할지. 시트 쪽 스크립트(tools/guestbook-apps-script.gs)가 새 버전이면 자동으로 연결되고,
+  // 예전 버전이면 이 기기(localStorage)에만 저장됩니다. false로 두면 서버에 묻지 않습니다.
+  bouquetServer: true,
+  cheerStart: 142,          // 서버 연결 전, 축하 불빛 숫자의 시작값
   guestbookUrl: 'https://script.google.com/macros/s/AKfycbxYdcDjbqHj9gFEUwhXo13Emxm0N9vSDpSF4231ILD7JFB6Sd5qkGRMuJAdOTGk1YwPwg/exec',
 
 };
@@ -634,6 +733,7 @@ function finishBoot(){
   startHero();
   bgmStart();
   $('#relockBtn').hidden=false;
+  $('#cheerBtn').hidden=false;
 }
 
 /* ── Hero ── */
@@ -1234,6 +1334,218 @@ let sealOpened=false, replayLock=()=>{};
 $('#relockBtn').onclick=()=>replayLock();
 // 예식 이후 방문 시 축하 연출
 if(new Date()>W) setTimeout(confettiBurst,1800);
+
+/* ══════════ 축하 꽃다발 + 축하 불빛 ══════════
+   저장: 시트 스크립트가 새 버전(응답에 kind:'bouquet')일 때만 서버에 저장·조회합니다.
+   예전 스크립트는 모르는 요청을 방명록에 적어 버리므로, 확인되기 전에는 절대 서버로 보내지 않고 이 기기에만 저장합니다. */
+const SHARED = (()=>{
+  const url = CONFIG.bouquetServer ? CONFIG.guestbookUrl : '';
+  let ready;
+  return {
+    load(){ return ready || (ready = !url ? Promise.resolve(null) :
+      fetch(url+(url.includes('?')?'&':'?')+'kind=bouquet',{cache:'no-store'}).then(r=>r.json())
+        .then(j=> (j && j.ok && j.kind==='bouquet') ? j : null).catch(()=>null)); },
+    post(body, keepalive){ return fetch(url,{method:'POST',keepalive:!!keepalive,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}).then(r=>r.json()); }
+  };
+})();
+const lsGet=(k,d)=>{ try{ const v=JSON.parse(localStorage.getItem(k)); return v==null?d:v; }catch(e){ return d; } };
+const lsSet=(k,v)=>{ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} };
+
+(()=>{  /* ── 축하 꽃다발 ── */
+  const NS='http://www.w3.org/2000/svg';
+  const KINDS={
+    tulip:{name:'튤립', mean:'영원한 사랑', emoji:'🌷', stem:'#8DB7A2',
+      head:'<path d="M-9.5 -3 C-11 7 -5.5 12.5 0 12.5 C5.5 12.5 11 7 9.5 -3 C6.5 0 4 -7 0 -12.5 C-4 -7 -6.5 0 -9.5 -3Z" fill="#F4B7A8" stroke="#D98A76" stroke-width="1" stroke-linejoin="round"/><path d="M-4 -5 C-5 2 -3 8 0 12.5 C3 8 5 2 4 -5 C2.5 -3 1 -6 0 -8 C-1 -6 -2.5 -3 -4 -5Z" fill="#F8CEC2" stroke="#D98A76" stroke-width=".8" stroke-linejoin="round"/>'},
+    freesia:{name:'프리지아', mean:'새로운 시작', emoji:'🌼', stem:'#9DBF9C',
+      head:'<g fill="#F3E0A6" stroke="#C7A55B" stroke-width=".9" stroke-linejoin="round"><path d="M0 12 C-3 6 -9 3 -12 5" fill="none"/><circle cx="-12.5" cy="3.5" r="2.3"/><circle cx="-8" cy="1.5" r="3"/><g><ellipse cx="0" cy="-8" rx="3.6" ry="5.5"/><ellipse cx="0" cy="-8" rx="3.6" ry="5.5" transform="rotate(72 0 -1)"/><ellipse cx="0" cy="-8" rx="3.6" ry="5.5" transform="rotate(144 0 -1)"/><ellipse cx="0" cy="-8" rx="3.6" ry="5.5" transform="rotate(216 0 -1)"/><ellipse cx="0" cy="-8" rx="3.6" ry="5.5" transform="rotate(288 0 -1)"/></g><circle cx="0" cy="-1" r="2.2" fill="#E2BE6E"/></g>'},
+    euca:{name:'유칼립투스', mean:'변치 않는 믿음', emoji:'🌿', stem:'#7FAE9B',
+      head:'<path d="M0 12V-13" fill="none" stroke="#7FAE9B" stroke-width="1.1" stroke-linecap="round"/><g fill="#BFDDD0" stroke="#6FA08D" stroke-width=".9"><circle cx="-6" cy="7" r="5.2"/><circle cx="6" cy="3" r="5"/><circle cx="-5.5" cy="-2.5" r="4.6"/><circle cx="5" cy="-6.5" r="4.2"/><circle cx="-4" cy="-11" r="3.6"/><circle cx="1.5" cy="-15" r="3"/></g>'},
+    gyp:{name:'안개꽃', mean:'맑은 마음', emoji:'🤍', stem:'#A9C4AE',
+      head:'<g fill="none" stroke="#A9C4AE" stroke-width=".8" stroke-linecap="round"><path d="M0 12 C0 5 -1 0 -6 -6 M0 6 C3 1 7 -2 10 -4 M-1 1 C-5 0 -9 1 -12 3 M0 4 C1 -3 2 -8 2 -13 M-4 -3 C-6 -8 -9 -10 -11 -11 M6 -1 C7 -6 8 -9 11 -11"/></g><g fill="#FFFDF4" stroke="#C4AE80" stroke-width=".85"><circle cx="-6" cy="-6.5" r="2.9"/><circle cx="10" cy="-4.5" r="2.7"/><circle cx="-12.5" cy="3" r="2.5"/><circle cx="2" cy="-14" r="2.9"/><circle cx="-11.5" cy="-11.5" r="2.5"/><circle cx="11.5" cy="-11.5" r="2.5"/><circle cx="-2.5" cy="-12" r="2.1"/><circle cx="5.5" cy="-9" r="2.3"/><circle cx="-7.5" cy="-1" r="2.1"/></g>'}
+  };
+  const ORDER=['tulip','freesia','euca','gyp'];
+  const icon=k=>`<svg viewBox="-16 -19 32 41" aria-hidden="true"><path d="M0 11V21" fill="none" stroke="${KINDS[k].stem}" stroke-width="1.3" stroke-linecap="round"/>${KINDS[k].head}</svg>`;
+  // 처음부터 꽂혀 있는 다섯 송이: 지어낸 하객이 아니라 신랑·신부가 꽂아 둔 꽃
+  const SEED=[
+    {k:'tulip',   n:'상현 ♥ 지윤', m:'첫 꽃은 저희가 꽂아 둘게요'},
+    {k:'euca',    n:'상현',        m:'와 주셔서 고맙습니다'},
+    {k:'freesia', n:'지윤',        m:'함께해 주셔서 감사해요'},
+    {k:'gyp',     n:'상현 ♥ 지윤', m:'2021.06.20 우리의 시작'},
+    {k:'freesia', n:'상현 ♥ 지윤', m:'2027.02.13 새로운 시작'}
+  ].map(f=>({...f,ts:0,seed:true}));
+  const LS='jysh_bouquet_v1', MAXV=40, TAGS=8;
+  const stage=$('#bqStage'), layer=$('#bqFlowers'), bubble=$('#bqBubble'), tags=$('#bqTags'), more=$('#bqMore');
+  const form=$('#bqForm'), nameI=$('#bqName'), msgI=$('#bqMsg'), send=$('#bqSend'), pick=$('#bqPick');
+  let guest=[], server=false, sel=-1, tagShown=TAGS;
+  const all=()=>SEED.concat(guest);                      // 오래된 순서
+
+  ORDER.forEach((k,i)=>{                                // 꽃 고르기 카드
+    const w=document.createElement('div'); w.className='bq-opt';
+    w.innerHTML=`<input type="radio" name="bqKind" id="bqK-${k}" value="${k}"${i?'':' checked'}><label for="bqK-${k}">${icon(k)}<span><b>${KINDS[k].name}</b><em>${KINDS[k].mean}</em></span></label>`;
+    pick.appendChild(w);
+  });
+
+  // i번째 꽃의 자리: 화병 입구(160,238)에서 부채꼴로. 번호로 정해지므로 누가 열어도 같은 모양
+  const fr=x=>x-Math.floor(x);
+  function slot(i){
+    const a=(fr(i*0.75487767+0.5)-0.5)*2*58, r=74+fr(i*0.56984029+0.5)*112, rad=a*Math.PI/180;
+    return {a, hx:160+Math.sin(rad)*r*0.82, hy:238-Math.cos(rad)*r, mx:160+a/58*22, bx:160+a/58*9};
+  }
+  function draw(f,i,isNew){
+    const s=slot(i), g=document.createElementNS(NS,'g');
+    g.setAttribute('class','fl'+(isNew&&!reduced?' new':'')); g.setAttribute('tabindex','0'); g.setAttribute('role','button');
+    g.setAttribute('aria-label',`${f.n}님의 ${KINDS[f.k].name}: ${f.m}`); g.dataset.i=i;
+    const lean=(s.a*0.55).toFixed(1), tx=s.hx-Math.sin(s.a*0.55*Math.PI/180)*14, ty=s.hy+Math.cos(s.a*0.55*Math.PI/180)*14;
+    g.innerHTML=`<path d="M${s.bx.toFixed(1)} 336 Q${s.mx.toFixed(1)} 262 ${s.mx.toFixed(1)} 238 Q${s.mx.toFixed(1)} ${(238-(238-ty)*0.45).toFixed(1)} ${tx.toFixed(1)} ${ty.toFixed(1)}" fill="none" stroke="${KINDS[f.k].stem}" stroke-width="1.3" stroke-linecap="round"/>`
+      +`<g transform="translate(${s.hx.toFixed(1)} ${s.hy.toFixed(1)}) rotate(${lean}) scale(1.22)"><circle r="17" fill="transparent"/><g class="in">${KINDS[f.k].head}</g></g>`;
+    layer.appendChild(g); return g;
+  }
+  function render(newIdx){
+    const A=all(), from=Math.max(0,A.length-MAXV);
+    layer.textContent='';
+    for(let i=from;i<A.length;i++) draw(A[i],i,i===newIdx);
+    $('#bqCount').innerHTML=`현재 총 <b>${A.length}</b>송이의 축하 꽃이 피어났습니다`;
+    tags.textContent='';
+    A.map((f,i)=>[f,i]).reverse().slice(0,tagShown).forEach(([f,i])=>{
+      const b=document.createElement('button'); b.type='button'; b.className='bq-tag'; b.dataset.i=i; b.innerHTML=icon(f.k);
+      const t=document.createElement('span'); t.textContent=f.n+' '; const m=document.createElement('i'); m.textContent='· '+KINDS[f.k].mean; t.appendChild(m);
+      b.appendChild(t); tags.appendChild(b);
+    });
+    more.hidden=A.length<=tagShown;
+    if(sel>=0) mark();
+  }
+  function mark(){
+    layer.querySelectorAll('.fl').forEach(g=>g.classList.toggle('sel',+g.dataset.i===sel));
+    tags.querySelectorAll('.bq-tag').forEach(b=>b.classList.toggle('sel',+b.dataset.i===sel));
+  }
+  function show(i){
+    const f=all()[i]; if(!f) return;
+    sel=i; mark();
+    bubble.textContent='';
+    const h=document.createElement('div'); h.className='bh'; h.innerHTML=icon(f.k);
+    const n=document.createElement('span'); n.textContent=f.n; const s=document.createElement('small'); s.textContent=KINDS[f.k].name+' · '+KINDS[f.k].mean;
+    h.append(n,s); const p=document.createElement('p'); p.textContent=f.m; bubble.append(h,p);
+    const sw=stage.clientWidth, bw=Math.min(sw*0.88,276), sl=slot(i), inVase=i>=all().length-MAXV;
+    const fx=inVase?sl.hx/320*sw:sw/2, cx=Math.max(bw/2+2,Math.min(sw-bw/2-2,fx));
+    bubble.style.setProperty('--bx',cx+'px'); bubble.style.setProperty('--by',(inVase?(sl.hy+26)/372*100:62)+'%');
+    bubble.style.setProperty('--ax',Math.max(16,Math.min(bw-16,fx-(cx-bw/2)))+'px');
+    bubble.classList.add('on');
+  }
+  function hide(){ sel=-1; mark(); bubble.classList.remove('on'); }
+  layer.addEventListener('click',e=>{ const g=e.target.closest('.fl'); if(g){ e.stopPropagation(); +g.dataset.i===sel?hide():show(+g.dataset.i); } });
+  layer.addEventListener('keydown',e=>{ const g=e.target.closest('.fl'); if(g&&(e.key==='Enter'||e.key===' ')){ e.preventDefault(); show(+g.dataset.i); } });
+  tags.addEventListener('click',e=>{ const b=e.target.closest('.bq-tag'); if(!b) return; e.stopPropagation();
+    if(+b.dataset.i===sel){ hide(); return; }
+    show(+b.dataset.i); const r=stage.getBoundingClientRect(); if(r.top<60||r.bottom>innerHeight) stage.scrollIntoView({behavior:reduced?'auto':'smooth',block:'center'}); });
+  document.addEventListener('click',e=>{ if(sel>=0&&!e.target.closest('#bqBubble')) hide(); });
+  more.onclick=()=>{ tagShown+=12; render(); };
+  msgI.addEventListener('input',()=>{ $('#bqLen').textContent=`${msgI.value.length} / 25`; });
+
+  form.addEventListener('submit',async e=>{
+    e.preventDefault();
+    const k=(form.querySelector('input[name=bqKind]:checked')||{}).value, n=nameI.value.trim().slice(0,20), m=msgI.value.trim().slice(0,25);
+    if(!KINDS[k]||!n||!m){ toast('이름과 리본 문구를 모두 적어 주세요'); return; }
+    let f={k,n,m,ts:Date.now()};
+    send.disabled=true; send.textContent='꽂는 중…';
+    if(server){
+      try{ const j=await SHARED.post({kind:'flower',flower:k,name:n,msg:m,website:$('#bqHp').value});
+           if(!j.ok){ toast(j.error==='busy'?'지금 꽃이 몰리고 있어요. 잠시 후 다시 시도해 주세요':'꽃을 꽂지 못했어요'); f=null; } }
+      catch(err){ toast('꽃을 꽂지 못했어요. 연결을 확인해 주세요'); f=null; }
+    }
+    send.disabled=false; send.textContent='화병에 꽃 꽂기';
+    if(!f) return;
+    guest.push(f); if(!server) lsSet(LS,guest.slice(-200));
+    msgI.value=''; $('#bqLen').textContent='0 / 25'; tagShown=Math.max(tagShown,TAGS);
+    hide(); render(all().length-1);
+    stage.scrollIntoView({behavior:reduced?'auto':'smooth',block:'center'});
+    try{ navigator.vibrate&&navigator.vibrate(20); }catch(err){}
+    toast(`${KINDS[k].emoji} ${KINDS[k].name} 한 송이가 꽂혔습니다`);
+  });
+
+  const okF=f=>f&&KINDS[f.k]&&typeof f.n==='string'&&typeof f.m==='string';
+  guest=lsGet(LS,[]).filter(okF); render();
+  SHARED.load().then(j=>{
+    if(!j){ if(CONFIG.bouquetServer){ $('#bqNote').hidden=false; $('#bqNote').textContent='※ 꽃다발 저장소 연결 전이라, 지금 꽂는 꽃은 이 기기에서만 보입니다.'; } return; }
+    server=true;
+    guest=(j.items||[]).map(it=>({k:it.flower,n:String(it.name||''),m:String(it.msg||''),ts:it.ts})).filter(okF).reverse();   // 서버는 최신순 → 오래된 순으로
+    render();
+  });
+})();
+
+(()=>{  /* ── 축하 불빛: 따라다니는 버튼 + 전 화면 빛방울 + 첫 화면의 별 ── */
+  const btn=$('#cheerBtn'), num=$('#cheerNum'), tip=$('#cheerTip'), cv=$('#cheerFx'), stars=$('#heroStars');
+  const LS='jysh_cheer_v1', MAXSTAR=40;
+  let mine=Math.max(0,+lsGet(LS,0)||0), base=CONFIG.cheerStart, server=false, pending=0, flushT=0;
+  let lastTap=0, combo=0, tipT=0;
+  const total=()=>server?base+pending:base+mine;
+  const fmtN=n=>n.toLocaleString('ko-KR');
+  const paint=()=>{ num.textContent=fmtN(total()); };
+
+  // 첫 화면의 별: 번호로 자리가 정해져 다시 열어도 같은 곳에 남아 있음
+  const fr=x=>x-Math.floor(x);
+  function star(i,isNew){
+    if(i>=MAXSTAR) return;
+    const s=document.createElementNS('http://www.w3.org/2000/svg','svg'); s.setAttribute('viewBox','0 0 24 24');
+    s.innerHTML='<path d="M12 1.5 14.2 9.8 22.5 12 14.2 14.2 12 22.5 9.8 14.2 1.5 12 9.8 9.8Z"/>';
+    s.style.left=(5+fr(i*0.61803399+0.17)*88)+'%'; s.style.top=(8+fr(i*0.41421356+0.53)*78)+'%';
+    s.style.setProperty('--s',(7+fr(i*0.7548+0.3)*7)+'px'); s.style.setProperty('--d',(2.4+fr(i*0.317)*2.6)+'s'); s.style.setProperty('--l',(-fr(i*0.53)*4)+'s');
+    if(isNew&&!reduced) s.classList.add('new');
+    stars.appendChild(s);
+  }
+  for(let i=0;i<Math.min(mine,MAXSTAR);i++) star(i,false);
+
+  // 빛방울
+  const ctx=cv.getContext('2d'); let W=0,H=0,dpr=1,ps=[],raf=0,last=0;
+  function size(){ dpr=Math.min(devicePixelRatio||1,2); W=innerWidth; H=innerHeight; cv.width=W*dpr; cv.height=H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0); }
+  size(); addEventListener('resize',size);
+  const COL=['229,201,139','79,209,197'];
+  function burst(n){
+    const r=btn.getBoundingClientRect(), x=r.left+r.width/2, y=r.top+4;
+    for(let i=0;i<n;i++){
+      const a=-Math.PI/2+(Math.random()-0.5)*1.25, sp=(0.62+Math.random()*0.5)*Math.min(H*0.022,19)+combo*0.6;
+      ps.push({x:x+(Math.random()-0.5)*r.width*0.5, y, vx:Math.cos(a)*sp-1.2*Math.random(), vy:Math.sin(a)*sp, r:1.6+Math.random()*2.6, c:COL[Math.random()<0.58?0:1], t:0, life:1.25+Math.random()*0.75, tw:Math.random()*6.28});
+    }
+    if(ps.length>420) ps.splice(0,ps.length-420);
+    if(!raf){ last=performance.now(); raf=requestAnimationFrame(step); }
+  }
+  function step(now){
+    const dt=Math.min(0.05,(now-last)/1000); last=now; const k=dt*60;
+    ctx.clearRect(0,0,W,H);
+    ps=ps.filter(p=>p.t<p.life&&p.y<H+20);
+    for(const p of ps){
+      p.t+=dt; p.vy+=0.3*k; p.vx*=Math.pow(0.992,k); p.x+=p.vx*k; p.y+=p.vy*k;
+      const al=Math.min(1,(p.life-p.t)/0.5)*(0.72+0.28*Math.sin(p.tw+p.t*14));
+      ctx.shadowColor=p.c==='229,201,139'?`rgba(168,124,48,${0.7*al})`:`rgba(31,140,130,${0.6*al})`; ctx.shadowBlur=7;
+      ctx.fillStyle=`rgba(${p.c},${al})`; ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,6.2832); ctx.fill();
+      ctx.shadowBlur=0; ctx.fillStyle=`rgba(255,255,255,${0.75*al})`; ctx.beginPath(); ctx.arc(p.x,p.y,p.r*0.4,0,6.2832); ctx.fill();
+    }
+    raf=ps.length?requestAnimationFrame(step):0; if(!raf) ctx.clearRect(0,0,W,H);
+  }
+
+  function flush(keep){
+    clearTimeout(flushT); flushT=0;
+    if(!server||!pending) return;
+    const n=Math.min(pending,50); pending-=n; base+=n;                      // 보낸 만큼은 이미 화면 숫자에 들어 있음
+    SHARED.post({kind:'cheer',n},keep).then(j=>{ if(j&&j.ok&&j.cheer>base){ base=j.cheer; paint(); } }).catch(()=>{});
+  }
+  addEventListener('pagehide',()=>flush(true));
+  document.addEventListener('visibilitychange',()=>{ if(document.hidden) flush(true); });
+
+  btn.addEventListener('click',()=>{
+    const now=performance.now(); combo=(now-lastTap<500)?Math.min(combo+1,6):0; lastTap=now;
+    mine++; lsSet(LS,mine);
+    if(server){ pending++; if(!flushT) flushT=setTimeout(()=>flush(false),2500); }
+    paint();
+    btn.classList.remove('pop'); void btn.offsetWidth; btn.classList.add('pop');
+    tip.textContent=`지금까지 ${fmtN(total())}개의 축하 불빛이 켜졌어요`; tip.classList.add('on'); clearTimeout(tipT); tipT=setTimeout(()=>tip.classList.remove('on'),2000);
+    try{ navigator.vibrate&&navigator.vibrate(15); }catch(e){}
+    if(!reduced) burst(14+combo*9);
+    star(mine-1,true);
+  });
+
+  paint();
+  SHARED.load().then(j=>{ if(j&&typeof j.cheer==='number'){ server=true; base=j.cheer; paint(); } });
+})();
 </script>
 </body>
 </html>
