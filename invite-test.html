@@ -185,10 +185,17 @@ button{-webkit-tap-highlight-color:transparent}
 <div class="screen" id="home" hidden>
   <button id="banner" class="noti" type="button"><span class="ic" style="background:linear-gradient(160deg,#5fe07f,#1fa94a)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14v10H10l-4 3v-3H5z"/></svg><img src="images/icons/invite.webp" alt="" onload="this.parentNode.classList.add('has-img')" onerror="this.remove()"></span><div><b id="banWho"></b><span id="banMsg"></span></div></button>
   <div class="sbar"><b>12:00</b><span class="batt"><span id="battH"></span><i aria-hidden="true"></i></span></div>
+  <div class="pages" id="pages">
+  <section class="page" aria-label="홈 화면 1쪽">
   <button class="widget" id="widget" type="button" aria-label="다가오는 일정: 결혼식. 캘린더 열기"><div class="l"><small>다가오는 일정</small><b>결혼식</b><span>2. 13 토 낮 12시 · 하우스오브더라움</span></div><div class="d" id="wD"></div></button>
   <div class="apps" id="apps"></div>
-  <div class="spacer"></div>
-  <div class="dots" aria-hidden="true"><i></i></div>
+  </section>
+  <section class="page" aria-label="홈 화면 2쪽">
+  <div class="widget w2"><div class="l"><small>숨은 폴더</small><b>둘만의 앱</b><span>옆으로 밀어서 찾아내셨군요</span></div><div class="d" aria-hidden="true">♥</div></div>
+  <div class="apps" id="apps2"></div>
+  </section>
+  </div>
+  <div class="dots" id="dots"><i class="on" role="button" tabindex="0" aria-label="홈 화면 1쪽"></i><i role="button" tabindex="0" aria-label="홈 화면 2쪽"></i></div>
   <div class="dock" id="dock"></div>
 </div>
 
@@ -196,8 +203,20 @@ button{-webkit-tap-highlight-color:transparent}
 <div id="appview" role="dialog" aria-modal="true" aria-labelledby="appTitle" hidden>
   <div class="app-top"><button class="back" id="appBack" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>홈</button><h2 id="appTitle"></h2><span></span></div>
   <div class="app-body" id="appBody"></div>
-  <button class="home-ind" id="homeInd" type="button" aria-label="홈으로"></button>
+  <button class="home-ind" id="homeInd" type="button" aria-label="홈으로 (위로 밀어도 됩니다)"></button>
+  <div id="edge" aria-hidden="true"></div>
 </div>
+<!-- 상태바 + 다이나믹 아일랜드 -->
+<div id="stat" aria-hidden="true"><b id="statL">상현의 폰</b><span class="batt"><span id="statB"></span><i></i></span></div>
+<div id="island" role="button" tabindex="0" aria-label="배경음악 재생기" aria-expanded="false">
+  <div class="mini" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s-8-5.3-8-11a4.7 4.7 0 0 1 8-3 4.7 4.7 0 0 1 8 3c0 5.7-8 11-8 11z"/></svg><span class="wav"><i></i><i></i><i></i><i></i><i></i></span></div>
+  <div class="full"><span class="art" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s-8-5.3-8-11a4.7 4.7 0 0 1 8-3 4.7 4.7 0 0 1 8 3c0 5.7-8 11-8 11z"/></svg></span>
+    <span class="tt"><b>상현 ♥ 지윤</b><small>배경음악</small></span><button id="islPlay" type="button" aria-label="배경음악 재생"></button>
+    <span class="prog" aria-hidden="true"><i id="islBar"></i></span></div>
+</div>
+<!-- 부부 OS 설치 화면 -->
+<div id="boot" role="status" hidden><svg class="lg" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="bootG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0dcae"/><stop offset="1" stop-color="#b89a5e"/></linearGradient></defs><path d="M12 21s-8-5.3-8-11a4.7 4.7 0 0 1 8-3 4.7 4.7 0 0 1 8 3c0 5.7-8 11-8 11z"/></svg>
+  <div class="bbar"><i id="bootBar"></i></div><small id="bootSt"></small></div>
 <div id="toast" role="status"></div>
 
 <style>
@@ -461,6 +480,150 @@ button.set-row{cursor:pointer}button.set-row:active{background:rgba(255,255,255,
 </div>
 </div>
 
+<style>
+/* ═════ 아이폰 디테일: 상태바 + 다이나믹 아일랜드 ═════ */
+.sbar{visibility:hidden;height:44px;padding:0}
+#stat{position:fixed;left:var(--coll);width:var(--colw);top:var(--sat);height:44px;z-index:45;display:flex;justify-content:space-between;align-items:center;padding:0 24px;font-size:13.5px;color:var(--soft);pointer-events:none}
+#stat b{font-weight:600;color:var(--paper);font-variant-numeric:tabular-nums}
+#island{position:fixed;left:calc(var(--coll) + var(--colw)/2);top:calc(var(--sat) + 6px);z-index:46;width:108px;height:32px;margin-left:-54px;border-radius:20px;background:#000;color:#fff;overflow:hidden;cursor:pointer;
+  box-shadow:0 0 0 1px rgba(255,255,255,.06),0 6px 18px rgba(0,0,0,.45);transition:width .5s cubic-bezier(.3,1.35,.4,1),height .5s cubic-bezier(.3,1.35,.4,1),margin-left .5s cubic-bezier(.3,1.35,.4,1),border-radius .4s;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+#island.playing{width:156px;margin-left:-78px}
+#island.open{width:calc(var(--colw) - 24px);margin-left:calc(var(--colw)/-2 + 12px);height:84px;border-radius:30px}
+#island .mini{position:absolute;left:0;right:0;top:0;height:32px;display:flex;justify-content:space-between;align-items:center;padding:0 11px;opacity:0;transition:opacity .25s}
+#island.playing .mini{opacity:1}#island.open .mini{opacity:0}
+#island .mini svg{width:14px;height:14px;fill:var(--gold)}
+.wav{display:flex;align-items:center;gap:2px;height:16px}
+.wav i{width:2.5px;height:100%;border-radius:2px;background:var(--mint);transform:scaleY(.25);transform-origin:50% 50%}
+#island.playing .wav i{animation:wav 1s ease-in-out infinite}
+.wav i:nth-child(2){animation-delay:-.35s!important}.wav i:nth-child(3){animation-delay:-.7s!important}.wav i:nth-child(4){animation-delay:-.15s!important}.wav i:nth-child(5){animation-delay:-.55s!important}
+@keyframes wav{0%,100%{transform:scaleY(.25)}50%{transform:scaleY(1)}}
+#island .full{position:absolute;inset:0;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:10px;padding:12px 16px 20px;opacity:0;pointer-events:none;transition:opacity .2s}
+#island.open .full{opacity:1;pointer-events:auto;transition:opacity .3s .15s}
+#island .art{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#33426a,#161f36);border:1px solid rgba(217,192,138,.7)}
+#island .art svg{width:20px;height:20px;fill:var(--gold)}
+#island .tt{min-width:0;text-align:left}
+#island .tt b{display:block;font-size:15px;font-weight:600;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#island .tt small{display:block;font-size:12px;color:#a9b3c6;white-space:nowrap}
+#islPlay{width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;display:grid;place-items:center;cursor:pointer}
+#islPlay svg{width:18px;height:18px;fill:currentColor}
+#island .prog{position:absolute;left:18px;right:18px;bottom:10px;height:3px;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden}
+#island .prog i{display:block;height:100%;width:0;background:var(--gold)}
+#banner{top:calc(50px + var(--sat));transform:translateY(calc(-100% - 70px - var(--sat)))}
+#home,#lock,#island,#stat,.app-top,.home-ind,.dock{-webkit-user-select:none;user-select:none}
+.app-top{padding-top:calc(46px + var(--sat))}
+#viewer .vtop{padding-top:calc(46px + var(--sat))}
+.seal-skip{top:calc(46px + var(--sat))}
+#edge{position:absolute;left:0;top:calc(110px + var(--sat));bottom:44px;width:20px;z-index:3;touch-action:none}
+.home-ind{touch-action:none}
+
+/* ═════ 홈 화면 두 쪽 ═════ */
+.pages{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.pages::-webkit-scrollbar{display:none}
+.page{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;padding-bottom:18px}
+.dots{gap:8px;padding:6px 0 14px}
+.dots i{cursor:pointer;transition:background .25s,transform .25s}.dots i:first-child{background:rgba(255,255,255,.3)}
+.dots i.on{background:#e3cf9f!important;transform:scale(1.15)}
+.widget.w2{cursor:default}
+.ic.glass{background:linear-gradient(160deg,#2c3854,#141c30);border:1px solid rgba(226,202,148,.5);color:#ecd9aa;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 6px 12px rgba(0,0,0,.35)}
+
+/* ═════ 메시지: 전송 표시 ═════ */
+.rcpt{align-self:flex-end;margin:-4px 6px 2px;font-size:11.5px;color:#9fb0c8}
+
+/* ═════ 지갑: 겹친 카드 + 홀로그램 ═════ */
+.wstack{display:flex;flex-direction:column;padding:4px 0 10px}
+.wstack .wcard{margin-top:-82px;cursor:pointer;transition:margin-top .55s cubic-bezier(.3,1.3,.4,1);box-shadow:0 -8px 18px rgba(0,0,0,.35),0 8px 20px rgba(0,0,0,.3)}
+.wstack .wcard:first-child{margin-top:0}
+.wstack .wcard.sel+.wcard{margin-top:14px}
+.wstack .wcard:nth-child(4n+1){background:linear-gradient(135deg,#2f3b5c,#1a2338)}
+.wstack .wcard:nth-child(4n+2){background:linear-gradient(135deg,#1f4f4c,#12302f)}
+.wstack .wcard:nth-child(4n+3){background:linear-gradient(135deg,#4a3b62,#271f3d)}
+.wstack .wcard:nth-child(4n+4){background:linear-gradient(135deg,#5c4a2a,#2f2617)}
+.stk .front::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;mix-blend-mode:screen;
+  background:linear-gradient(112deg,transparent 28%,rgba(255,255,255,.6) 44%,rgba(150,240,255,.38) 50%,rgba(255,180,235,.34) 56%,transparent 72%);background-size:260% 100%;animation:holo 3.8s ease-in-out infinite}
+@keyframes holo{0%{background-position:130% 0}60%,100%{background-position:-70% 0}}
+
+/* ═════ 부부 OS 설치 화면 + 선물 ═════ */
+#boot{position:fixed;top:0;bottom:0;left:var(--coll);width:var(--colw);z-index:70;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:30px}
+#boot .lg{width:84px;height:84px;fill:url(#bootG);filter:drop-shadow(0 0 18px rgba(217,192,138,.45));animation:bootp 1.6s ease-in-out infinite}
+@keyframes bootp{50%{transform:scale(1.06)}}
+#boot .bbar{width:168px;height:5px;border-radius:5px;background:rgba(255,255,255,.16);overflow:hidden}
+#boot .bbar i{display:block;height:100%;width:0;border-radius:5px;background:linear-gradient(90deg,#b89a5e,#f0dcae)}
+#boot small{font-size:13px;color:#b9c1d1;letter-spacing:.02em;min-height:20px}
+.gift{display:flex;flex-direction:column;gap:14px}
+.gift .gt{display:flex;justify-content:space-between;align-items:baseline;padding:4px 4px 0;font-size:15px;font-weight:700;color:#fff}
+.gift .gt b{font-size:13px;font-weight:500;color:var(--gold)}
+.behind{margin:0;border-radius:20px;overflow:hidden;border:1px solid rgba(226,202,148,.55);background:var(--navy2)}
+.behind img{display:block;width:100%;height:auto}
+.behind .ph{display:grid;place-items:center;gap:6px;padding:44px 16px;text-align:center;color:var(--soft);font-size:14px}
+.behind .ph svg{width:34px;height:34px;fill:none;stroke:var(--gold);stroke-width:1.5}
+figure.behind.none figcaption{display:none}
+.behind figcaption{padding:10px 14px 12px;font-size:13.5px;color:#dccb9f}
+.vip{display:flex;flex-direction:column;gap:12px}
+.vip canvas{display:block;width:100%;height:auto;border-radius:20px;box-shadow:0 10px 26px rgba(0,0,0,.45)}
+
+/* ═════ 음성 메모 ═════ */
+.vm{padding:22px 18px 18px;text-align:center}
+.vwave{display:flex;align-items:center;justify-content:center;gap:3px;height:92px}
+.vwave i{flex:0 0 3px;border-radius:3px;background:rgba(255,255,255,.28);transition:background .2s}
+.vwave i.on{background:var(--gold)}
+.vwave.live i.on:last-of-type{background:var(--mint)}
+.vtime{margin-top:12px;font-family:var(--mono);font-size:30px;font-variant-numeric:tabular-nums;color:#fff}
+.vname{margin-top:2px;font-size:14px;color:var(--soft)}
+.vrow{display:flex;align-items:center;gap:14px;width:100%;min-height:68px;padding:10px 16px;background:none;border:0;border-top:1px solid rgba(255,255,255,.1);text-align:left;font:inherit;color:#fff;cursor:pointer}
+.vrow:first-child{border-top:0}
+.vrow .vp{flex:0 0 auto;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:rgba(217,192,138,.14);border:1.5px solid rgba(217,192,138,.85);color:var(--gold)}
+.vrow .vp svg{width:16px;height:16px;fill:currentColor}
+.vrow b{display:block;font-size:16px;font-weight:600}.vrow small{display:block;font-size:13px;color:#aab3c5}
+.vrow .vd{margin-left:auto;font-family:var(--mono);font-size:13px;color:#dccb9f;white-space:nowrap}
+.vrow.playing .vp{background:var(--gold);color:#101a2e}
+
+/* ═════ 건강 ═════ */
+.hc{position:relative;padding:16px 18px 18px;border-radius:20px;background:linear-gradient(180deg,rgba(44,54,80,.8),rgba(30,39,62,.8));border:1px solid rgba(255,255,255,.12);box-shadow:0 8px 20px rgba(0,0,0,.3);font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif}
+.hc .hh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:14.5px;font-weight:700}
+.hc .hh small{font-size:12.5px;font-weight:400;color:#aab3c5}
+.hc .hv{display:block;margin-top:2px;font-size:34px;font-weight:700;line-height:1.2;color:#fff;font-variant-numeric:tabular-nums}
+.hc .hv em{font-style:normal;font-size:15px;font-weight:500;color:#aab3c5;margin-left:4px}
+.hc.c-gold .hh span{color:var(--gold)}.hc.c-red .hh span{color:#ff8f7a}.hc.c-mint .hh span{color:var(--mint)}
+.rings{display:flex;align-items:center;gap:18px}
+.rings svg{flex:0 0 46%;max-width:170px}
+.rings circle{fill:none;stroke-width:15;stroke-linecap:round;transform:rotate(-90deg);transform-origin:100px 100px}
+.rings .bg{opacity:.2}
+.rings .fg{stroke-dasharray:var(--c);stroke-dashoffset:var(--c);animation:ring 1.5s cubic-bezier(.3,.9,.3,1) .15s forwards}
+@keyframes ring{to{stroke-dashoffset:var(--o)}}
+.rings ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;min-width:0}
+.rings li small{display:block;font-size:12.5px;color:#aab3c5}
+.rings li b{display:block;font-size:19px;line-height:1.25;font-variant-numeric:tabular-nums}
+.ecg{display:block;width:100%;height:64px;margin-top:8px}
+.ecg path{fill:none;stroke:#ff8f7a;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:900;stroke-dashoffset:900;animation:ecg 2.4s ease-out .2s forwards}
+@keyframes ecg{to{stroke-dashoffset:0}}
+.hbars{display:flex;align-items:flex-end;gap:8px;height:74px;margin-top:10px}
+.hbars i{flex:1;border-radius:6px 6px 2px 2px;background:rgba(61,219,184,.28);height:var(--h);transform-origin:50% 100%;animation:hbar .7s cubic-bezier(.3,1.2,.4,1) both;animation-delay:calc(var(--k)*70ms + .2s)}
+.hbars i.top{background:var(--mint);box-shadow:0 0 14px rgba(61,219,184,.5)}
+@keyframes hbar{from{transform:scaleY(0)}}
+.hlab{display:flex;justify-content:space-between;margin-top:6px;font-size:11.5px;color:#8f9bb3}
+
+/* ═════ AirDrop ═════ */
+.radar{position:relative;width:min(100%,330px);aspect-ratio:1;margin:4px auto 0;border-radius:50%;display:grid;place-items:center;overflow:hidden;
+  background:radial-gradient(circle,rgba(61,219,184,.16),rgba(61,219,184,.03) 60%,transparent 71%)}
+.radar>i{position:absolute;left:50%;top:50%;width:30%;height:30%;margin:-15% 0 0 -15%;border-radius:50%;border:1.5px solid rgba(61,219,184,.55);animation:rad 3.3s linear infinite}
+.radar>i:nth-child(2){animation-delay:-1.1s}.radar>i:nth-child(3){animation-delay:-2.2s}
+@keyframes rad{from{transform:scale(1);opacity:.9}to{transform:scale(3.3);opacity:0}}
+.radar .sweep{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,rgba(61,219,184,.34),transparent 22%);animation:sweep 3.6s linear infinite}
+@keyframes sweep{to{transform:rotate(360deg)}}
+.radar .tgt{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:5px;color:#fff}
+.radar .tgt .av{width:74px;height:74px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#33426a,#161f36);border:2px solid rgba(217,192,138,.9);box-shadow:0 0 22px rgba(217,192,138,.35)}
+.radar .tgt .av svg{width:30px;height:30px;fill:var(--gold)}
+.radar .tgt.hit .av{animation:hit .45s}
+@keyframes hit{40%{transform:scale(1.16);box-shadow:0 0 36px rgba(240,220,174,.85)}}
+.radar .tgt b{font-size:15px;font-weight:600}.radar .tgt small{font-size:12px;color:#aab3c5}
+.radar .lt{position:absolute;left:50%;top:50%;z-index:1;width:12px;height:12px;margin:-6px;border-radius:50%;background:radial-gradient(circle,#fff,#f0dcae 45%,rgba(240,220,174,0) 72%);box-shadow:0 0 14px #f0dcae;pointer-events:none}
+.radar .lt.m{background:radial-gradient(circle,#fff,#7ff0d6 45%,rgba(61,219,184,0) 72%);box-shadow:0 0 14px #3ddbb8}
+.adcnt{text-align:center;font-size:14.5px;color:var(--soft)}
+.adcnt b{display:block;font-family:'Playfair Display',var(--serif);font-size:44px;line-height:1.15;color:var(--gold);font-variant-numeric:tabular-nums}
+.adcnt b.bump{animation:bump .3s}
+@keyframes bump{40%{transform:scale(1.14)}}
+@media (prefers-reduced-motion:reduce){.wav i,.radar>i,.radar .sweep,.stk .front::after,#boot .lg{animation:none!important}.rings .fg{animation:none;stroke-dashoffset:var(--o)}.ecg path{animation:none;stroke-dashoffset:0}.hbars i{animation:none}}
+</style>
 <script>
 /* ════════════════════ 설정: 내용은 여기만 고치면 됩니다 ════════════════════ */
 const CONFIG={
@@ -477,10 +640,17 @@ const CONFIG={
   banner:{who:'지윤 · 지금',msg:'청첩장 다 만들었어? 얼른 보여 줘'},
   // 메시지 앱에서 하객이 고를 수 있는 답장과 그에 대한 대답. go: [열 앱, 버튼 글자]
   replies:[
-    {q:'꼭 갈게!',a:'고마워! 2월 13일에 만나자.'},
-    {q:'축하해!',a:'고마워. 메모 앱에 한마디 남겨 주면 평생 간직할게.',go:['guest','메모 열기']},
-    {q:'어디로 가면 돼?',a:'건대입구역 5번 출구에서 걸어서 3분이야.',go:['map','지도 열기']},
+    {q:'꼭 갈게!',a:'진짜지? 방금 캡처해 뒀어 📸 2월 13일 낮 12시, 제일 반갑게 맞이할게.',go:['date','일정 보기']},
+    {q:'축하해!',a:'고마워! 그 마음 메모 앱에 한 줄만 남겨 줘. 평생 보관 설정해 뒀어.',go:['guest','메모 열기']},
+    {q:'어디로 가면 돼?',a:'건대입구역 5번 출구에서 걸어서 3분! 길 잃으면 전화해, 신랑이 뛰어나갈게.',go:['map','지도 열기']},
   ],
+  // 음성 메모 앱(홈 화면 2쪽). 파일을 audio/ 폴더에 넣으면 재생되고, 없으면 '준비 중'으로 보입니다.
+  voices:[{who:'신랑 상현의 인사',note:'음성 메모 · 신랑',src:'audio/voice-groom.mp3'},{who:'신부 지윤의 인사',note:'음성 메모 · 신부',src:'audio/voice-bride.mp3'}],
+  // 건강 앱(홈 화면 2쪽)의 장난 숫자. 함께한 날 수는 자동으로 계산됩니다.
+  health:{bpm:138,makeup:1},
+  // 부부 OS 설치 뒤에 열리는 비하인드 사진. 파일이 없으면 '곧 공개' 칸으로 보입니다.
+  hiddenPhoto:'images/behind.jpg',
+  cheerStart:142,          // AirDrop 앱의 축하 불빛 시작 숫자 (시트에 저장하게 되면 실제 횟수로 바뀜)
   // images/ 폴더의 사진. 파일이 없으면 그 칸은 비워 두고, 하나도 없으면 "준비 중" 화면이 나옵니다.
   photos:Array.from({length:17},(_,i)=>`images/g${String(i+1).padStart(2,'0')}.jpg`),
   accounts:[['신랑','○○은행','000-0000-0000-00'],['신랑 아버지','○○은행','000-0000-0000-00'],['신부','○○은행','000-0000-0000-00'],['신부 어머니','○○은행','000-0000-0000-00']],
@@ -499,7 +669,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const el=(tag,cls,html)=>{ const e=document.createElement(tag); if(cls) e.className=cls; if(html!=null) e.innerHTML=html; return e; };
 const pad=n=>String(n).padStart(2,'0'), wait=ms=>new Promise(r=>setTimeout(r,reduced?0:ms));
 const HEART='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-5.3-8-11a4.7 4.7 0 0 1 8-3 4.7 4.7 0 0 1 8 3c0 5.7-8 11-8 11z"/></svg>';
-const state={seen:new Set(),opened:new Set(),dev:false,sign:false,gb:null,taps:0,chatPlayed:false,chatLog:[],termPlayed:false};
+const state={seen:new Set(),opened:new Set(),dev:(()=>{ try{ return localStorage.getItem('jysh_os_v1')==='1'; }catch(e){ return false; } })(),sign:false,gb:null,taps:0,chatPlayed:false,chatLog:[],termPlayed:false};
 const WED=Date.UTC(2027,1,13), START=Date.UTC(2021,5,20);
 const dday=()=>{ const n=new Date(Date.now()+9*3600e3); return Math.round((WED-Date.UTC(n.getUTCFullYear(),n.getUTCMonth(),n.getUTCDate()))/864e5); };
 const dtxt=()=>{ const d=dday(); return d>0?'D-'+d:d===0?'D-DAY':'D+'+(-d); };
@@ -543,6 +713,85 @@ function bgmStart(){ if(!CONFIG.bgm) return; if(!audio.src) audio.src=CONFIG.bgm
 function bgmToggle(){ if(!CONFIG.bgm) return; if(!audio.src) audio.src=CONFIG.bgm;
   if(audio.paused) audio.play().then(()=>toast('배경음악을 켰습니다')).catch(()=>toast('음악을 틀지 못했습니다')); else { audio.pause(); toast('배경음악을 껐습니다'); } }
 
+
+/* ════════════════════ 아이폰 디테일 ════════════════════ */
+const ICO={play:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.500v13l11-6.500z"/></svg>',pause:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.500v14H7zM13.500 5H17v14h-3.500z"/></svg>'};
+for(const k in ICO) ICO[k]=ICO[k].replace(/(\.\d)00/g,'$1');
+const lsGet=(k,d)=>{ try{ const v=JSON.parse(localStorage.getItem(k)); return v==null?d:v; }catch(e){ return d; } };
+const lsSet=(k,v)=>{ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} };
+
+/* 다이나믹 아일랜드: 음악이 나오면 파형이 움직이고, 누르면 작은 재생기로 펼쳐짐 */
+const isl=$('#island'), islPlay=$('#islPlay'); let islT=0;
+function islSync(){ const on=!audio.paused; isl.classList.toggle('playing',on); islPlay.innerHTML=on?ICO.pause:ICO.play; islPlay.setAttribute('aria-label',on?'배경음악 멈춤':'배경음악 재생'); }
+function islOpen(v){ isl.classList.toggle('open',v); isl.setAttribute('aria-expanded',String(v)); clearTimeout(islT); if(v) islT=setTimeout(()=>islOpen(false),6000); }
+audio.addEventListener('play',islSync); audio.addEventListener('pause',islSync);
+audio.addEventListener('timeupdate',()=>{ if(isl.classList.contains('open')&&audio.duration) $('#islBar').style.width=(audio.currentTime/audio.duration*100).toFixed(1)+'%'; });
+isl.addEventListener('click',e=>{ if(e.target.closest('#islPlay')){ if(!CONFIG.bgm) return; if(!audio.src) audio.src=CONFIG.bgm; audio.paused?audio.play().catch(()=>toast('음악을 틀지 못했습니다')):audio.pause(); clearTimeout(islT); islT=setTimeout(()=>islOpen(false),6000); return; }
+  islOpen(!isl.classList.contains('open')); });
+isl.addEventListener('keydown',e=>{ if((e.key==='Enter'||e.key===' ')&&e.target===isl){ e.preventDefault(); islOpen(!isl.classList.contains('open')); } });
+document.addEventListener('pointerdown',e=>{ if(isl.classList.contains('open')&&!e.target.closest('#island')) islOpen(false); });
+islSync();
+
+/* 음성 메모가 나오는 동안 배경음악을 작게 (음량을 못 바꾸는 아이폰에서는 잠시 멈췄다가 이어서 재생) */
+const voice=new Audio(); voice.preload='none'; let ducked=false, duckPaused=false, duckT=0;
+function duck(on){ if(on===ducked) return; ducked=on; clearInterval(duckT);
+  const to=on?Math.min(.1,CONFIG.bgmVolume):CONFIG.bgmVolume;
+  if(on){ const v0=audio.volume; audio.volume=to; const can=Math.abs(audio.volume-to)<.05; audio.volume=v0;     // 음량을 바꿀 수 있는 기기인지 확인
+    if(!can){ if(!audio.paused){ duckPaused=true; audio.pause(); } return; } }
+  else if(duckPaused){ duckPaused=false; audio.play().catch(()=>{}); return; }
+  duckT=setInterval(()=>{ const d=to-audio.volume; if(Math.abs(d)<.04){ audio.volume=to; clearInterval(duckT); } else audio.volume=Math.max(0,Math.min(1,audio.volume+Math.sign(d)*.04)); },40); }
+function voiceStop(){ if(!voice.paused) voice.pause(); duck(false); }
+
+/* 축하 불빛 횟수: 시트 스크립트가 새 버전이면 함께 세고, 아니면 이 기기에만 저장 (invite-test2 와 같은 저장소) */
+const CHEER=(()=>{ const LS='jysh_cheer_v1', url=CONFIG.guestbookUrl; let mine=Math.max(0,+lsGet(LS,0)||0), base=CONFIG.cheerStart||0, server=false, pending=0, ready=null, fT=0;
+  const flush=keep=>{ clearTimeout(fT); fT=0; if(!server||!pending) return; const n=Math.min(pending,50); pending-=n; base+=n;
+    fetch(url,{method:'POST',keepalive:!!keep,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({kind:'cheer',n})}).then(r=>r.json()).then(j=>{ if(j&&j.ok&&j.cheer>base) base=j.cheer; }).catch(()=>{}); };
+  addEventListener('pagehide',()=>flush(true));
+  return { total:()=>server?base+pending:base+mine, flush,
+    load(){ return ready||(ready=!url?Promise.resolve():fetch(url+(url.includes('?')?'&':'?')+'kind=bouquet',{cache:'no-store'}).then(r=>r.json()).then(j=>{ if(j&&j.ok&&j.kind==='bouquet'&&typeof j.cheer==='number'){ server=true; base=j.cheer; } }).catch(()=>{})); },
+    add(){ mine++; lsSet(LS,mine); if(server){ pending++; if(!fT) fT=setTimeout(()=>flush(false),2500); } } }; })();
+
+/* 부부 OS 설치: 검은 화면에 금빛 하트와 진행 막대 → 선물 잠금 해제 */
+async function bootInstall(){
+  const bo=$('#boot'), bar=$('#bootBar'), st=$('#bootSt'); bar.style.transition='none'; bar.style.width='0'; st.textContent='부부 OS 1.0 설치 준비 중…'; bo.hidden=false; islOpen(false);
+  if(!reduced){ bo.animate([{opacity:0},{opacity:1}],{duration:450}); await wait(900);
+    const step=async(w,ms,t)=>{ st.textContent=t; bar.style.transition=`width ${ms}ms cubic-bezier(.4,.1,.3,1)`; bar.style.width=w+'%'; await wait(ms+120); };
+    await step(34,1000,'두 계정을 하나로 합치는 중…'); await step(71,1300,'평생 보증서를 발급하는 중…'); await step(100,1000,'거의 다 됐습니다…'); st.textContent='설치 완료'; await wait(650); }
+  state.dev=true; lsSet('jysh_os_v1',1); if(navigator.vibrate) try{navigator.vibrate([20,40,30]);}catch(_){}
+  { const bd=$('#dk-set .badge'); bd&&bd.remove(); }
+  if(cur==='set'){ state.sub='update'; openApp('set'); }
+  if(!reduced){ const a=bo.animate([{opacity:1},{opacity:0}],{duration:600}); await a.finished.catch(()=>{}); }
+  bo.hidden=true; toast('부부 OS 1.0 설치 완료 · 숨은 선물이 열렸습니다');
+}
+/* 결혼식 VIP 패스: 캔버스에 그려서 이미지로 저장 */
+function drawVip(cv){ const W=900,H=1260,c=cv.getContext('2d'); cv.width=W; cv.height=H;
+  const SERIF="'Gowun Batang','Noto Serif KR',serif", SANS="'Gowun Dodum','Apple SD Gothic Neo','Noto Sans KR',sans-serif";
+  const bg=c.createLinearGradient(0,0,W,H); bg.addColorStop(0,'#16213a'); bg.addColorStop(.55,'#0b1220'); bg.addColorStop(1,'#1c2a3a'); c.fillStyle=bg; c.fillRect(0,0,W,H);
+  const glow=c.createRadialGradient(W*.8,H*.95,0,W*.8,H*.95,620); glow.addColorStop(0,'rgba(224,198,140,.38)'); glow.addColorStop(1,'rgba(224,198,140,0)'); c.fillStyle=glow; c.fillRect(0,0,W,H);
+  const g2=c.createRadialGradient(0,H*.3,0,0,H*.3,520); g2.addColorStop(0,'rgba(31,160,134,.32)'); g2.addColorStop(1,'rgba(31,160,134,0)'); c.fillStyle=g2; c.fillRect(0,0,W,H);
+  for(let i=0;i<70;i++){ const x=(i*197.3)%W, y=(i*331.7)%H, r=.8+(i%5)*.45; c.globalAlpha=.25+(i%4)*.15; c.beginPath(); c.arc(x,y,r,0,6.283); c.fillStyle='#fff'; c.fill(); } c.globalAlpha=1;
+  const rr=(x,y,w,h,r)=>{ c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r); c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath(); };
+  const gold=c.createLinearGradient(0,0,0,H); gold.addColorStop(0,'#f0dcae'); gold.addColorStop(.5,'#d9c08a'); gold.addColorStop(1,'#b89a5e');
+  c.strokeStyle=gold; c.lineWidth=3; rr(36,36,W-72,H-72,44); c.stroke(); c.lineWidth=1; c.globalAlpha=.6; rr(54,54,W-108,H-108,32); c.stroke(); c.globalAlpha=1;
+  c.textAlign='center'; c.fillStyle=gold;
+  const sp=(t,x,y,ls)=>{ let w=0; for(const ch of t) w+=c.measureText(ch).width+ls; let px=x-(w-ls)/2; c.textAlign='left'; for(const ch of t){ c.fillText(ch,px,y); px+=c.measureText(ch).width+ls; } c.textAlign='center'; };
+  c.font=`600 30px ${SANS}`; sp('WEDDING',W/2,170,16); c.font=`700 92px ${SERIF}`; sp('VIP PASS',W/2,280,10);
+  c.fillStyle='#d9c08a'; c.save(); c.translate(W/2-42,340); c.scale(3.5,3.5); c.fill(new Path2D('M12 21s-8-5.3-8-11a4.7 4.7 0 0 1 8-3 4.7 4.7 0 0 1 8 3c0 5.7-8 11-8 11z')); c.restore();
+  c.fillStyle='#fff'; c.font=`700 68px ${SERIF}`; c.fillText(`${g.name}  ·  ${b.name}`,W/2,540);
+  c.fillStyle='#e6eaf2'; c.font=`400 38px ${SANS}`; c.fillText('2027년 2월 13일 토요일 낮 12시',W/2,640); c.fillText(CONFIG.venue.name,W/2,700);
+  c.fillStyle='#aab3c5'; c.font=`400 30px ${SANS}`; c.fillText('2 · 7호선 건대입구역 5번 출구 도보 3분',W/2,756);
+  c.setLineDash([10,12]); c.strokeStyle='rgba(217,192,138,.7)'; c.lineWidth=2; c.beginPath(); c.moveTo(90,850); c.lineTo(W-90,850); c.stroke(); c.setLineDash([]);
+  c.fillStyle='#0b1220'; c.beginPath(); c.arc(36,850,26,0,6.283); c.arc(W-36,850,26,0,6.283); c.fill();
+  c.fillStyle=gold; c.font=`600 28px ${SANS}`; sp('ADMIT ONE',W/2,930,12);
+  c.fillStyle='#fff'; c.font=`400 34px ${SANS}`; c.fillText('부부 OS 1.0 설치를 마친 검증된 하객',W/2,990);
+  c.fillStyle='rgba(255,255,255,.82)'; let x=250; for(let i=0;i<46;i++){ const w=(i*7%4)+2; c.fillRect(x,1050,w,86); x+=w+((i*5)%3)+3; if(x>650) break; }
+  c.fillStyle='#aab3c5'; c.font=`400 24px ${SANS}`; sp('SH-JY-2027-0213',W/2,1180,5);
+}
+async function saveVip(cv){ const name='wedding-vip-pass.png';
+  const blob=await new Promise(r=>cv.toBlob(r,'image/png')); if(!blob){ toast('이미지를 만들지 못했습니다'); return; }
+  try{ const f=new File([blob],name,{type:'image/png'}); if(navigator.canShare&&navigator.canShare({files:[f]})){ await navigator.share({files:[f],title:'결혼식 VIP 패스'}); return; } }catch(e){ if(e&&e.name==='AbortError') return; }
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000); toast('VIP 패스를 저장했습니다'); }
+
 /* ════════════════════ 앱 ════════════════════ */
 const view=$('#appview'), home=$('#home'), bodyEl=$('#appBody');
 let cur=null, origin=null, token=0;
@@ -571,7 +820,9 @@ invite:{name:'메시지',title:'상현 · 지윤',bg:'linear-gradient(160deg,#5f
     const typing=async ms=>{ const t=el('div','typing','<i></i><i></i><i></i>'); chat.insertBefore(t,chips); down(); await wait(ms); t.remove(); };
     const showChips=()=>{ chips.textContent='';
       CONFIG.replies.forEach((r,i)=>{ if(state.chatLog.includes(i)) return; const c=el('button'); c.type='button'; c.textContent=r.q;
-        c.addEventListener('click',async()=>{ state.chatLog.push(i); chips.textContent=''; say(esc(r.q),true); await typing(900); if(tk!==token) return;
+        c.addEventListener('click',async()=>{ state.chatLog.push(i); chips.textContent=''; say(esc(r.q),true);
+          const rc=el('div','rcpt','전송됨'); chat.insertBefore(rc,chips); down(); await wait(500); if(tk!==token) return; rc.textContent='읽음'; await wait(250); if(tk!==token) return;
+          await typing(1100); if(tk!==token) return;
           say(esc(r.a)+(r.go?'<br>'+go(r.go[0],r.go[1]):'')); showChips(); });
         chips.append(c); }); down(); };
     const replay=()=>state.chatLog.forEach(i=>{ const r=CONFIG.replies[i]; say(esc(r.q),true); say(esc(r.a)+(r.go?'<br>'+go(r.go[0],r.go[1]):'')); });
@@ -656,13 +907,16 @@ acct:{name:'지갑',title:'지갑',
 bg:'linear-gradient(160deg,#3b4660,#131a2b)',icon:'<rect x="4" y="7" width="16" height="12" rx="2"/><path d="M4 11h16M15 15h2"/>',
   render(body){
     const who=w=>{ const side=w.startsWith('신부')?b:g; return w.includes('아버지')?[side.father,'FATHER']:w.includes('어머니')?[side.mother,'MOTHER']:[side.name,w.startsWith('신부')?'BRIDE':'GROOM']; };
-    body.innerHTML=`<p class="whint">스티커를 떼면 계좌번호가 보입니다</p>`+
+    if(state.wsel==null) state.wsel=0;
+    body.innerHTML=`<p class="whint">카드를 눌러 펼치고, 스티커를 떼면 계좌번호가 보입니다</p><div class="wstack">`+
       CONFIG.accounts.map(([w,bk,n],i)=>{ const open=state.opened.has(i), [nm,role]=who(w);
-        return `<div class="wcard" data-i="${i}"><div class="who"><span>${esc(w)}${nm?' '+esc(nm):''}</span><small>${role}</small></div>
+        return `<div class="wcard${i===state.wsel?' sel':''}" data-i="${i}"><div class="who"><span>${esc(w)}${nm?' '+esc(nm):''}</span><small>${role}</small></div>
           <div class="wrow"><div class="numbox"><small>${esc(bk)}</small><span class="num">${open?esc(n):'&nbsp;'}</span>
             ${open?'':`<div class="stk" role="button" tabindex="0" aria-label="${esc(w)} 계좌 봉인 스티커 떼기"><div class="front"><span class="ko">봉인훼손유의</span><span class="en">Security</span></div><div class="shadow"><div class="flap"></div></div></div>`}</div>
-          <button type="button" ${open?'':'disabled'}>복사</button></div></div>`; }).join('');
+          <button type="button" ${open?'':'disabled'}>복사</button></div></div>`; }).join('')+'</div>';
     $$('.wcard',body).forEach(card=>{ const i=+card.dataset.i, n=CONFIG.accounts[i][2], btn=$('.wrow>button',card);
+      card.addEventListener('click',e=>{ if(card.classList.contains('sel')||e.target.closest('.wrow')) return;      // 뒤에 있는 카드를 누르면 앞으로 펼쳐짐
+        state.wsel=i; $$('.wcard',body).forEach(c=>c.classList.toggle('sel',c===card)); if(navigator.vibrate) try{navigator.vibrate(8);}catch(_){} });
       btn.addEventListener('click',()=>copy(n,'계좌번호를 복사했습니다'));
       if($('.stk',card)) peelable(card,()=>{ state.opened.add(i); $('.num',card).textContent=n; btn.disabled=false; }); });
   }},
@@ -718,7 +972,7 @@ set:{name:'설정',title:'설정',dock:true,bg:'linear-gradient(160deg,#aab2c0,#
         <div class="set-row">기기 이름<span>상현의 폰</span></div>
         <div class="set-row">배터리<span>${esc(CONFIG.battery)}</span></div>
         <button class="set-row" type="button" id="setMusic" role="switch" aria-checked="${!audio.paused}">배경음악<i class="sw"></i></button>
-        <div class="set-row">열어 본 앱<span>${[...state.seen].filter(i=>!APPS[i].dock).length} / 8</span></div>
+        <div class="set-row">열어 본 앱<span>${[...state.seen].filter(i=>GRID.includes(i)).length} / ${GRID.length}</span></div>
         <div class="set-row">청첩장 버전<span>2027.02.13</span></div></div>`;
     $('#setMusic',body).addEventListener('click',()=>{ bgmToggle(); setTimeout(()=>{ if(cur==='set'&&$('#setMusic',body)) $('#setMusic',body).setAttribute('aria-checked',String(!audio.paused)); },250); });
     $('#setUpd',body).addEventListener('click',()=>{ state.sub='update'; openApp('set'); });
@@ -732,48 +986,143 @@ set:{name:'설정',title:'설정',dock:true,bg:'linear-gradient(160deg,#aab2c0,#
             <li>보안 문제 <span class="mono">WED-2027-0213</span> 해결: 신랑 ${esc(g.name)}의 방어 체계가 신부 앞에서 전면 해제되는 문제. 패치할 수 없어 평생 책임으로 종결합니다.</li>
             <li>유효 기간은 평생이며 자동으로 갱신됩니다.</li></ul>
           <div id="updAct">${state.dev?doneHtml():'<button class="send" type="button" id="updGo">지금 설치</button>'}</div></div>
-        ${state.dev?listHtml():''}`;
+        ${state.dev?giftHtml()+listHtml():''}`;
       $('#updBack',body).addEventListener('click',()=>{ state.sub=null; openApp('set'); });
+      const cv=$('#vipCv',body); if(cv){ const paint=()=>{ if(cv.isConnected) drawVip(cv); }; paint(); if(document.fonts&&document.fonts.ready) document.fonts.ready.then(paint);
+        $('#vipSave',body).addEventListener('click',()=>saveVip(cv));
+        const im=$('.behind img',body); im.addEventListener('error',()=>{ im.parentNode.classList.add('none'); im.outerHTML='<div class="ph"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 16 5-5 4 4 3-3 6 6"/></svg>비하인드 사진은 곧 공개됩니다</div>'; }); }
       const go=$('#updGo',body); if(!go) return;
-      go.addEventListener('click',async()=>{ const act=$('#updAct',body);
-        act.innerHTML='<div class="meter" role="progressbar" aria-label="설치 진행"><i id="updBar" style="width:0"></i></div><small class="ustat" id="updSt" aria-live="polite">업데이트 확인 중…</small>';
-        if(!reduced){ await wait(60); if(tk!==token) return; $('#updBar',body).style.transition='width 1.1s ease'; $('#updBar',body).style.width='55%'; await wait(1150); if(tk!==token) return;
-          $('#updSt',body).textContent='설치 준비 중…'; $('#updBar',body).style.width='100%'; await wait(1200); if(tk!==token) return; }
-        state.dev=true; if(navigator.vibrate) try{navigator.vibrate([20,40,30]);}catch(_){}
-        { const bd=$('#dk-set .badge'); bd&&bd.remove(); }
-        toast('숨은 업데이트를 찾으셨습니다!'); openApp('set'); });
+      go.addEventListener('click',()=>{ go.disabled=true; bootInstall(); });
     }
+    function giftHtml(){ return `<div class="gift"><div class="gt"><span>잠금 해제된 선물</span><b>설치한 분에게만 보입니다</b></div>
+        <figure class="behind"><img src="${esc(CONFIG.hiddenPhoto)}" alt="비하인드 사진"><figcaption>비하인드 컷 · 카메라가 꺼진 줄 알았던 순간</figcaption></figure>
+        <div class="vip"><canvas id="vipCv" role="img" aria-label="결혼식 VIP 패스: ${esc(g.name)} · ${esc(b.name)}, 2027년 2월 13일 토요일 낮 12시, ${esc(CONFIG.venue.name)}"></canvas><button class="btn" type="button" id="vipSave">VIP 패스 이미지 저장</button></div></div>`; }
     function doneHtml(){ const d=dday(); return `<div class="udone"><b>${d>0?'설치 예약됨':'설치 완료'}</b><span>${d>0?'2027년 2월 13일 낮 12시에 설치됩니다 · '+dtxt():'오늘부터 평생 사용합니다'}</span></div>`; }
     function listHtml(){ return `<div class="devcard"><div class="top"><span>하객 점검표</span><b>${n} / 4</b></div>
           <div class="meter" role="img" aria-label="4개 중 ${n}개 완료"><i style="width:${n*25}%"></i></div>
           <ul class="chk">${items.map(([t,d])=>`<li class="${d?'done':''}">${t}<span>${d?'완료':'미완료'}</span></li>`).join('')}</ul></div>
         <p class="devnote">${n===4?'네 가지를 모두 마쳤습니다. 검증된 하객입니다.<br>포상은 예식 당일 식사로 지급합니다.':'네 가지를 모두 채우면 포상이 있습니다.'}</p>`; }
   }},
+
+/* 음성 메모 = 신랑·신부의 짧은 음성 인사 (2쪽) */
+voice:{name:'음성 메모',title:'음성 메모',p2:true,icon:'<path d="M4 12v0M7.5 9v6M11 5v14M14.500 8v8M18 10.500v3M21 12v0"/>',
+  render(body,tk){
+    const V=CONFIG.voices||[], mm=s=>isFinite(s)?`${Math.floor(s/60)}:${pad(Math.floor(s%60))}`:'--:--';
+    const bars=Array.from({length:44},(_,i)=>{ const h=18+Math.abs(Math.sin(i*1.7)*Math.cos(i*.45))*74+((i*37)%11); return `<i style="height:${Math.min(100,h).toFixed(0)}%"></i>`; }).join('');
+    body.innerHTML=`<div class="gcard vm"><div class="vwave" id="vmW" aria-hidden="true">${bars}</div><div class="vtime" id="vmT">0:00</div><div class="vname" id="vmN">들을 녹음을 골라 주세요</div></div>
+      <div class="gcard set" style="padding:2px 0">${V.map((v,i)=>`<button class="vrow" type="button" data-i="${i}"><span class="vp">${ICO.play}</span><div><b>${esc(v.who)}</b><small>${esc(v.note||'음성 메모')}</small></div><span class="vd">확인 중</span></button>`).join('')}</div>
+      <p class="small">재생하는 동안 배경음악이 잠시 작아집니다</p>`;
+    const W=$$('#vmW i',body), rows=$$('.vrow',body), ok=V.map(()=>null); let now=-1;
+    const paint=p=>{ const n=Math.round(p*W.length); W.forEach((b,i)=>b.classList.toggle('on',i<n)); };
+    const mark=()=>rows.forEach((r,i)=>{ const on=i===now&&!voice.paused; r.classList.toggle('playing',on); $('.vp',r).innerHTML=on?ICO.pause:ICO.play; });
+    V.forEach((v,i)=>{ const a=new Audio(); a.preload='metadata';                       // 파일이 있는지, 길이가 얼마인지 미리 확인
+      a.onloadedmetadata=()=>{ ok[i]=true; if(tk===token) $('.vd',rows[i]).textContent=mm(a.duration); };
+      a.onerror=()=>{ ok[i]=false; if(tk===token) $('.vd',rows[i]).textContent='준비 중'; }; a.src=v.src; });
+    voice.ontimeupdate=()=>{ if(tk!==token) return; $('#vmT',body).textContent=mm(voice.currentTime); paint(voice.duration?voice.currentTime/voice.duration:0); };
+    voice.onended=()=>{ duck(false); if(tk!==token) return; now=-1; mark(); paint(0); $('#vmT',body).textContent='0:00'; $('#vmN',body).textContent='다시 들으려면 녹음을 눌러 주세요'; };
+    voice.onpause=voice.onplay=()=>{ if(tk===token) mark(); };
+    rows.forEach((r,i)=>r.addEventListener('click',()=>{
+      if(ok[i]===false){ toast('음성 인사는 곧 올라옵니다'); return; }
+      if(now===i&&!voice.paused){ voice.pause(); duck(false); return; }
+      if(now!==i){ voice.src=V[i].src; now=i; paint(0); }
+      $('#vmN',body).textContent=V[i].who; duck(true);
+      voice.play().catch(()=>{ duck(false); toast('음성 인사는 곧 올라옵니다'); }); }));
+  }},
+
+/* 건강 = 두 사람의 숫자 (2쪽). 함께한 날 수만 실제 값이고 나머지는 장난 */
+health:{name:'건강',title:'건강',p2:true,icon:'<path d="M12 20s-7-4.600-7-10a4 4 0 0 1 7-2.600A4 4 0 0 1 19 10c0 5.400-7 10-7 10z"/><path d="M3.500 13h4l1.500-3 2.500 5 1.500-2h7"/>',
+  render(body){
+    const k=new Date(Date.now()+9*36e5), today=Date.UTC(k.getUTCFullYear(),k.getUTCMonth(),k.getUTCDate());
+    const days=Math.round((today-START)/864e5)+1, total=Math.round((WED-START)/864e5)+1, H=CONFIG.health, d=dday();
+    const ring=(r,col,p)=>{ const c=(2*Math.PI*r).toFixed(1); return `<circle class="bg" cx="100" cy="100" r="${r}" stroke="${col}"/><circle class="fg" cx="100" cy="100" r="${r}" stroke="${col}" style="--c:${c};--o:${(c*(1-Math.max(.02,Math.min(1,p)))).toFixed(1)}"/>`; };
+    const hs=[38,52,47,66,74,100];
+    body.innerHTML=`<div class="hc"><div class="rings"><svg viewBox="0 0 200 200" role="img" aria-label="활동 링">${ring(84,'#d9c08a',days/total)}${ring(64,'#ff8f7a',H.bpm/180)}${ring(44,'#3ddbb8',1-H.makeup/100)}</svg>
+        <ul><li><small>함께한 날</small><b style="color:#d9c08a">${days.toLocaleString('ko-KR')}일</b></li><li><small>첫 만남 심박수</small><b style="color:#ff8f7a">${H.bpm} BPM</b></li><li><small>화해 속도</small><b style="color:#3ddbb8">상위 ${H.makeup}%</b></li></ul></div></div>
+      <div class="hc c-gold"><div class="hh"><span>함께한 날</span><small>2021. 6. 20부터</small></div><b class="hv">${days.toLocaleString('ko-KR')}<em>일째</em></b>
+        <div class="meter" style="margin-top:12px" role="img" aria-label="결혼식까지의 진행"><i style="width:${Math.min(100,days/total*100).toFixed(1)}%;background:var(--gold)"></i></div><div class="hlab"><span>첫 만남</span><span>${d>0?'결혼식까지 '+dtxt():'결혼식 '+dtxt()}</span></div></div>
+      <div class="hc c-red"><div class="hh"><span>♥ 심박수</span><small>2021. 6. 20 첫 만남</small></div><b class="hv">${H.bpm}<em>BPM</em></b>
+        <svg class="ecg" viewBox="0 0 320 64" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40h34l6-6 6 6h18l5 8 8-42 8 50 6-16h26l6-6 6 6h18l5 8 8-42 8 50 6-16h26l6-6 6 6h18l5 8 8-42 8 50 6-16h14"/></svg>
+        <div class="hlab"><span>평소 72</span><span>처음 본 순간 ${H.bpm}</span></div></div>
+      <div class="hc c-mint"><div class="hh"><span>화해 속도</span><small>전체 커플 중</small></div><b class="hv">상위 ${H.makeup}<em>%</em></b>
+        <div class="hbars" aria-hidden="true">${hs.map((h,i)=>`<i class="${i===hs.length-1?'top':''}" style="--h:${h}%;--k:${i}"></i>`).join('')}</div><div class="hlab"><span>2021</span><span>2027</span></div></div>
+      <p class="small">함께한 날 수만 진짜이고, 나머지는 재미로 넣은 숫자입니다</p>`;
+  }},
+
+/* AirDrop = 축하 불빛 보내기 (2쪽) */
+airdrop:{name:'AirDrop',title:'AirDrop',p2:true,icon:'<circle cx="12" cy="13" r="1.600"/><path d="M8.500 16.500a5 5 0 1 1 7 0M5.700 19.300a9 9 0 1 1 12.600 0"/>',
+  render(body,tk){
+    body.innerHTML=`<p class="telhint">근처에서 축하를 기다리는 기기를 찾았습니다</p>
+      <div class="radar" id="adR"><i></i><i></i><i></i><span class="sweep"></span><div class="tgt" id="adT"><span class="av">${HEART}</span><b>${esc(g.name.slice(1))} · ${esc(b.name.slice(1))}</b><small>축하 받는 중</small></div></div>
+      <div class="adcnt" aria-live="polite"><b id="adN">${CHEER.total().toLocaleString('ko-KR')}</b>개의 축하 불빛이 도착했습니다</div>
+      <button class="btn" type="button" id="adSend">축하 불빛 보내기</button>
+      <p class="small">누를 때마다 불빛이 하나씩 날아갑니다</p>`;
+    const R=$('#adR',body), N=$('#adN',body), T=$('#adT',body);
+    const show=()=>{ N.textContent=CHEER.total().toLocaleString('ko-KR'); };
+    CHEER.load().then(()=>{ if(tk===token) show(); });
+    $('#adSend',body).addEventListener('click',()=>{
+      CHEER.add(); show(); N.classList.remove('bump'); void N.offsetWidth; N.classList.add('bump');
+      if(navigator.vibrate) try{navigator.vibrate(15);}catch(_){}
+      if(reduced){ T.classList.remove('hit'); void T.offsetWidth; T.classList.add('hit'); return; }
+      const n=1+Math.floor(Math.random()*2);
+      for(let i=0;i<=n;i++){ const lt=el('i','lt'+(Math.random()<.4?' m':'')); R.append(lt);
+        const a=(Math.random()-.5)*1.5+Math.PI/2, rad=R.clientWidth*.52, x=Math.cos(a)*rad, y=Math.sin(a)*rad, bend=(Math.random()-.5)*70;
+        const an=lt.animate([{transform:`translate(${x}px,${y}px) scale(.6)`,opacity:0},{opacity:1,offset:.15},{transform:`translate(${x*.45+bend}px,${y*.45}px) scale(1.25)`,offset:.6},{transform:'translate(0,0) scale(.4)',opacity:.9}],{duration:620+i*130,easing:'cubic-bezier(.3,.1,.3,1)'});
+        an.onfinish=()=>{ lt.remove(); if(tk!==token) return; T.classList.remove('hit'); void T.offsetWidth; T.classList.add('hit'); }; }
+    });
+  }},
 };
-const GRID=['invite','date','map','gallery','guest','acct','log','cert'], DOCK=['tel','music','set','share'];
+const GRID=['invite','date','map','gallery','guest','acct','log','cert'], GRID2=['voice','health','airdrop'], DOCK=['tel','music','set','share'];
 
 /* 앱 열기·닫기: 아이콘 자리에서 커지며 열리고, 그 자리로 줄어들며 닫힘 */
 function originOf(from){ const v=view.getBoundingClientRect(); if(!from||!from.isConnected) return '50% 50%';
   const r=(from.querySelector('.ic')||from).getBoundingClientRect(); return `${(r.left+r.width/2-v.left).toFixed(1)}px ${(r.top+r.height/2-v.top).toFixed(1)}px`; }
+let homeZ=null, closeGest=null;
 function openApp(id,from){ const app=APPS[id]; if(!app) return;
-  token++; const first=!cur; cur=id; state.seen.add(id);
+  token++; const first=!cur; if(cur==='voice'&&id!=='voice') voiceStop(); if(cur==='airdrop') CHEER.flush();
+  cur=id; state.seen.add(id);
   $('#appTitle').textContent=app.title; view.dataset.app=id; bodyEl.textContent=''; bodyEl.scrollTop=0;
   if(first){ origin=from||null; view.hidden=false; home.setAttribute('inert',''); pushLayer(closeApp);
+    view.style.transform=''; view.style.borderRadius='';
     if(!reduced){ view.style.transformOrigin=originOf(from);
-      view.animate([{transform:'scale(.1)',opacity:0,borderRadius:'70px'},{opacity:1,offset:.35},{transform:'none',opacity:1,borderRadius:'0px'}],{duration:360,easing:'cubic-bezier(.2,.85,.25,1)'}); }
+      // 아이콘 자리에서 튀어나오듯 커졌다가 살짝 넘치고 제자리로 (스프링)
+      view.animate([{transform:'scale(.08)',opacity:0,borderRadius:'80px'},{opacity:1,offset:.28},{transform:'scale(1.022)',borderRadius:'30px',offset:.68},{transform:'scale(.997)',borderRadius:'8px',offset:.86},{transform:'none',opacity:1,borderRadius:'0px'}],{duration:520,easing:'cubic-bezier(.25,.8,.3,1)'});
+      homeZ&&homeZ.cancel(); homeZ=home.animate([{transform:'none',opacity:1},{transform:'scale(.9)',opacity:.35}],{duration:420,easing:'cubic-bezier(.3,.7,.3,1)',fill:'forwards'}); }
     $('#appBack').focus({preventScroll:true}); }
   else if(!reduced) bodyEl.animate([{opacity:0,transform:'translateX(16px)'},{opacity:1,transform:'none'}],{duration:220,easing:'ease-out'});
   app.render(bodyEl,token);
   if(id==='invite'){ const bd=$('#apps [data-id=invite] .badge'); bd&&bd.remove(); }
 }
-function closeApp(){ token++; cur=null; state.sub=null;
-  const fin=()=>{ view.hidden=true; home.removeAttribute('inert'); bodyEl.textContent=''; if(origin&&origin.isConnected) origin.focus({preventScroll:true}); origin=null; };
+function closeApp(){ token++; if(cur==='voice') voiceStop(); if(cur==='airdrop') CHEER.flush(); cur=null; state.sub=null;
+  const gs=closeGest; closeGest=null;
+  const fin=()=>{ view.hidden=true; view.style.transform=''; view.style.borderRadius=''; home.removeAttribute('inert'); bodyEl.textContent=''; if(origin&&origin.isConnected) origin.focus({preventScroll:true}); origin=null; };
   if(reduced){ fin(); return; }
-  view.style.transformOrigin=originOf(origin);
-  const a=view.animate([{transform:'none',opacity:1,borderRadius:'0px'},{opacity:1,offset:.6},{transform:'scale(.1)',opacity:0,borderRadius:'70px'}],{duration:260,easing:'cubic-bezier(.4,0,.8,.4)'});
+  if(homeZ){ const z=homeZ; homeZ=null; try{ z.reverse(); z.onfinish=()=>z.cancel(); }catch(e){ z.cancel(); } }
+  let a;
+  if(gs){ a=view.animate([{transform:gs.from,opacity:1,borderRadius:gs.r},{transform:gs.to,opacity:gs.o,borderRadius:gs.r}],{duration:240,easing:'cubic-bezier(.3,.7,.4,1)'}); view.style.transform=gs.to; }
+  else{ view.style.transformOrigin=originOf(origin);
+    a=view.animate([{transform:'none',opacity:1,borderRadius:'0px'},{opacity:1,offset:.6},{transform:'scale(.08)',opacity:0,borderRadius:'80px'}],{duration:300,easing:'cubic-bezier(.4,0,.7,.5)'}); }
   a.onfinish=fin; a.oncancel=fin;
 }
-$('#appBack').addEventListener('click',popLayer); $('#homeInd').addEventListener('click',popLayer);
+/* 홈 바를 위로 밀거나, 화면 왼쪽 끝에서 오른쪽으로 밀면 홈으로 */
+{ const hi=$('#homeInd'), edge=$('#edge'); let gst=null, skipClick=false;
+  const back=()=>{ const from=view.style.transform||'none'; view.style.transform=''; view.style.borderRadius='';
+    if(!reduced) view.animate([{transform:from},{transform:'none'}],{duration:340,easing:'cubic-bezier(.3,1.4,.4,1)'}); };
+  hi.addEventListener('pointerdown',e=>{ if(!cur) return; gst={k:'up',y:e.clientY,d:0,t:performance.now()}; try{hi.setPointerCapture(e.pointerId);}catch(_){} });
+  hi.addEventListener('pointermove',e=>{ if(!gst||gst.k!=='up') return; gst.d=Math.min(0,e.clientY-gst.y); if(gst.d>-4) return;
+    const p=Math.min(1,-gst.d/340); view.style.transformOrigin='50% 100%'; view.style.transform=`translateY(${(gst.d*.5).toFixed(1)}px) scale(${(1-p*.42).toFixed(3)})`; view.style.borderRadius=(10+p*40).toFixed(0)+'px'; });
+  const upEnd=()=>{ if(!gst||gst.k!=='up') return; const s=gst; gst=null; if(s.d>-4) return; skipClick=true; setTimeout(()=>skipClick=false,350);
+    const fast=-s.d/(performance.now()-s.t)>.45;
+    if(-s.d>70||fast){ closeGest={from:view.style.transform,to:view.style.transform.replace(/scale\([^)]+\)/,'scale(.18)'),o:0,r:view.style.borderRadius||'40px'}; popLayer(); } else back(); };
+  hi.addEventListener('pointerup',upEnd); hi.addEventListener('pointercancel',()=>{ if(gst&&gst.k==='up'){ gst=null; back(); } });
+  hi.addEventListener('click',()=>{ if(skipClick){ skipClick=false; return; } popLayer(); });
+  edge.addEventListener('pointerdown',e=>{ if(!cur) return; gst={k:'side',x:e.clientX,d:0,t:performance.now()}; try{edge.setPointerCapture(e.pointerId);}catch(_){} });
+  edge.addEventListener('pointermove',e=>{ if(!gst||gst.k!=='side') return; gst.d=Math.max(0,e.clientX-gst.x); view.style.transform=`translateX(${gst.d.toFixed(1)}px)`; });
+  const sideEnd=()=>{ if(!gst||gst.k!=='side') return; const s=gst; gst=null; const fast=s.d/(performance.now()-s.t)>.5&&s.d>24;
+    if(s.d>90||fast){ closeGest={from:view.style.transform,to:'translateX(105%)',o:1,r:'0px'}; popLayer(); } else if(s.d>0) back(); };
+  edge.addEventListener('pointerup',sideEnd); edge.addEventListener('pointercancel',()=>{ if(gst&&gst.k==='side'){ gst=null; back(); } });
+}
+$('#appBack').addEventListener('click',popLayer);
+
 bodyEl.addEventListener('click',e=>{ const t=e.target.closest('[data-go]'); if(t) openApp(t.dataset.go); });   // 앱 안에서 다른 앱으로
 
 /* 사진 크게 보기: 옆으로 밀어 넘김 */
@@ -846,6 +1195,15 @@ const EXTRA={music:['음악','linear-gradient(160deg,#ff7eb6,#db2777)','<path d=
 DOCK.forEach(id=>{ const a=APPS[id], x=EXTRA[id], bt=el('button','app-i'); bt.type='button'; bt.id='dk-'+id; bt.setAttribute('aria-label',a?a.name:x[0]);
   bt.innerHTML=a?icon(a.bg,a.icon,id)+`<span class="nm">${a.name}</span>`+(id==='set'?'<span class="badge" aria-label="새 업데이트 1개">1</span>':''):icon(x[1],x[2],id)+`<span class="nm">${x[0]}</span>`;
   if(a) bt.addEventListener('click',()=>openApp(id,bt)); dockEl.append(bt); });
+const glass=svg=>`<span class="ic glass"><svg viewBox="0 0 24 24" aria-hidden="true">${svg.replace(/(\.\d)00/g,'$1')}</svg></span>`;
+GRID2.forEach((id,i)=>{ const a=APPS[id], bt=el('button','app-i'); bt.type='button'; bt.dataset.id=id; bt.style.setProperty('--i',i);
+  bt.innerHTML=glass(a.icon)+`<span class="nm">${a.name}</span>`; bt.addEventListener('click',()=>openApp(id,bt)); $('#apps2').append(bt); });
+{ const pg=$('#pages'), ds=$$('#dots i'); let r=0;
+  const mark=()=>{ const n=Math.round(pg.scrollLeft/Math.max(1,pg.clientWidth)); ds.forEach((d,i)=>d.classList.toggle('on',i===n)); };
+  pg.addEventListener('scroll',()=>{ cancelAnimationFrame(r); r=requestAnimationFrame(mark); },{passive:true});
+  ds.forEach((d,i)=>{ const goPg=()=>pg.scrollTo({left:i*pg.clientWidth,behavior:reduced?'auto':'smooth'}); d.addEventListener('click',goPg); d.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); goPg(); } }); }); }
+if(state.dev){ const bd=$('#dk-set .badge'); bd&&bd.remove(); }
+$('#statB').textContent=CONFIG.battery;
 wirePics(home);
 $('#dk-music').addEventListener('click',bgmToggle);
 $('#dk-share').addEventListener('click',async()=>{ const url=location.href.split('#')[0];
@@ -856,7 +1214,7 @@ $('#banWho').textContent=CONFIG.banner.who; $('#banMsg').textContent=CONFIG.bann
 
 /* 잠금 해제 → 홈, 잠시 뒤 알림이 내려옴 */
 const banner=$('#banner'), lockEl=$('#lock'); let bT, opened=false;
-function unlock(){ if(opened) return; opened=true; lockEl.classList.add('gone'); wallHome();
+function unlock(){ if(opened) return; opened=true; lockEl.classList.add('gone'); wallHome(); $('#statL').textContent='12:00';
   setTimeout(()=>{ lockEl.hidden=true; home.hidden=false; window.scrollTo(0,0);
     setTimeout(()=>{ if(cur) return; banner.classList.add('on'); bT=setTimeout(()=>banner.classList.remove('on'),6500); },1300); },700); }
 banner.addEventListener('click',()=>{ clearTimeout(bT); banner.classList.remove('on'); openApp('invite',$('#apps [data-id=invite]')); });
