@@ -1076,6 +1076,15 @@ async function saveVip(cv){ const name='wedding-vip-pass.png';
   try{ const f=new File([blob],name,{type:'image/png'}); if(navigator.canShare&&navigator.canShare({files:[f]})){ await navigator.share({files:[f],title:'결혼식 VIP 패스'}); return; } }catch(e){ if(e&&e.name==='AbortError') return; }
   const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000); toast('VIP 패스를 저장했습니다'); }
 
+/* 방명록 목록: 구글 시트 응답이 1~3초 걸리므로 미리 받아 둠. fresh=true면 새로 받되, 받는 중인 요청이 있으면 그걸 함께 씀 */
+let gbBusy=null, gbAt=0;
+function gbFetch(fresh){
+  if(gbBusy) return gbBusy;
+  if(!fresh&&state.gb&&Date.now()-gbAt<60000) return Promise.resolve();
+  if(fresh&&state.gb&&Date.now()-gbAt<4000) return Promise.resolve();      // 방금 받았으면 다시 받지 않음
+  return gbBusy=fetch(CONFIG.guestbookUrl,{cache:'no-store'}).then(r=>r.json()).then(j=>{ if(j.ok){ state.gb=j.items||[]; gbAt=Date.now(); lsSet('jysh_gb_cache',state.gb.slice(0,30)); } }).finally(()=>{ gbBusy=null; });
+}
+{ const c=lsGet('jysh_gb_cache',null); if(Array.isArray(c)&&c.length) state.gb=c.filter(it=>it&&typeof it.name==='string'&&typeof it.msg==='string'); }
 /* ════════════════════ 앱 ════════════════════ */
 const view=$('#appview'), home=$('#home'), bodyEl=$('#appBody');
 let cur=null, origin=null, token=0;
@@ -1173,8 +1182,7 @@ guest:{name:'메모',title:'메모 · 방명록',bg:'linear-gradient(160deg,#ffe
       more.hidden=items.length<=shown; note.hidden=!!items.length; note.textContent='아직 메모가 없습니다. 첫 축하를 남겨 주세요.'; }
     more.addEventListener('click',()=>{ shown+=PAGE; render(); });
     if(state.gb) render();
-    (async()=>{ try{ const r=await fetch(URL_,{cache:'no-store'}); const j=await r.json(); if(j.ok) state.gb=j.items||[]; if(tk===token) render(); }
-      catch(e){ if(tk===token&&!state.gb){ note.hidden=false; note.textContent='메모를 불러오지 못했습니다. 잠시 후 다시 열어 주세요.'; } } })();
+    gbFetch(true).then(()=>{ if(tk===token) render(); }).catch(()=>{ if(tk===token&&!state.gb){ note.hidden=false; note.textContent='메모를 불러오지 못했습니다. 잠시 후 다시 열어 주세요.'; } });
     $('#gbForm',body).addEventListener('submit',async e=>{ e.preventDefault();
       const name=$('#gbN',body).value.trim().slice(0,20), msg=$('#gbM',body).value.trim().slice(0,300);
       if(!name||!msg){ toast('이름과 글을 모두 적어 주세요'); (name?$('#gbM',body):$('#gbN',body)).focus(); return; }
@@ -1523,7 +1531,7 @@ $('#wD').textContent=dtxt(); $('#battL').textContent=$('#battH').textContent=CON
 
 /* 잠금 해제 → 홈, 잠시 뒤 알림이 내려옴 */
 const banner=$('#banner'), lockEl=$('#lock'); let bT, opened=false;
-function unlock(){ if(opened) return; opened=true; lockEl.classList.add('gone'); wallHome();
+function unlock(){ if(opened) return; opened=true; lockEl.classList.add('gone'); wallHome(); setTimeout(()=>gbFetch(false).catch(()=>{}),1200);
   setTimeout(()=>{ lockEl.hidden=true; home.hidden=false; window.scrollTo(0,0);
     setTimeout(()=>{ if(cur) return; banner.classList.add('on'); bT=setTimeout(()=>banner.classList.remove('on'),6500); },1300); },700); }
 banner.addEventListener('click',()=>{ clearTimeout(bT); banner.classList.remove('on'); openApp('invite',$('#apps [data-id=invite]')); });
