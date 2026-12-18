@@ -903,7 +903,7 @@ const CONFIG={
   mapImage:'',   // 지도 앱의 약도 그림. 비워 두면 코드로 그린 밝은 약도가 나옵니다 (예전 밤 지도: images/map-night.webp)
   wallpapers:['images/g16.jpg','images/g16.jpg',''],   // 잠금 화면 사진, 홈 화면 사진(자동으로 흐리게 처리됨). 예전 배경: images/wall-1~3.jpg
   // 잠금 화면 영상: 지문을 누르면 재생되고, 손을 떼면 처음으로 돌아갑니다. 비우면 사진만 보입니다.
-  lockVideo:'lock-greeting.mp4', lockPoster:'lock-standby.jpg', lockVideoRate:1,
+  lockVideo:'lock-greeting.mp4', lockPoster:'lock-standby.jpg', lockVideoRate:1.25,
   snow:false,              // 홈 화면에 눈 내리는 효과
   // 잠금 화면·홈 화면의 장난 문구
   battery:'긴장 87%',
@@ -1564,7 +1564,7 @@ banner.addEventListener('click',()=>{ clearTimeout(bT); banner.classList.remove(
   }
   const mix=m=>`rgb(${[94,234,212].map((v,i)=>Math.round(lerp(v,[255,69,110][i],m))).join(',')})`;
   let hold=0, morph=0, holding=false, auto=false, greeting=false, done=false, tDone=0, last=performance.now(), alive=true, leaving=false, downAt=0;
-  const STAY=2100;                                   // 인증 뒤 인사 장면을 보여 주는 시간
+  const STAY=2500;                                   // 인증 뒤 인사 장면을 보여 주는 시간
   function leave(){ if(leaving) return; leaving=true; setTimeout(()=>alive=false,900); unlock(); }
   function frame(now){
     if(!alive) return;
@@ -1599,7 +1599,7 @@ banner.addEventListener('click',()=>{ clearTimeout(bT); banner.classList.remove(
     if(!auto) lvPlay(0); });                       // 손가락이 닿는 순간 두 사람이 돌아보기 시작
   const up=()=>{
     if(done&&!leaving) bgmStart();                // 손을 뗀 순간 = 사용자 동작 → 배경음악 자동재생 허용
-    else if(holding&&performance.now()-downAt<350){ auto=true; bgmStart(); lvPlay(.4); }       // 가볍게 탭: 스캔을 끝까지 이어 가고 인사 장면도 재생
+    else if(holding&&performance.now()-downAt<350){ auto=true; bgmStart(); lvPlay(.9); }       // 가볍게 탭: 스캔을 끝까지 이어 가고 인사 장면도 재생
     else if(holding&&!done&&!auto) lvReset();          // 다 차기 전에 손을 떼면 서로 바라보는 처음 모습으로
     holding=false; if(!auto) sealEl.classList.remove('holding');
   };
@@ -1609,7 +1609,7 @@ banner.addEventListener('click',()=>{ clearTimeout(bT); banner.classList.remove(
   $('#fpBox').addEventListener('keydown',e=>{ if((e.key==='Enter'||e.key===' ')&&!done){ e.preventDefault(); holding=true; sealEl.classList.add('holding'); } });
   $('#sealSkip').addEventListener('click',()=>{ bgmStart();
     if(!LV.ok||reduced||greeting||done){ leave(); return; }       // 영상이 없거나 이미 보는 중이면 바로 넘어감
-    greeting=true; holding=false; auto=false; lvPlay(.7); setCap('WELCOME'); $('#sealSub').textContent='소중한 분, 환영합니다'; setTimeout(leave,2200); });
+    greeting=true; holding=false; auto=false; lvPlay(1.6); setCap('WELCOME'); $('#sealSub').textContent='소중한 분, 환영합니다'; setTimeout(leave,2600); });
 })();
 })();
 </script>
