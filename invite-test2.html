@@ -1370,11 +1370,11 @@ let sealOpened=false, replayLock=()=>{};
   };
   const onCancel=()=>{ holding=false; if(!auto) sealEl.classList.remove('holding'); };
   const onResize=()=>{ if(alive) fxSize(); };
-  // 손가락이 닿는 즉시 시작: 스크롤 판단 대기·길게 누르기 메뉴·글자 선택·돋보기가 끼어들지 않게 기본 동작을 막음 (SKIP 버튼은 제외)
+  // 길게 누르기 메뉴·글자 선택·끌기가 끼어들지 않게 막음 (SKIP 버튼은 제외). 스크롤 대기 지연은 CSS touch-action:none이 없앰.
+  // touchstart 자체는 막지 않음: 막으면 안드로이드에서 진동이 사라짐
   const noDefault=e=>{ if(!e.target.closest('#sealSkip')&&e.cancelable) e.preventDefault(); };
   const onKey=e=>{ if((e.key==='Enter'||e.key===' ')&&!done&&!leaving){ e.preventDefault(); auto=true; sealEl.classList.add('holding'); audioUnlock(); bgmPrime(); } };
-  const NP_={passive:false};
-  const LISTEN=[[sealEl,'pointerdown',onDown],[sealEl,'pointermove',onMove],[sealEl,'touchstart',noDefault,NP_],[sealEl,'touchmove',noDefault,NP_],
+  const LISTEN=[[sealEl,'pointerdown',onDown],[sealEl,'pointermove',onMove],
     [sealEl,'contextmenu',noDefault],[sealEl,'selectstart',noDefault],[sealEl,'dragstart',noDefault],[$('#fpBox'),'keydown',onKey],
     [window,'pointerup',up],[window,'pointercancel',onCancel],[window,'resize',onResize]];
   let attached=false;
