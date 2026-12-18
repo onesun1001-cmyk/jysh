@@ -1152,7 +1152,7 @@ function confettiBurst(){
   })(t0);
 }
 /* ── 잠금 화면: 지문 길게 누르기(또는 탭) → 스캔 → 금색 하트 → 본문 ──
-   빛 입자, 입체 기울기, 진동과 빛 파동, 차임벨이 함께 반응한다.
+   빛 입자, 입체 기울기, 진동과 빛 파동이 함께 반응한다.
    성능: 지문·발광은 처음 한 번만 그려 둔 그림을 붙여 넣고(매 프레임 shadowBlur 없음), 진행률은 변수에만 두고
    스캔 선(transform)·퍼센트 글자·발광 투명도만 DOM에 직접 갱신. 본문으로 넘어가면 루프와 이벤트를 모두 정리 */
 let sealOpened=false, replayLock=()=>{};
@@ -1196,30 +1196,10 @@ let sealOpened=false, replayLock=()=>{};
   const vib=p=>{ if(navigator.vibrate) try{ navigator.vibrate(p); }catch(_){} };
   let lastBeat=0;
 
-  /* ── 차임벨: 소리 파일 없이 Web Audio로 합성 (맑은 화음이 하프처럼 한 번 울림) ── */
-  let actx=null, pendingChime=false;
-  function audioUnlock(){                              // 사용자 동작 안에서 불러야 소리가 허용됨
-    try{ const A=window.AudioContext||window.webkitAudioContext; if(!A) return Promise.resolve();
-      if(!actx) actx=new A();
-      return actx.state==='running' ? Promise.resolve() : actx.resume().catch(()=>{});
-    }catch(_){ return Promise.resolve(); }
-  }
-  function chime(){
-    if(!actx||actx.state!=='running') return false;
-    const t=actx.currentTime+0.02, out=actx.createGain(), dl=actx.createDelay(), fb=actx.createGain(), wet=actx.createGain();
-    out.gain.value=0.16; out.connect(actx.destination);
-    dl.delayTime.value=0.23; fb.gain.value=0.28; wet.gain.value=0.35;                 // 짧은 메아리로 잔향 느낌
-    out.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(wet); wet.connect(actx.destination);
-    [523.25,659.25,783.99,987.77,1174.66,1567.98].forEach((f,i)=>{                    // 도 미 솔 시 레 솔 (Cmaj9)
-      const s=t+i*0.085;
-      [[1,1,'sine'],[2,0.22,'sine'],[3.01,0.07,'triangle']].forEach(([mul,g,type])=>{
-        const o=actx.createOscillator(), a=actx.createGain(); o.type=type; o.frequency.value=f*mul;
-        a.gain.setValueAtTime(0.0001,s); a.gain.exponentialRampToValueAtTime(g*(i>3?.7:1),s+0.012); a.gain.exponentialRampToValueAtTime(0.0001,s+2.2/mul+0.4);
-        o.connect(a); a.connect(out); o.start(s); o.stop(s+2.9); });
-    });
-    setTimeout(()=>{ try{ out.disconnect(); dl.disconnect(); fb.disconnect(); wet.disconnect(); }catch(_){} },6000);
-    return true;
-  }
+  /* ── 차임벨은 뺌 (요청으로 제거). 아래 두 함수는 다른 코드가 부르므로 빈 껍데기만 남김 ── */
+  let pendingChime=false;
+  const audioUnlock=()=>Promise.resolve();
+  const chime=()=>true;
 
   /* ── 빛 입자와 파동 (잠금 화면 뒤의 캔버스) ── */
   const PCOL=['229,201,139','79,209,197'];             // 샴페인 골드 #E5C98B, 민트 #4FD1C5
