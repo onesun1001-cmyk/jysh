@@ -301,6 +301,8 @@ document.addEventListener('click',e=>{ const t=e.target.closest('[data-copy]'); 
 
 /* ── 축하 글 (길드 전용 방명록. 다른 청첩장의 글과 섞이지 않음) ── */
 let gbCache=null;
+// 구글 시트 응답이 1~3초 걸리므로, 페이지를 열면 뒤에서 미리 받아 둠
+setTimeout(()=>{ if(gbCache||!CONFIG.guestbookUrl) return; fetch(CONFIG.guestbookUrl+'?book=guild',{cache:'no-store'}).then(r=>r.json()).then(j=>{ if(j.ok&&!gbCache){ gbCache=j.items||[]; try{ localStorage.setItem('jysh_gb_cache_guild',JSON.stringify(gbCache.slice(0,30))); }catch(e){} } }).catch(()=>{}); },2500);
 function guestbook(){
   const URL_=CONFIG.guestbookUrl, BOOK='guild', list=$('#gbList'), form=$('#gbForm'), send=$('#gbSend'), more=$('#gbMore'), note=$('#gbNote');
   const PAGE=5; let shown=PAGE, items=gbCache||[];
@@ -318,8 +320,9 @@ function guestbook(){
     note.textContent=items.length?'':'아직 글이 없습니다. 첫 축하를 남겨 주세요.'; note.hidden=!!items.length;
   }
   more.onclick=()=>{ shown+=PAGE; render(); };
+  if(!gbCache){ try{ const c=JSON.parse(localStorage.getItem('jysh_gb_cache_guild')||'null'); if(Array.isArray(c)){ const v=c.filter(it=>it&&typeof it.name==='string'&&typeof it.msg==='string'); if(v.length) items=gbCache=v; } }catch(e){} }      // 지난번에 받은 목록을 먼저 보여 줌
   if(gbCache) render();
-  (async()=>{ try{ const r=await fetch(URL_+'?book='+BOOK,{cache:'no-store'}); const j=await r.json(); if(j.ok){ items=gbCache=j.items||[]; } if(document.body.contains(list)) render(); }
+  (async()=>{ try{ const r=await fetch(URL_+'?book='+BOOK,{cache:'no-store'}); const j=await r.json(); if(j.ok){ items=gbCache=j.items||[]; try{ localStorage.setItem('jysh_gb_cache_guild',JSON.stringify(items.slice(0,30))); }catch(e){} } if(document.body.contains(list)) render(); }
               catch(e){ if(document.body.contains(note)){ note.hidden=false; note.textContent='글을 불러오지 못했습니다. 잠시 후 다시 열어 주세요.'; } } })();
   form.addEventListener('submit',async e=>{
     e.preventDefault();

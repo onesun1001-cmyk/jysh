@@ -554,8 +554,9 @@ document.addEventListener('click',e=>{ const t=e.target.closest('[data-copy]'); 
   }
   async function load(){
     if(!URL_){ form.hidden=true; note.hidden=false; note.textContent='축하 글 기능은 준비 중입니다.'; return; }
-    try{ const r=await fetch(URL_,{cache:'no-store'}); const j=await r.json(); if(j.ok) items=j.items||[]; }
-    catch(e){ note.hidden=false; note.textContent='축하 글을 불러오지 못했습니다. 잠시 후 다시 열어 주세요.'; }
+    if(!items.length){ try{ const c=JSON.parse(localStorage.getItem('jysh_gb_cache')||'null'); if(Array.isArray(c)) items=c.filter(it=>it&&typeof it.name==='string'&&typeof it.msg==='string'); }catch(e){} if(items.length) render(); }      // 지난번에 받은 목록을 먼저 보여 줌
+    try{ const r=await fetch(URL_,{cache:'no-store'}); const j=await r.json(); if(j.ok){ items=j.items||[]; try{ localStorage.setItem('jysh_gb_cache',JSON.stringify(items.slice(0,30))); }catch(e){} } }
+    catch(e){ if(!items.length){ note.hidden=false; note.textContent='축하 글을 불러오지 못했습니다. 잠시 후 다시 열어 주세요.'; } }
     render();
   }
   more.onclick=()=>{ shown+=PAGE; render(); };

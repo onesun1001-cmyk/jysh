@@ -1099,8 +1099,9 @@ document.addEventListener('visibilitychange',()=>{     // 앱 전환·화면 꺼
                 add(it){ try{ localStorage.setItem(LS,JSON.stringify([it,...local.get()].slice(0,50))); }catch(e){} } };
   async function load(){
     if(!URL_){ items=local.get(); $('#gbNote').hidden=false; $('#gbNote').textContent='※ 방명록 저장소 연결 전이라, 지금 남기는 글은 이 기기에서만 보입니다.'; render(); return; }
-    try{ const r=await fetch(URL_,{cache:'no-store'}); const j=await r.json(); if(j.ok) items=j.items||[]; }
-    catch(e){ $('#gbNote').hidden=false; $('#gbNote').textContent='방명록을 불러오지 못했어요. 잠시 후 다시 열어 주세요.'; }
+    if(!items.length){ try{ const c=JSON.parse(localStorage.getItem('jysh_gb_cache')||'null'); if(Array.isArray(c)) items=c.filter(it=>it&&typeof it.name==='string'&&typeof it.msg==='string'); }catch(e){} if(items.length) render(); }      // 지난번에 받은 목록을 먼저 보여 줌
+    try{ const r=await fetch(URL_,{cache:'no-store'}); const j=await r.json(); if(j.ok){ items=j.items||[]; try{ localStorage.setItem('jysh_gb_cache',JSON.stringify(items.slice(0,30))); }catch(e){} } }
+    catch(e){ if(!items.length){ $('#gbNote').hidden=false; $('#gbNote').textContent='방명록을 불러오지 못했어요. 잠시 후 다시 열어 주세요.'; } }
     render();
   }
   msgI.addEventListener('input',()=>{ $('#gbCount').textContent=`${msgI.value.length} / 300`; });
@@ -1121,7 +1122,7 @@ document.addEventListener('visibilitychange',()=>{     // 앱 전환·화면 꺼
     items.unshift(it); msgI.value=''; $('#gbCount').textContent='0 / 300'; render(); confettiBurst(); toast('✓ 방명록에 기록되었습니다');
   });
   // 방명록 근처까지 스크롤했을 때 불러옴
-  new IntersectionObserver((es,ob)=>{ if(es.some(x=>x.isIntersecting)){ ob.disconnect(); load(); } },{rootMargin:'600px 0px'}).observe($('#guestbook'));
+  setTimeout(load,1200);      // 구글 시트 응답이 1~3초 걸리므로, 페이지를 열면 뒤에서 미리 받아 둠
 })();
 
 /* ── 개발자도구 이스터에그 ── */
