@@ -654,6 +654,8 @@ body.inview #stat,body.inview #stat b{color:#fff}body.inview .batt i{border-colo
 #lock .noti{order:5;margin:0 12px calc(18px + var(--sab))}
 .fpwrap{order:4;justify-content:flex-end;padding:10px 0 18px}
 .seal-cap{margin-top:12px}.seal-sub{margin-top:4px;min-height:22px}
+#lock,#lock *{-webkit-tap-highlight-color:transparent}
+.fpbox,.fpbox:focus{outline:none}
 #lock>*{flex-shrink:0}
 @media (max-height:620px){#lock{--ring:min(120px,21vh)}#lock .date{margin-top:20px}#lock .clock{font-size:62px}.seal-cap{font-size:11px;margin-top:8px}#lock .noti{margin-bottom:calc(10px + var(--sab))}}
 #lock .sbar{order:-2}
@@ -1528,8 +1530,9 @@ banner.addEventListener('click',()=>{ clearTimeout(bT); banner.classList.remove(
     else{
       strokeAll(0,0.82+Math.sin(now/600)*0.08,'#ffffff',0);
       if(hold>0){ const y=Hc-hold*Hc; ctx.save(); ctx.beginPath(); ctx.rect(0,y,Wc,Hc-y); ctx.clip(); strokeAll(0,1,'#5eead4',12); ctx.restore();
-        const gr=ctx.createLinearGradient(0,y-26,0,y+3); gr.addColorStop(0,'rgba(255,255,255,0)'); gr.addColorStop(1,'rgba(255,255,255,.5)');
-        ctx.fillStyle=gr; ctx.fillRect(18,y-26,Wc-36,28); ctx.fillStyle='#ffffff'; ctx.fillRect(18,y,Wc-36,1.6); }
+        ctx.save(); ctx.beginPath(); ctx.ellipse(cx,cy-8,104,128,0,0,6.2832); ctx.clip();          // 스캔 선은 지문 모양 안쪽에만 (네모난 띠로 보이지 않게)
+        const gr=ctx.createLinearGradient(0,y-14,0,y+1); gr.addColorStop(0,'rgba(94,234,212,0)'); gr.addColorStop(1,'rgba(94,234,212,.3)');
+        ctx.fillStyle=gr; ctx.fillRect(0,y-14,Wc,15); ctx.fillStyle='rgba(255,255,255,.95)'; ctx.fillRect(0,y,Wc,1.6); ctx.restore(); }
     }
     ctx.restore();
     requestAnimationFrame(frame);
