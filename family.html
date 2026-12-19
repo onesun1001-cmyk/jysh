@@ -544,12 +544,11 @@ const CONFIG = {
   mainPhoto: 'images/main.jpg',
   photos: Array.from({length:17},(_,i)=>`images/g${String(i+1).padStart(2,'0')}.jpg`),
 
-  // ⚠ 계좌번호는 배포 직전에 입력 (레포가 공개입니다)
   accounts: {
-    groom: [ { who: '신랑 박상현', bank: '○○은행', num: '000-0000-0000-00' },
-             { who: '신랑 아버지 박철원', bank: '○○은행', num: '000-0000-0000-00' } ],
-    bride: [ { who: '신부 윤지윤', bank: '○○은행', num: '000-0000-0000-00' },
-             { who: '신부 어머니 이혜란', bank: '○○은행', num: '000-0000-0000-00' } ],
+    groom: [ { who: '신랑 아버지 박철원', bank: '국민은행', num: '843102-04-030637' },
+             { who: '신랑 어머니 조선영', bank: '우리은행', num: '889-08-006785' } ],
+    bride: [ { who: '신부 아버지 윤용원', bank: '농축협', num: '356-1672-4836-13' },
+             { who: '신부 어머니 이혜란', bank: 'BNK경남은행', num: '599210145518' } ],
   },
 
   bgm: 'audio/wedding-bgm.mp3',                  // 비워두면 음악 없음. 기본으로 켜지며(첫 터치 때 시작) 버튼으로 끌 수 있습니다.
