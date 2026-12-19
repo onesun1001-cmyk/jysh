@@ -1502,7 +1502,7 @@ const lsSet=(k,v)=>{ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){}
   const okF=f=>f&&KINDS[f.k]&&typeof f.n==='string'&&typeof f.m==='string';
   guest=lsGet(LS,[]).filter(okF); render();
   SHARED.load().then(j=>{
-    if(!j){ if(CONFIG.bouquetServer){ $('#bqNote').hidden=false; $('#bqNote').textContent='※ 꽃다발 저장소 연결 전이라, 지금 꽂는 꽃은 이 기기에서만 보입니다.'; } return; }
+    if(!j) return;
     server=true;
     guest=(j.items||[]).map(it=>({k:it.flower,n:String(it.name||''),m:String(it.msg||''),ts:it.ts})).filter(okF).reverse();   // 서버는 최신순 → 오래된 순으로
     render();
