@@ -248,7 +248,7 @@
 
   /* ═════ 사진: 옆으로 넘겨 보는 카드 + 눌러서 크게 보기 ═════ */
   section.gal{padding-left:0;padding-right:0}
-  .cf{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px calc(50% - min(36vw,150px)) 18px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .cf{position:relative;display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px calc(50% - min(36vw,150px)) 18px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
   .cf::-webkit-scrollbar{display:none}
   .ev{flex:0 0 min(72vw,300px);scroll-snap-align:center;padding:12px;border-radius:20px;background:var(--crisp);border:1px solid var(--hair);box-shadow:0 4px 14px rgba(30,32,34,.08);cursor:pointer;font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
   .ev:active{transform:scale(.985)}
