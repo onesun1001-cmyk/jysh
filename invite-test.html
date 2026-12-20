@@ -1549,10 +1549,11 @@ const GRID=['invite','date','map','gallery','guest','acct','log','cert'], GRID2=
 /* 앱 열기·닫기: 아이콘 자리에서 커지며 열리고, 그 자리로 줄어들며 닫힘 */
 function originOf(from){ const v=view.getBoundingClientRect(); if(!from||!from.isConnected) return '50% 50%';
   const r=(from.querySelector('.ic')||from).getBoundingClientRect(); return `${(r.left+r.width/2-v.left).toFixed(1)}px ${(r.top+r.height/2-v.top).toFixed(1)}px`; }
-let homeZ=null, closeGest=null;
+let homeZ=null, closeGest=null, backTo=null;
+const setBack=()=>{ const b=$('#appBack'), n=backTo&&APPS[backTo]?APPS[backTo].name:'홈'; if(b.lastChild&&b.lastChild.nodeType===3) b.lastChild.textContent=n; else b.append(n); b.setAttribute('aria-label',n==='홈'?'홈으로':n+'(으)로 돌아가기'); };
 function openApp(id,from){ const app=APPS[id]; if(!app) return;
   token++; const first=!cur; if(cur==='voice'&&id!=='voice') voiceStop(); if(cur==='airdrop') CHEER.flush();
-  cur=id; state.seen.add(id);
+  if(first) backTo=null; cur=id; state.seen.add(id); setBack();
   if(id==='invite') $('#appTitle').innerHTML=`<span class="mtitle"><span class="avs" aria-hidden="true"><i>${esc(g.name.slice(1,2))}</i><i>${esc(b.name.slice(1,2))}</i></span><small>${esc(app.title)}</small></span>`; else $('#appTitle').textContent=app.title;
   $('#appAct').hidden=id!=='invite'; view.dataset.app=id; bodyEl.textContent=''; bodyEl.scrollTop=0;
   if(first){ origin=from||null; view.hidden=false; home.setAttribute('inert',''); pushLayer(closeApp); document.body.classList.add('inapp');
@@ -1566,7 +1567,7 @@ function openApp(id,from){ const app=APPS[id]; if(!app) return;
   app.render(bodyEl,token);
   if(id==='invite'){ const bd=$('#apps [data-id=invite] .badge'); bd&&bd.remove(); }
 }
-function closeApp(){ token++; if(cur==='voice') voiceStop(); if(cur==='airdrop') CHEER.flush(); cur=null; state.sub=null; document.body.classList.remove('inapp');
+function closeApp(){ backTo=null; token++; if(cur==='voice') voiceStop(); if(cur==='airdrop') CHEER.flush(); cur=null; state.sub=null; document.body.classList.remove('inapp');
   const gs=closeGest; closeGest=null;
   const fin=()=>{ view.hidden=true; view.style.transform=''; view.style.borderRadius=''; home.removeAttribute('inert'); bodyEl.textContent=''; if(origin&&origin.isConnected) origin.focus({preventScroll:true}); origin=null; };
   if(rmZoom){ fin(); return; }
@@ -1595,9 +1596,9 @@ function closeApp(){ token++; if(cur==='voice') voiceStop(); if(cur==='airdrop')
     if(s.d>90||fast){ closeGest={from:view.style.transform,to:'translateX(105%)',o:1,r:'0px'}; popLayer(); } else if(s.d>0) back(); };
   edge.addEventListener('pointerup',sideEnd); edge.addEventListener('pointercancel',()=>{ if(gst&&gst.k==='side'){ gst=null; back(); } });
 }
-$('#appBack').addEventListener('click',popLayer); $('#appAct').addEventListener('click',()=>openApp('tel'));
+$('#appBack').addEventListener('click',()=>{ if(backTo&&APPS[backTo]&&cur){ const p=backTo; backTo=null; openApp(p); } else popLayer(); }); $('#appAct').addEventListener('click',()=>{ backTo=cur; openApp('tel'); });
 
-bodyEl.addEventListener('click',e=>{ const t=e.target.closest('[data-go]'); if(t) openApp(t.dataset.go); });   // 앱 안에서 다른 앱으로
+bodyEl.addEventListener('click',e=>{ const t=e.target.closest('[data-go]'); if(t&&APPS[t.dataset.go]&&t.dataset.go!==cur){ backTo=cur; openApp(t.dataset.go); } });   // 앱 안에서 다른 앱으로
 
 /* 사진 크게 보기: 옆으로 밀어 넘김 */
 const viewer=$('#viewer'), strip=$('#vstrip'); let vN=0;
