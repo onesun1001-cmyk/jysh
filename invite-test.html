@@ -1106,9 +1106,9 @@ function gbFetch(fresh){
 }
 { const c=lsGet('jysh_gb_cache',null); if(Array.isArray(c)&&c.length) state.gb=c.filter(it=>it&&typeof it.name==='string'&&typeof it.msg==='string'); }
 const CAKEW={ id:(()=>{ let s=String(lsGet('jysh_cake_id','')||''); if(!/^[a-z0-9]{12,32}$/.test(s)){ s=Array.from({length:16},()=>'abcdefghijklmnopqrstuvwxyz0123456789'[Math.floor(Math.random()*36)]).join(''); lsSet('jysh_cake_id',s); } return s; })(),
-  top:(()=>{ const a=lsGet('jysh_cake_top',null); return Array.isArray(a)?a.filter(n=>typeof n==='number'&&n>0).slice(0,3):null; })(), rank:0, p:null, at:0,
+  top:(()=>{ const a=lsGet('jysh_cake_top',null); return Array.isArray(a)?a.filter(n=>typeof n==='number'&&n>0).slice(0,3):null; })(), rank:0, mine:0, p:null, at:0,
   take(j){ if(!j||!j.ok) return; const top=Array.isArray(j.top)?j.top.map(Number).filter(n=>n>0).slice(0,3):(typeof j.best==='number'?(j.best>0?[Math.floor(j.best)]:[]):null); if(!top) return;
-    this.top=top; this.rank=Math.max(0,Math.floor(Number(j.rank)||0)); lsSet('jysh_cake_top',top); this.at=Date.now(); },
+    this.top=top; this.rank=Math.max(0,Math.floor(Number(j.rank)||0)); this.mine=Math.max(0,Math.floor(Number(j.mine)||0)); lsSet('jysh_cake_top',top); this.at=Date.now(); },
   load(fresh){ const U=CONFIG.guestbookUrl||''; if(!U) return Promise.resolve(); if(this.p) return this.p; if(!fresh&&this.at&&Date.now()-this.at<60000) return Promise.resolve();
     return this.p=fetch(U+(U.includes('?')?'&':'?')+'kind=cake&id='+this.id,{cache:'no-store'}).then(r=>r.json()).then(j=>{ if(j&&j.kind==='cake') this.take(j); }).catch(()=>{}).finally(()=>{ this.p=null; }); },
   post(n,name){ const U=CONFIG.guestbookUrl||''; if(!U) return Promise.resolve(null);
@@ -1407,7 +1407,9 @@ cake:{name:'케이크 쌓기',title:'케이크 쌓기',p2:true,icon:'<path d="M5
     const rankHtml=()=>{ const T=CAKEW.top; if(!T) return ''; return `<b class="rk-t">현재 순위</b><span class="rk-l">`+[0,1,2].map(i=>`<i>${MEDAL[i]} ${T[i]?T[i]+'단':'–'}</i>`).join('')+`</span>`+(CAKEW.rank?`<em>내 순위 ${CAKEW.rank}등</em>`:''); };
     const rankShow=()=>{ const h=rankHtml(); [q('#ckW0'),q('#ckW1')].forEach(e=>{ if(e){ e.innerHTML=h; e.hidden=!h; } }); };
     const whoShow=()=>{ const w=q('#ckWho'); if(w) w.innerHTML=name?`참가 이름 <b>${esc(name)}</b> · <button type="button" id="ckWhoBtn">바꾸기</button>`:`<button type="button" id="ckWhoBtn">실명을 넣으면 순위에 올라갑니다</button>`; };
-    const submit=n=>{ if(!name||!(n>0)) return Promise.resolve(null); sent=Math.max(sent,n); lsSet(LSS,sent); return CAKEW.post(n,name).then(j=>{ if(alive()) rankShow(); return j; }); };
+    // 서버가 받았다고 답한 뒤에만 '보냄'으로 기록함. 실패하면 다음에 게임을 열거나 끝낼 때 다시 보냄
+    const need=()=>!!name&&best>0&&(best>sent||best>(CAKEW.mine||0));      // 시트에 내 기록이 없거나 더 낮게 적혀 있으면 다시 보냄
+    const submit=n=>{ if(!name||!(n>0)) return Promise.resolve(null); return CAKEW.post(n,name).then(j=>{ if(j&&j.ok){ sent=Math.max(sent,n); lsSet(LSS,sent); } if(alive()) rankShow(); return j; }); };
     body.innerHTML=`<div class="ck">
       <div class="ck-scr ck-start" id="ckStart"><canvas id="ckArt" width="10" height="10" aria-hidden="true"></canvas>
         <h3>웨딩 케이크 쌓기</h3><p class="ck-sub">화면을 눌러 케이크를 쌓아 주세요</p>
@@ -1524,7 +1526,7 @@ cake:{name:'케이크 쌓기',title:'케이크 쌓기',p2:true,icon:'<path d="M5
     function finish(){ if(!alive()) return; cancelAnimationFrame(raf); const n=G.tiers.length, isNew=n>best; if(isNew){ best=n; lsSet(LS,best); }
       const gr=GRADES.find(x=>n>=x[0]); q('#ckFinal').textContent=n+'단'; q('#ckGrade').textContent='🏆 '+gr[1]; q('#ckGradeT').textContent=gr[2];
       const b1=q('#ckBest1'); b1.textContent=isNew&&n>0?`새 최고 기록! ${best}단`:`내 최고 기록: ${best}단`; b1.classList.toggle('new',isNew&&n>0);
-      if(name&&n>sent) submit(n).then(j=>{ if(!alive()||scrO.hidden||!j||!j.ok) return; if(CAKEW.rank&&CAKEW.rank<=3&&n>=(CAKEW.top[CAKEW.rank-1]||0)){ b1.textContent=`지금 ${CAKEW.rank}등이에요! 선물 후보입니다 🎁`; b1.classList.add('new'); } });
+      if(need()) submit(best).then(j=>{ if(!alive()||scrO.hidden||!j||!j.ok) return; if(CAKEW.rank&&CAKEW.rank<=3&&n>=(CAKEW.top[CAKEW.rank-1]||0)){ b1.textContent=`지금 ${CAKEW.rank}등이에요! 선물 후보입니다 🎁`; b1.classList.add('new'); } });
       rankShow(); show(scrO); artOver(n); q('#ckAgain').focus({preventScroll:true}); }
     function home0(){ show(scrS); q('#ckBest0').textContent='🏆 '+best+'단'; whoShow(); artStart(); }
 
@@ -1543,7 +1545,7 @@ cake:{name:'케이크 쌓기',title:'케이크 쌓기',p2:true,icon:'<path d="M5
     q('#ckGo').addEventListener('click',()=>{ if(!name&&!skipName) askName(start); else start(); }); q('#ckAgain').addEventListener('click',start); q('#ckHome').addEventListener('click',()=>popLayer());
     { const h=q('#ckHow'), close=()=>{ h.hidden=true; q('#ckHowBtn').focus({preventScroll:true}); };
       q('#ckHowBtn').addEventListener('click',()=>{ h.hidden=false; q('#ckHowOk').focus({preventScroll:true}); }); q('#ckHowOk').addEventListener('click',close); h.addEventListener('click',e=>{ if(e.target===h) close(); }); }
-    CAKEW.load(true).then(()=>{ if(!alive()) return; rankShow(); if(!scrS.hidden) artStart(); if(name&&best>sent) submit(best); });
+    CAKEW.load(true).then(()=>{ if(!alive()) return; rankShow(); if(!scrS.hidden) artStart(); if(need()) submit(best); });
     rankShow(); home0(); requestAnimationFrame(()=>{ if(alive()&&!scrS.hidden) artStart(); });
   }},
 };
