@@ -937,9 +937,22 @@ button.set-row:active{background:#E5E5EA}
 .ck-grade span{display:block;margin-top:1px;font-size:14px;color:#5d6660;word-break:keep-all}
 .ck-best{margin:8px 0 0;font-size:14px;color:#7A727D}
 .ck-best.new{color:#2FA283;font-weight:700}
-.ck-world{display:block;margin:6px 0 0;font-size:14px;font-weight:600;color:#D9788A}
-.ck-card .ck-world{padding-top:6px;border-top:1px dashed #C9EBE1}
-@media (max-height:640px){.ck h3{font-size:25px}.ck-over h3{font-size:24px}.ck-hud{top:6px}.ck-hud b{font-size:40px}.ck-hud small{font-size:13px}.ck-btn{min-height:46px;margin-top:8px;font-size:16px}.ck-card{margin-top:8px;padding:8px 12px}.ck-card b{font-size:22px}.ck-res{padding:10px 12px}.ck-res>b{font-size:36px}.ck-foot{display:none}.ck-sub{font-size:14px}}
+.ck-rank{margin-top:8px;padding-top:8px;border-top:1px dashed #C9EBE1;font-size:14px;color:#5d6660}
+.ck-rank.solo{width:100%;max-width:340px;margin:8px 0 0;padding:8px 12px;border:1px solid #F3E3D6;border-radius:14px;background:#FFFBF6}
+.ck-rank .rk-t{display:block;font-size:12.5px;font-weight:600;color:#8a8f8c;margin-bottom:3px}
+.ck-rank .rk-l{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+.ck-rank i{font-style:normal;font-weight:700;color:#2D3142;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ck-rank em{display:block;margin-top:3px;font-style:normal;font-size:13.5px;font-weight:700;color:#D9788A}
+.ck-prize{margin:8px 0 0;font-size:14px;font-weight:600;color:#D9788A}
+.ck-who{margin:10px 0 0;font-size:13.5px;color:#7A727D}.ck-who b{color:#2D3142}
+.ck-who button{border:0;background:none;padding:6px 2px;font:inherit;color:#2FA283;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.ck-note b{color:#D94E64}
+.ck-note{margin:0 0 12px;font-size:14.5px;line-height:1.55;color:#5d5560;text-align:center;word-break:keep-all}
+.ck-pop input{width:100%;min-height:50px;padding:0 14px;border:1.5px solid #C9EBE1;border-radius:14px;background:#F7FCFA;font:inherit;font-size:17px;color:#2D3142;text-align:center;-webkit-user-select:text;user-select:text}
+.ck-pop input:focus{outline:3px solid rgba(72,194,161,.25);border-color:#48C2A1}
+.ck-pop .ck-btn.line{margin-top:8px;min-height:44px;font-size:14.5px;font-weight:600;color:#7A727D}
+.ck .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (max-height:640px){.ck h3{font-size:25px}.ck-over h3{font-size:24px}.ck-hud{top:6px}.ck-hud b{font-size:40px}.ck-hud small{font-size:13px}.ck-btn{min-height:46px;margin-top:8px;font-size:16px}.ck-card{margin-top:8px;padding:8px 12px}.ck-card b{font-size:22px}.ck-res{padding:10px 12px}.ck-res>b{font-size:36px}.ck-foot{display:none}.ck-prize{font-size:13px;margin-top:5px}.ck-who{margin-top:4px}.ck-rank{font-size:13px;margin-top:5px;padding-top:5px}.ck-sub{font-size:14px}}
 
 /* 상단 상태 표시줄 왼쪽의 '상현의 폰' 글자는 숨김 (자리는 그대로 두어 오른쪽 표시가 밀리지 않게) */
 #statL,#lock .sbar b{visibility:hidden}
@@ -1096,10 +1109,14 @@ function gbFetch(fresh){
   return gbBusy=fetch(CONFIG.guestbookUrl,{cache:'no-store'}).then(r=>r.json()).then(j=>{ if(j.ok){ state.gb=j.items||[]; gbAt=Date.now(); lsSet('jysh_gb_cache',state.gb.slice(0,30)); } }).finally(()=>{ gbBusy=null; });
 }
 { const c=lsGet('jysh_gb_cache',null); if(Array.isArray(c)&&c.length) state.gb=c.filter(it=>it&&typeof it.name==='string'&&typeof it.msg==='string'); }
-const CAKEW={ v:(()=>{ const n=lsGet('jysh_cake_world',null); return typeof n==='number'&&n>=0?Math.floor(n):null; })(), p:null, at:0,
-  set(n){ if(typeof n!=='number'||!(n>=0)) return; this.v=Math.max(this.v||0,Math.floor(n)); lsSet('jysh_cake_world',this.v); },
+const CAKEW={ id:(()=>{ let s=String(lsGet('jysh_cake_id','')||''); if(!/^[a-z0-9]{12,32}$/.test(s)){ s=Array.from({length:16},()=>'abcdefghijklmnopqrstuvwxyz0123456789'[Math.floor(Math.random()*36)]).join(''); lsSet('jysh_cake_id',s); } return s; })(),
+  top:(()=>{ const a=lsGet('jysh_cake_top',null); return Array.isArray(a)?a.filter(n=>typeof n==='number'&&n>0).slice(0,3):null; })(), rank:0, p:null, at:0,
+  take(j){ if(!j||!j.ok) return; const top=Array.isArray(j.top)?j.top.map(Number).filter(n=>n>0).slice(0,3):(typeof j.best==='number'?(j.best>0?[Math.floor(j.best)]:[]):null); if(!top) return;
+    this.top=top; this.rank=Math.max(0,Math.floor(Number(j.rank)||0)); lsSet('jysh_cake_top',top); this.at=Date.now(); },
   load(fresh){ const U=CONFIG.guestbookUrl||''; if(!U) return Promise.resolve(); if(this.p) return this.p; if(!fresh&&this.at&&Date.now()-this.at<60000) return Promise.resolve();
-    return this.p=fetch(U+(U.includes('?')?'&':'?')+'kind=cake',{cache:'no-store'}).then(r=>r.json()).then(j=>{ if(j&&j.ok&&j.kind==='cake'&&typeof j.best==='number'){ this.set(j.best); this.at=Date.now(); } }).catch(()=>{}).finally(()=>{ this.p=null; }); } };
+    return this.p=fetch(U+(U.includes('?')?'&':'?')+'kind=cake&id='+this.id,{cache:'no-store'}).then(r=>r.json()).then(j=>{ if(j&&j.kind==='cake') this.take(j); }).catch(()=>{}).finally(()=>{ this.p=null; }); },
+  post(n,name){ const U=CONFIG.guestbookUrl||''; if(!U) return Promise.resolve(null);
+    return fetch(U,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({kind:'cake',n,name,id:this.id})}).then(r=>r.json()).then(j=>{ this.take(j); return j; }).catch(()=>null); } };
 /* ════════════════════ 앱 ════════════════════ */
 const view=$('#appview'), home=$('#home'), bodyEl=$('#appBody');
 let cur=null, origin=null, token=0;
@@ -1385,28 +1402,38 @@ cake:{name:'케이크 쌓기',title:'케이크 쌓기',p2:true,icon:'<path d="M5
     let best=Math.max(0,Math.floor(Number(lsGet(LS,0))||0));
     const alive=()=>tk===token&&body.isConnected;
     // 전체 하객 중 최고 기록: 방명록과 같은 구글 시트에 숫자 하나만 저장 (이름 없음). 시트 스크립트가 새 버전일 때만 보임
-    const URL_=CONFIG.guestbookUrl||''; let world=CAKEW.v;      // 잠금 해제 직후 미리 받아 둔 값(또는 지난번 값)을 바로 표시
-    const worldTxt=()=>world==null?'':`전체 최고 기록 ${world}단`;
-    const worldShow=()=>{ [q('#ckW0'),q('#ckW1')].forEach(e=>{ if(e){ e.textContent=worldTxt(); e.hidden=world==null; } }); };
+    // 순위: 방명록과 같은 구글 시트에 기기마다 한 줄(이름·최고 단수)로 저장. 화면에는 1~3등의 단수만 보이고 이름은 시트에서만 볼 수 있음
+    const LSN='jysh_cake_name', LSS='jysh_cake_sent';
+    let name=String(lsGet(LSN,'')||'').slice(0,12), sent=Math.max(0,Math.floor(Number(lsGet(LSS,0))||0)), skipName=false;
+    const MEDAL=['🥇','🥈','🥉'];
+    const rankHtml=()=>{ const T=CAKEW.top; if(!T) return ''; return `<b class="rk-t">현재 순위</b><span class="rk-l">`+[0,1,2].map(i=>`<i>${MEDAL[i]} ${T[i]?T[i]+'단':'–'}</i>`).join('')+`</span>`+(CAKEW.rank?`<em>내 순위 ${CAKEW.rank}등</em>`:''); };
+    const rankShow=()=>{ const h=rankHtml(); [q('#ckW0'),q('#ckW1')].forEach(e=>{ if(e){ e.innerHTML=h; e.hidden=!h; } }); };
+    const whoShow=()=>{ const w=q('#ckWho'); if(w) w.innerHTML=name?`참가 이름 <b>${esc(name)}</b> · <button type="button" id="ckWhoBtn">바꾸기</button>`:`<button type="button" id="ckWhoBtn">실명을 넣으면 순위에 올라갑니다</button>`; };
+    const submit=n=>{ if(!name||!(n>0)) return Promise.resolve(null); sent=Math.max(sent,n); lsSet(LSS,sent); return CAKEW.post(n,name).then(j=>{ if(alive()) rankShow(); return j; }); };
     body.innerHTML=`<div class="ck">
       <div class="ck-scr ck-start" id="ckStart"><canvas id="ckArt" width="10" height="10" aria-hidden="true"></canvas>
         <h3>웨딩 케이크 쌓기</h3><p class="ck-sub">화면을 눌러 케이크를 쌓아 주세요</p>
-        <div class="ck-card"><small>내 최고 기록</small><b id="ckBest0"></b><span class="ck-world" id="ckW0" hidden></span></div>
+        <div class="ck-card"><small>내 최고 기록</small><b id="ckBest0"></b><div class="ck-rank" id="ckW0" hidden></div></div>
+        <p class="ck-prize">🎁 1~3등께는 작은 선물을 드려요</p>
         <button class="ck-btn" type="button" id="ckGo">게임 시작하기</button>
         <button class="ck-btn line" type="button" id="ckHowBtn" aria-haspopup="dialog">게임 방법 보기</button>
-        <p class="ck-foot">부부 OS 1.0 · 웨딩 미니게임</p></div>
+        <p class="ck-who" id="ckWho"></p><p class="ck-foot">부부 OS 1.0 · 웨딩 미니게임</p></div>
       <div class="ck-play" id="ckPlay" hidden><canvas id="ckCv"></canvas>
         <div class="ck-hud"><small>현재 단수</small><b id="ckN" aria-live="polite">0단</b></div>
         <div class="ck-perf" id="ckPerf" aria-hidden="true">✦ 완벽! ✦</div>
         <div class="ck-hint" id="ckHint">화면을 터치해서 케이크를 쌓으세요!</div></div>
       <div class="ck-scr ck-over" id="ckOver" hidden><h3>케이크가 무너졌어요!</h3><canvas id="ckArt2" width="10" height="10" aria-hidden="true"></canvas>
         <div class="ck-res"><small>최종 기록</small><b id="ckFinal"></b><div class="ck-grade"><b id="ckGrade"></b><span id="ckGradeT"></span></div></div>
-        <p class="ck-best" id="ckBest1"></p><p class="ck-world" id="ckW1" hidden></p>
+        <p class="ck-best" id="ckBest1"></p><div class="ck-rank solo" id="ckW1" hidden></div>
         <button class="ck-btn" type="button" id="ckAgain">다시 하기</button>
         <button class="ck-btn home" type="button" id="ckHome">청첩장 홈으로</button></div>
       <div class="ck-modal" id="ckHow" role="dialog" aria-modal="true" aria-labelledby="ckHowT" hidden><div class="ck-pop"><h4 id="ckHowT">게임 방법</h4>
         <ol><li>케이크가 좌우로 움직입니다. <b>아래 단 위에 왔을 때</b> 화면을 누르세요.</li><li>어긋난 만큼 잘려 나가서 케이크가 점점 좁아집니다.</li><li>딱 맞추면 <b>완벽!</b> 폭이 줄지 않습니다.</li><li>쌓을수록 빨라지고, 완전히 빗나가면 끝납니다.</li></ol>
-        <button class="ck-btn" type="button" id="ckHowOk">확인</button></div></div></div>`;
+        <button class="ck-btn" type="button" id="ckHowOk">확인</button></div></div>
+      <div class="ck-modal" id="ckName" role="dialog" aria-modal="true" aria-labelledby="ckNameT" hidden><form class="ck-pop" id="ckNameF" autocomplete="off"><h4 id="ckNameT">실명을 알려 주세요</h4>
+        <p class="ck-note">1~3등께 선물을 드리려면 누구신지 알아야 해요.<br><b>닉네임 말고 실명</b>으로 적어 주세요.<br>이름은 신랑·신부만 보고, 화면에는 단수만 나옵니다.</p>
+        <label class="sr" for="ckNm">실명</label><input id="ckNm" type="text" maxlength="12" placeholder="실명 (예: 홍길동)" autocomplete="name" enterkeyhint="go">
+        <button class="ck-btn" type="submit" id="ckNameOk">시작하기</button><button class="ck-btn line" type="button" id="ckNameSkip">이름 없이 하기 (순위 제외)</button></form></div></div>`;
     const q=s=>$(s,body), scrS=q('#ckStart'), scrP=q('#ckPlay'), scrO=q('#ckOver'), cv=q('#ckCv'), ctx=cv.getContext('2d');
     const show=s=>{ scrS.hidden=s!==scrS; scrP.hidden=s!==scrP; scrO.hidden=s!==scrO; };
 
@@ -1443,9 +1470,9 @@ cake:{name:'케이크 쌓기',title:'케이크 쌓기',p2:true,icon:'<path d="M5
     function fit(cnv,w,h){ const d=Math.min(2,window.devicePixelRatio||1); cnv.width=Math.round(w*d); cnv.height=Math.round(h*d); cnv.style.width=w+'px'; cnv.style.height=h+'px'; const c=cnv.getContext('2d'); c.setTransform(d,0,0,d,0,0); c.clearRect(0,0,w,h); return c; }
     const CONF=[[.12,.2,C.mint],[.86,.14,C.pink],[.9,.5,C.apri],[.08,.58,C.pink],[.2,.86,C.apri],[.8,.8,C.mint],[.5,.05,C.apri]];
     function confetti(c,w,h){ CONF.forEach(([x,y,col],i)=>{ c.fillStyle=col; c.beginPath(); if(i%2) c.arc(x*w,y*h,3,0,7); else c.ellipse(x*w,y*h,5,2.2,i,0,7); c.fill(); }); }
-    function artStart(){ const hh=Math.max(120,Math.min(230,scrS.clientHeight-330)), w=250, c=fit(q('#ckArt'),w,hh), s=hh/230; c.save(); c.translate(w/2,0); c.scale(s,s); c.translate(-w/2,0);
+    function artStart(){ const hh=Math.max(96,Math.min(230,scrS.clientHeight-430)), w=250, c=fit(q('#ckArt'),w,hh), s=hh/230; c.save(); c.translate(w/2,0); c.scale(s,s); c.translate(-w/2,0);
       confetti(c,w,230); stand(c,w/2,150,190); tier(c,w/2,152,150,40,0); tier(c,w/2,112,108,38,3); tier(c,w/2,74,70,34,1); heart(c,w/2,28,1.5); c.restore(); }
-    function artOver(n){ const hh=Math.max(96,Math.min(190,scrO.clientHeight-360)), w=250, c=fit(q('#ckArt2'),w,hh), s=hh/190; c.save(); c.translate(w/2,0); c.scale(s,s); c.translate(-w/2,0);
+    function artOver(n){ const hh=Math.max(84,Math.min(190,scrO.clientHeight-430)), w=250, c=fit(q('#ckArt2'),w,hh), s=hh/190; c.save(); c.translate(w/2,0); c.scale(s,s); c.translate(-w/2,0);
       confetti(c,w,190); stand(c,w/2,128,170); tier(c,w/2,130,132,38,0);
       c.save(); c.translate(w/2+6,92); c.rotate(.16); tier(c,0,0,104,34,3); c.restore();
       c.save(); c.translate(w/2+22,60); c.rotate(.36); tier(c,0,0,72,30,1); heart(c,6,-44,1.3); c.restore(); c.restore(); }
@@ -1499,20 +1526,27 @@ cake:{name:'케이크 쌓기',title:'케이크 쌓기',p2:true,icon:'<path d="M5
     function finish(){ if(!alive()) return; cancelAnimationFrame(raf); const n=G.tiers.length, isNew=n>best; if(isNew){ best=n; lsSet(LS,best); }
       const gr=GRADES.find(x=>n>=x[0]); q('#ckFinal').textContent=n+'단'; q('#ckGrade').textContent='🏆 '+gr[1]; q('#ckGradeT').textContent=gr[2];
       const b1=q('#ckBest1'); b1.textContent=isNew&&n>0?`새 최고 기록! ${best}단`:`내 최고 기록: ${best}단`; b1.classList.toggle('new',isNew&&n>0);
-      if(world!=null&&n>world){ world=n; CAKEW.set(n); b1.textContent=`전체 1등! 새 최고 기록 ${n}단`; b1.classList.add('new');
-        fetch(URL_,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({kind:'cake',n})}).then(r=>r.json()).then(j=>{ if(j&&j.ok&&typeof j.best==='number'){ CAKEW.set(j.best); if(alive()){ world=Math.max(world,j.best); worldShow(); } } }).catch(()=>{}); }
-      worldShow(); show(scrO); artOver(n); q('#ckAgain').focus({preventScroll:true}); }
-    function home0(){ show(scrS); q('#ckBest0').textContent='🏆 '+best+'단'; artStart(); }
+      if(name&&n>sent) submit(n).then(j=>{ if(!alive()||scrO.hidden||!j||!j.ok) return; if(CAKEW.rank&&CAKEW.rank<=3&&n>=(CAKEW.top[CAKEW.rank-1]||0)){ b1.textContent=`지금 ${CAKEW.rank}등이에요! 선물 후보입니다 🎁`; b1.classList.add('new'); } });
+      rankShow(); show(scrO); artOver(n); q('#ckAgain').focus({preventScroll:true}); }
+    function home0(){ show(scrS); q('#ckBest0').textContent='🏆 '+best+'단'; whoShow(); artStart(); }
 
     scrP.addEventListener('pointerdown',e=>{ if(e.button) return; e.preventDefault(); tap(); });
     scrP.addEventListener('contextmenu',e=>e.preventDefault());
     const onKey=e=>{ if(!alive()){ removeEventListener('keydown',onKey); return; } if(!scrP.hidden&&(e.key===' '||e.key==='Enter')){ e.preventDefault(); tap(); } };
     addEventListener('keydown',onKey);
-    q('#ckGo').addEventListener('click',start); q('#ckAgain').addEventListener('click',start); q('#ckHome').addEventListener('click',()=>popLayer());
+    const nm=q('#ckName'), nmIn=q('#ckNm'); let afterName=null;
+    const askName=then=>{ afterName=then; nmIn.value=name; q('#ckNameOk').textContent=then?'시작하기':'저장'; q('#ckNameSkip').hidden=!then; nm.hidden=false; setTimeout(()=>{ try{ nmIn.focus({preventScroll:true}); }catch(_){} },60); };
+    const nameDone=()=>{ nm.hidden=true; whoShow(); const f=afterName; afterName=null; if(f) f(); };
+    q('#ckNameF').addEventListener('submit',e=>{ e.preventDefault(); const v=nmIn.value.replace(/[\u0000-\u001F]/g,'').trim().slice(0,12); if(!v){ nmIn.focus(); toast('실명을 적어 주세요'); return; }
+      const changed=v!==name; name=v; lsSet(LSN,name); nmIn.blur(); if(changed&&best>0) submit(best); nameDone(); });         // 이름을 정하거나 바꾸면 지금까지의 내 최고 기록을 그 이름으로 올림
+    q('#ckNameSkip').addEventListener('click',()=>{ skipName=true; nmIn.blur(); nameDone(); });
+    nm.addEventListener('click',e=>{ if(e.target===nm){ nm.hidden=true; afterName=null; } });
+    scrS.addEventListener('click',e=>{ if(e.target.closest('#ckWhoBtn')) askName(null); });
+    q('#ckGo').addEventListener('click',()=>{ if(!name&&!skipName) askName(start); else start(); }); q('#ckAgain').addEventListener('click',start); q('#ckHome').addEventListener('click',()=>popLayer());
     { const h=q('#ckHow'), close=()=>{ h.hidden=true; q('#ckHowBtn').focus({preventScroll:true}); };
       q('#ckHowBtn').addEventListener('click',()=>{ h.hidden=false; q('#ckHowOk').focus({preventScroll:true}); }); q('#ckHowOk').addEventListener('click',close); h.addEventListener('click',e=>{ if(e.target===h) close(); }); }
-    CAKEW.load(true).then(()=>{ if(alive()&&CAKEW.v!=null){ world=Math.max(world||0,CAKEW.v); worldShow(); if(!scrS.hidden) artStart(); } });
-    worldShow(); home0(); requestAnimationFrame(()=>{ if(alive()&&!scrS.hidden) artStart(); });
+    CAKEW.load(true).then(()=>{ if(!alive()) return; rankShow(); if(!scrS.hidden) artStart(); if(name&&best>sent) submit(best); });
+    rankShow(); home0(); requestAnimationFrame(()=>{ if(alive()&&!scrS.hidden) artStart(); });
   }},
 };
 const GRID=['invite','date','map','gallery','guest','acct','log','cert'], GRID2=['health','airdrop','cake'], DOCK=['tel','music','set','share'];

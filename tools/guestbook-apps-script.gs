@@ -12,7 +12,11 @@
  * 꽃다발·불빛 (요청에 kind 가 붙어 올 때만 동작. 탭은 처음 쓰일 때 자동으로 생깁니다)
  *   - 'bouquet' : A 시간 | B 이름 | C 리본 문구 | D 꽃 종류 | E 숨김
  *   - 'cheer'   : A2 칸에 축하 불빛 누적 횟수
- *   - 'cake'    : A2 칸에 케이크 쌓기 게임의 전체 최고 기록(단수). 이름은 저장하지 않음
+ *   - 'cake-rank' : 케이크 쌓기 순위. A 시간(최고 기록을 세운 때) | B 이름 | C 최고 단수 | D 기기 번호 | E 숨김
+ *                   기기마다 한 줄이고, 더 높은 기록이 오면 그 줄이 바뀝니다. C열로 내림차순 정렬하면 순위가 보입니다.
+ *                   청첩장 화면에는 1~3등의 단수만 보이고 이름은 이 시트에서만 볼 수 있습니다.
+ *                   E열에 아무 글자나 적으면 그 줄은 순위에서 빠집니다(신랑·신부 본인 기록, 장난 기록 등).
+ *   - 'cake'    : (예전 방식, 지금은 쓰지 않음) A2 칸에 전체 최고 기록
  */
 const SHEET_NAME = 'guestbook-main';
 const BOOKS = { guild: 'guestbook' };      // book 값 → 시트 탭 이름. 목록에 없는 값은 기본 방명록으로
@@ -23,7 +27,7 @@ const BOUQUET_SHEET = 'bouquet', CHEER_SHEET = 'cheer';
 const FLOWERS = ['tulip', 'freesia', 'euca', 'gyp'];
 const MAX_RIBBON = 25, MAX_FLOWERS = 200;
 const MAX_CHEER_PER_POST = 50, MAX_CHEER_POSTS_PER_MIN = 240;
-const CAKE_SHEET = 'cake', MAX_CAKE = 150, MAX_CAKE_POSTS_PER_MIN = 60;   // MAX_CAKE 보다 큰 기록은 장난으로 보고 받지 않음
+const CAKE_RANK = 'cake-rank', MAX_CAKE = 150, MAX_CAKE_POSTS_PER_MIN = 60, MAX_CAKE_ROWS = 3000;   // MAX_CAKE 보다 큰 기록은 장난으로 보고 받지 않음
 
 function sheet_(book) {
   const name = Object.prototype.hasOwnProperty.call(BOOKS, book) ? BOOKS[book] : SHEET_NAME;
@@ -62,7 +66,7 @@ function cheerCount_() {
 function doGet(e) {
   const p = (e && e.parameter) || {};
   if (String(p.kind || '') === 'bouquet') return bouquetGet_();
-  if (String(p.kind || '') === 'cake') return json_({ ok: true, kind: 'cake', best: cakeBest_() });
+  if (String(p.kind || '') === 'cake') { const r = cakeRank_(String(p.id || '')); r.ok = true; r.kind = 'cake'; return json_(r); }
   const book = String(p.book || '');
   const sh = sheet_(book), last = sh.getLastRow();
   if (last < 2) return json_({ ok: true, items: [] });
@@ -134,22 +138,42 @@ function cheerPost_(d) {
   return json_({ ok: true, cheer: total });
 }
 
-// 케이크 쌓기: 전체 최고 기록 숫자 하나만 보관
-function cakeBest_() {
-  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(CAKE_SHEET);
-  return sh ? Math.max(0, Math.floor(Number(sh.getRange(2, 1).getValue()) || 0)) : 0;
+// 케이크 쌓기 순위: 기기마다 한 줄(이름·최고 단수). 화면에는 상위 3개의 단수만 내려 줌
+function cakeRank_(id) {
+  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(CAKE_RANK);
+  let rows = [];
+  if (sh && sh.getLastRow() >= 2) {
+    rows = sh.getRange(2, 1, sh.getLastRow() - 1, 5).getValues()
+      .filter(r => !r[4] && r[1] && Number(r[2]) > 0)
+      .map(r => ({ n: Math.floor(Number(r[2])), id: String(r[3]), t: new Date(r[0]).getTime() || 0 }));
+    rows.sort((a, b) => b.n - a.n || a.t - b.t);              // 단수가 같으면 먼저 세운 사람이 위
+  }
+  const out = { top: rows.slice(0, 3).map(r => r.n), best: rows.length ? rows[0].n : 0, rank: 0, mine: 0, players: rows.length };
+  if (id) { const k = rows.findIndex(r => r.id === id); if (k >= 0) { out.rank = k + 1; out.mine = rows[k].n; } }
+  return out;
 }
+function cakeFail_(error, id) { const r = cakeRank_(id); r.ok = false; r.error = error; return json_(r); }
 function cakePost_(d) {
-  const n = Math.floor(Number(d.n) || 0);
-  if (n < 1 || n > MAX_CAKE) return json_({ ok: false, error: 'bad_request', best: cakeBest_() });
-  if (!allow_('k', MAX_CAKE_POSTS_PER_MIN)) return json_({ ok: false, error: 'busy', best: cakeBest_() });
+  const n = Math.floor(Number(d.n) || 0), name = clean_(d.name, MAX_NAME), id = String(d.id || '');
+  if (n < 1 || n > MAX_CAKE || !name || !/^[a-z0-9]{12,32}$/.test(id)) return cakeFail_('bad_request', '');
+  if (!allow_('k', MAX_CAKE_POSTS_PER_MIN)) return cakeFail_('busy', id);
   const lock = LockService.getScriptLock();
   try { lock.waitLock(5000); } catch (err) { return json_({ ok: false, error: 'busy' }); }
-  let best;
   try {
-    const cell = tab_(CAKE_SHEET, ['best']).getRange(2, 1);
-    best = Math.max(0, Math.floor(Number(cell.getValue()) || 0));
-    if (n > best) { best = n; cell.setValue(best); }
+    const sh = tab_(CAKE_RANK, ['time', 'name', 'score', 'device', 'hide']), last = sh.getLastRow();
+    let row = 0, old = 0, oldName = '';
+    if (last >= 2) {
+      const vals = sh.getRange(2, 2, last - 1, 3).getValues();     // B 이름, C 단수, D 기기 번호
+      for (let i = 0; i < vals.length; i++) if (String(vals[i][2]) === id) { row = i + 2; old = Math.floor(Number(vals[i][1]) || 0); oldName = String(vals[i][0]).replace(/^'/, ''); break; }
+    }
+    if (!row) {
+      if (last - 1 >= MAX_CAKE_ROWS) return cakeFail_('busy', id);
+      sh.appendRow([new Date(), safe_(name), n, id, '']);
+    } else if (n > old) {
+      sh.getRange(row, 1, 1, 3).setValues([[new Date(), safe_(name), n]]);
+    } else if (name !== oldName) {
+      sh.getRange(row, 2).setValue(safe_(name));               // 기록은 그대로, 이름만 바꿈
+    }
   } finally { lock.releaseLock(); }
-  return json_({ ok: true, best: best });
+  const r = cakeRank_(id); r.ok = true; return json_(r);
 }
