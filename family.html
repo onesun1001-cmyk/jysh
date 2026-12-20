@@ -335,6 +335,8 @@
   .bq-form input[type=text]+input[type=text]{margin-top:0}
   .bq-len{display:block;text-align:right;font-size:.95rem;color:var(--sub);margin:-.5rem 0 .7rem}
   .bq-note{font-size:1rem;color:var(--sub);margin-top:.9rem}
+  /* 사진을 길게 눌러 저장하는 메뉴 막기 */
+  img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
 </style>
 </head>
 <body>
@@ -903,6 +905,9 @@ const lsSet=(k,v)=>{ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){}
   });
 })();
 
+
+addEventListener('contextmenu',e=>{ if(e.target.closest&&e.target.closest('img,canvas,.ev,.hero-photo,#lightbox')) e.preventDefault(); });
+addEventListener('dragstart',e=>{ if(e.target.tagName==='IMG') e.preventDefault(); });
 
 /* ── 전달 ── */
 $('#shareBtn').onclick = async ()=>{

@@ -160,6 +160,7 @@ button{-webkit-tap-highlight-color:transparent}
 .card{background:var(--navy2);border:1px solid var(--line);border-radius:16px;padding:16px}
 .small{font-size:13px;color:var(--muted);text-align:center;margin:0}
 .k{font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--muted)}
+img,video{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
 </style>
 </head>
 <body>
@@ -1112,6 +1113,8 @@ const CAKEW={ id:(()=>{ let s=String(lsGet('jysh_cake_id','')||''); if(!/^[a-z0-
     return this.p=fetch(U+(U.includes('?')?'&':'?')+'kind=cake&id='+this.id,{cache:'no-store'}).then(r=>r.json()).then(j=>{ if(j&&j.kind==='cake') this.take(j); }).catch(()=>{}).finally(()=>{ this.p=null; }); },
   post(n,name){ const U=CONFIG.guestbookUrl||''; if(!U) return Promise.resolve(null);
     return fetch(U,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({kind:'cake',n,name,id:this.id})}).then(r=>r.json()).then(j=>{ this.take(j); return j; }).catch(()=>null); } };
+addEventListener('contextmenu',e=>{ if(e.target.closest&&e.target.closest('img,video,canvas,.shot,.ev,#wall')) e.preventDefault(); });
+addEventListener('dragstart',e=>{ if(e.target.tagName==='IMG') e.preventDefault(); });
 /* ════════════════════ 앱 ════════════════════ */
 const view=$('#appview'), home=$('#home'), bodyEl=$('#appBody');
 let cur=null, origin=null, token=0;
@@ -1544,7 +1547,7 @@ cake:{name:'케이크 쌓기',title:'케이크 쌓기',p2:true,icon:'<path d="M5
     rankShow(); home0(); requestAnimationFrame(()=>{ if(alive()&&!scrS.hidden) artStart(); });
   }},
 };
-const GRID=['invite','date','map','gallery','guest','acct','log','cert'], GRID2=['health','airdrop','cake'], DOCK=['tel','music','set','share'];
+const GRID=['invite','date','map','gallery','guest','acct','log','cake'], GRID2=['health','airdrop'], DOCK=['tel','music','set','share'];
 
 /* 앱 열기·닫기: 아이콘 자리에서 커지며 열리고, 그 자리로 줄어들며 닫힘 */
 function originOf(from){ const v=view.getBoundingClientRect(); if(!from||!from.isConnected) return '50% 50%';
