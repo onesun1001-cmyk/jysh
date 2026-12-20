@@ -50,7 +50,6 @@ button{-webkit-tap-highlight-color:transparent}
 .batt{display:flex;align-items:center;gap:6px}
 .batt i{display:block;width:24px;height:11px;border:1px solid var(--soft);border-radius:3px;padding:1px}
 .batt i::before{content:"";display:block;height:100%;width:87%;background:var(--mint);border-radius:1px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
 /* ── 잠금 화면 ── */
 #lock{align-items:center;text-align:center;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:opacity .7s ease;--cream:#f6efe0;--ring:min(244px,34vh)}
@@ -281,7 +280,6 @@ button{-webkit-tap-highlight-color:transparent}
 .nmap .dot{fill:#aef5e4;filter:drop-shadow(0 0 5px #3ddbb8)}
 .nmap .ring{fill:none;stroke:#f0dcae;stroke-width:5;transform-origin:958px 846px;animation:pinring 2.4s ease-out infinite}
 @keyframes pinring{0%{transform:scale(.3);opacity:.9}100%{transform:scale(1.5);opacity:0}}
-@media (prefers-reduced-motion:reduce){.nmap svg{display:none}}
 .gcard{position:relative;padding:17px 18px 18px;border-radius:20px;background:linear-gradient(180deg,rgba(44,54,80,.8),rgba(30,39,62,.8));border:1px solid rgba(255,255,255,.12);box-shadow:0 8px 20px rgba(0,0,0,.3);font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif}
 .gcard::before,.gcard::after{content:"";position:absolute;left:18px;right:18px;height:1px;background:linear-gradient(90deg,transparent,rgba(226,202,148,.95) 35%,rgba(226,202,148,.95) 65%,transparent);pointer-events:none}
 .gcard::before{top:-1px}.gcard::after{bottom:-1px}
@@ -621,7 +619,6 @@ figure.behind.none figcaption{display:none}
 .adcnt b{display:block;font-family:'Playfair Display',var(--serif);font-size:44px;line-height:1.15;color:var(--gold);font-variant-numeric:tabular-nums}
 .adcnt b.bump{animation:bump .3s}
 @keyframes bump{40%{transform:scale(1.14)}}
-@media (prefers-reduced-motion:reduce){.wav i,.radar>i,.radar .sweep,.stk .front::after,#boot .lg{animation:none!important}.rings .fg{animation:none;stroke-dashoffset:var(--o)}.ecg path{animation:none;stroke-dashoffset:0}.hbars i{animation:none}}
 </style>
 <style id="ios-skin">
 /* ═════════ iOS 스킨: 금색 선과 어두운 배경을 걷어 내고, 사진 배경화면 + 반투명 유리 + 밝은 앱 화면으로 ═════════ */
@@ -894,7 +891,7 @@ button.set-row:active{background:#E5E5EA}
 .ck{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;background:#FAF8F4;color:#2D3142;font-family:var(--sys);touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;overflow:hidden}
 .ck [hidden]{display:none!important}
 .ck-scr{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;padding:10px 24px 8px;text-align:center;overflow-y:auto}
-.ck-scr canvas{display:block;flex:0 1 auto;min-height:0}
+.ck-scr canvas{display:block;flex:none}
 .ck h3{margin:0;font-size:30px;font-weight:800;letter-spacing:-.02em;color:#2D3142;line-height:1.2}
 .ck-sub{margin:6px 0 0;font-size:15px;color:#7A727D}
 .ck-card{width:100%;max-width:340px;margin-top:14px;padding:12px 14px;border-radius:18px;background:#EBF9F5;border:1px solid #C9EBE1}
@@ -904,7 +901,13 @@ button.set-row:active{background:#E5E5EA}
 .ck-btn:active{transform:scale(.98)}
 .ck-btn.line{background:#FFFDFB;color:#4A4E63;border:1px solid #E4D9D6;box-shadow:none}
 .ck-btn.home{background:#FFF0F2;color:#FF6B81;border:1px solid #FAD3DA;box-shadow:none}
-.ck-how{width:100%;max-width:340px;margin:10px 0 0;padding:10px 14px;border-radius:14px;background:#FFF4F6;font-size:14.5px;line-height:1.6;color:#5d5560;word-break:keep-all}
+.ck-modal{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(45,49,66,.38);animation:ckfade .18s ease-out}
+.ck-pop{width:100%;max-width:320px;padding:20px 20px 18px;border-radius:22px;background:#fff;box-shadow:0 18px 40px rgba(45,49,66,.25);text-align:left;animation:ckrise .26s cubic-bezier(.3,1.4,.5,1)}
+.ck-pop h4{margin:0 0 10px;font-size:19px;font-weight:800;color:#2D3142;text-align:center}
+.ck-pop ol{margin:0;padding:0 0 0 20px;font-size:15px;line-height:1.6;color:#4a4652;word-break:keep-all}
+.ck-pop li+li{margin-top:6px}.ck-pop li b{color:#2FA283}
+.ck-pop .ck-btn{margin-top:16px;max-width:none}
+@keyframes ckfade{from{opacity:0}}@keyframes ckrise{from{opacity:0;transform:translateY(14px) scale(.96)}}
 .ck-foot{margin:auto 0 0;padding-top:10px;font-size:12.5px;color:#A9A2AC}
 /* 게임 중 */
 .ck-play{position:relative;flex:1;min-height:0;cursor:pointer}
@@ -932,7 +935,6 @@ button.set-row:active{background:#E5E5EA}
 .ck-world{display:block;margin:6px 0 0;font-size:14px;font-weight:600;color:#D9788A}
 .ck-card .ck-world{padding-top:6px;border-top:1px dashed #C9EBE1}
 @media (max-height:640px){.ck h3{font-size:25px}.ck-over h3{font-size:24px}.ck-hud{top:6px}.ck-hud b{font-size:40px}.ck-hud small{font-size:13px}.ck-btn{min-height:46px;margin-top:8px;font-size:16px}.ck-card{margin-top:8px;padding:8px 12px}.ck-card b{font-size:22px}.ck-res{padding:10px 12px}.ck-res>b{font-size:36px}.ck-foot{display:none}.ck-sub{font-size:14px}}
-@media (prefers-reduced-motion:reduce){.ck-hud b.pop{animation:none}}
 
 /* 상단 상태 표시줄 왼쪽의 '상현의 폰' 글자는 숨김 (자리는 그대로 두어 오른쪽 표시가 밀리지 않게) */
 #statL,#lock .sbar b{visibility:hidden}
@@ -979,7 +981,7 @@ const CONFIG={
 (function(){
 'use strict';
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
-const g=CONFIG.groom, b=CONFIG.bride, reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const g=CONFIG.groom, b=CONFIG.bride, rmZoom=matchMedia('(prefers-reduced-motion: reduce)').matches, reduced=false;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const el=(tag,cls,html)=>{ const e=document.createElement(tag); if(cls) e.className=cls; if(html!=null) e.innerHTML=html; return e; };
 const pad=n=>String(n).padStart(2,'0'), wait=ms=>new Promise(r=>setTimeout(r,reduced?0:ms));
@@ -1386,8 +1388,7 @@ cake:{name:'케이크 쌓기',title:'케이크 쌓기',p2:true,icon:'<path d="M5
         <h3>웨딩 케이크 쌓기</h3><p class="ck-sub">화면을 눌러 케이크를 쌓아 주세요</p>
         <div class="ck-card"><small>내 최고 기록</small><b id="ckBest0"></b><span class="ck-world" id="ckW0" hidden></span></div>
         <button class="ck-btn" type="button" id="ckGo">게임 시작하기</button>
-        <button class="ck-btn line" type="button" id="ckHowBtn" aria-expanded="false" aria-controls="ckHow">게임 방법 보기</button>
-        <p class="ck-how" id="ckHow" hidden>움직이는 케이크가 아래 단 위에 왔을 때 화면을 누르세요.<br>어긋난 만큼 잘려 나가고, 완전히 빗나가면 끝납니다.</p>
+        <button class="ck-btn line" type="button" id="ckHowBtn" aria-haspopup="dialog">게임 방법 보기</button>
         <p class="ck-foot">부부 OS 1.0 · 웨딩 미니게임</p></div>
       <div class="ck-play" id="ckPlay" hidden><canvas id="ckCv"></canvas>
         <div class="ck-hud"><small>현재 단수</small><b id="ckN" aria-live="polite">0단</b></div>
@@ -1397,7 +1398,10 @@ cake:{name:'케이크 쌓기',title:'케이크 쌓기',p2:true,icon:'<path d="M5
         <div class="ck-res"><small>최종 기록</small><b id="ckFinal"></b><div class="ck-grade"><b id="ckGrade"></b><span id="ckGradeT"></span></div></div>
         <p class="ck-best" id="ckBest1"></p><p class="ck-world" id="ckW1" hidden></p>
         <button class="ck-btn" type="button" id="ckAgain">다시 하기</button>
-        <button class="ck-btn home" type="button" id="ckHome">청첩장 홈으로</button></div></div>`;
+        <button class="ck-btn home" type="button" id="ckHome">청첩장 홈으로</button></div>
+      <div class="ck-modal" id="ckHow" role="dialog" aria-modal="true" aria-labelledby="ckHowT" hidden><div class="ck-pop"><h4 id="ckHowT">게임 방법</h4>
+        <ol><li>케이크가 좌우로 움직입니다. <b>아래 단 위에 왔을 때</b> 화면을 누르세요.</li><li>어긋난 만큼 잘려 나가서 케이크가 점점 좁아집니다.</li><li>딱 맞추면 <b>완벽!</b> 폭이 줄지 않습니다.</li><li>쌓을수록 빨라지고, 완전히 빗나가면 끝납니다.</li></ol>
+        <button class="ck-btn" type="button" id="ckHowOk">확인</button></div></div></div>`;
     const q=s=>$(s,body), scrS=q('#ckStart'), scrP=q('#ckPlay'), scrO=q('#ckOver'), cv=q('#ckCv'), ctx=cv.getContext('2d');
     const show=s=>{ scrS.hidden=s!==scrS; scrP.hidden=s!==scrP; scrO.hidden=s!==scrO; };
 
@@ -1500,7 +1504,8 @@ cake:{name:'케이크 쌓기',title:'케이크 쌓기',p2:true,icon:'<path d="M5
     const onKey=e=>{ if(!alive()){ removeEventListener('keydown',onKey); return; } if(!scrP.hidden&&(e.key===' '||e.key==='Enter')){ e.preventDefault(); tap(); } };
     addEventListener('keydown',onKey);
     q('#ckGo').addEventListener('click',start); q('#ckAgain').addEventListener('click',start); q('#ckHome').addEventListener('click',()=>popLayer());
-    q('#ckHowBtn').addEventListener('click',e=>{ const h=q('#ckHow'); h.hidden=!h.hidden; e.currentTarget.setAttribute('aria-expanded',String(!h.hidden)); artStart(); });
+    { const h=q('#ckHow'), close=()=>{ h.hidden=true; q('#ckHowBtn').focus({preventScroll:true}); };
+      q('#ckHowBtn').addEventListener('click',()=>{ h.hidden=false; q('#ckHowOk').focus({preventScroll:true}); }); q('#ckHowOk').addEventListener('click',close); h.addEventListener('click',e=>{ if(e.target===h) close(); }); }
     CAKEW.load(true).then(()=>{ if(alive()&&CAKEW.v!=null){ world=Math.max(world||0,CAKEW.v); worldShow(); if(!scrS.hidden) artStart(); } });
     worldShow(); home0(); requestAnimationFrame(()=>{ if(alive()&&!scrS.hidden) artStart(); });
   }},
@@ -1518,7 +1523,7 @@ function openApp(id,from){ const app=APPS[id]; if(!app) return;
   $('#appAct').hidden=id!=='invite'; view.dataset.app=id; bodyEl.textContent=''; bodyEl.scrollTop=0;
   if(first){ origin=from||null; view.hidden=false; home.setAttribute('inert',''); pushLayer(closeApp); document.body.classList.add('inapp');
     view.style.transform=''; view.style.borderRadius='';
-    if(!reduced){ view.style.transformOrigin=originOf(from);
+    if(!rmZoom){ view.style.transformOrigin=originOf(from);
       // 아이콘 자리에서 튀어나오듯 커졌다가 살짝 넘치고 제자리로 (스프링)
       view.animate([{transform:'scale(.08)',opacity:0,borderRadius:'80px'},{opacity:1,offset:.28},{transform:'scale(1.022)',borderRadius:'30px',offset:.68},{transform:'scale(.997)',borderRadius:'8px',offset:.86},{transform:'none',opacity:1,borderRadius:'0px'}],{duration:520,easing:'cubic-bezier(.25,.8,.3,1)'});
       homeZ&&homeZ.cancel(); homeZ=home.animate([{transform:'none',opacity:1},{transform:'scale(.9)',opacity:.35}],{duration:420,easing:'cubic-bezier(.3,.7,.3,1)',fill:'forwards'}); }
@@ -1530,7 +1535,7 @@ function openApp(id,from){ const app=APPS[id]; if(!app) return;
 function closeApp(){ token++; if(cur==='voice') voiceStop(); if(cur==='airdrop') CHEER.flush(); cur=null; state.sub=null; document.body.classList.remove('inapp');
   const gs=closeGest; closeGest=null;
   const fin=()=>{ view.hidden=true; view.style.transform=''; view.style.borderRadius=''; home.removeAttribute('inert'); bodyEl.textContent=''; if(origin&&origin.isConnected) origin.focus({preventScroll:true}); origin=null; };
-  if(reduced){ fin(); return; }
+  if(rmZoom){ fin(); return; }
   if(homeZ){ const z=homeZ; homeZ=null; try{ z.reverse(); z.onfinish=()=>z.cancel(); }catch(e){ z.cancel(); } }
   let a;
   if(gs){ a=view.animate([{transform:gs.from,opacity:1,borderRadius:gs.r},{transform:gs.to,opacity:gs.o,borderRadius:gs.r}],{duration:240,easing:'cubic-bezier(.3,.7,.4,1)'}); view.style.transform=gs.to; }
@@ -1541,7 +1546,7 @@ function closeApp(){ token++; if(cur==='voice') voiceStop(); if(cur==='airdrop')
 /* 홈 바를 위로 밀거나, 화면 왼쪽 끝에서 오른쪽으로 밀면 홈으로 */
 { const hi=$('#homeInd'), edge=$('#edge'); let gst=null, skipClick=false;
   const back=()=>{ const from=view.style.transform||'none'; view.style.transform=''; view.style.borderRadius='';
-    if(!reduced) view.animate([{transform:from},{transform:'none'}],{duration:340,easing:'cubic-bezier(.3,1.4,.4,1)'}); };
+    if(!rmZoom) view.animate([{transform:from},{transform:'none'}],{duration:340,easing:'cubic-bezier(.3,1.4,.4,1)'}); };
   hi.addEventListener('pointerdown',e=>{ if(!cur) return; gst={k:'up',y:e.clientY,d:0,t:performance.now()}; try{hi.setPointerCapture(e.pointerId);}catch(_){} });
   hi.addEventListener('pointermove',e=>{ if(!gst||gst.k!=='up') return; gst.d=Math.min(0,e.clientY-gst.y); if(gst.d>-4) return;
     const p=Math.min(1,-gst.d/340); view.style.transformOrigin='50% 100%'; view.style.transform=`translateY(${(gst.d*.5).toFixed(1)}px) scale(${(1-p*.42).toFixed(3)})`; view.style.borderRadius=(10+p*40).toFixed(0)+'px'; });
