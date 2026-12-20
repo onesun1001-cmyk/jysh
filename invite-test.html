@@ -718,7 +718,7 @@ body.inview #stat,body.inview #stat b{color:#fff}
 .fakebar i{flex:0 0 auto;width:36px;height:36px;border-radius:50%;background:#E9E9EB;color:#6C6C70;display:grid;place-items:center;font-style:normal;font-size:22px;font-weight:300;line-height:1}
 .fakebar span{flex:1;display:flex;justify-content:space-between;align-items:center;min-height:38px;padding:0 14px;border:1px solid #C7C7CC;border-radius:99px;color:#A1A1A6;font-size:16px}
 .fakebar svg{width:17px;height:17px;fill:none;stroke:#8E8E93;stroke-width:1.8;stroke-linecap:round}
-.bmsg{padding:16px 18px;border-radius:14px;background:#fff}.bmsg small{display:block;font-size:12.5px;color:var(--g1);margin-bottom:4px}.bmsg p{margin:0;font-size:16px;line-height:1.6;color:#000}.bmsg b{display:block;margin-top:8px;font-size:14px;font-weight:600;color:var(--g1);text-align:right}
+.bmsg{padding:16px 18px;border-radius:14px;background:#fff}.bmsg small{display:block;font-size:12.5px;color:var(--g1);margin-bottom:4px}.bmsg p{margin:0;font-size:16px;line-height:1.7;color:#000;word-break:keep-all;text-wrap:balance}.bmsg b{display:block;margin-top:8px;font-size:14px;font-weight:600;color:var(--g1);text-align:right}
 #toast{background:rgba(40,40,42,.9);color:#fff;font-family:var(--sys);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
 
 /* ── 앱 화면 공통: 밝은 iOS 화면 ── */
@@ -916,7 +916,7 @@ const CONFIG={
   // 건강 앱(홈 화면 2쪽)의 장난 숫자. 함께한 날 수는 자동으로 계산됩니다.
   health:{bpm:138,makeup:1},
   // 설정 > 소프트웨어 업데이트의 '하객 점검표' 네 가지를 다 채우면 열리는 선물 메모 (\n 으로 줄바꿈). 비우면 안 보입니다.
-  hiddenMessage:'여기까지 찾아내셨군요. 사실 이 청첩장, 밤마다 조금씩 직접 만들었습니다.\n끝까지 봐 주셔서 고맙습니다. 예식 날 꼭 얼굴 보여 주세요.',
+  hiddenMessage:'여기까지 찾아와 주셨네요.\n이 청첩장은 저희가 밤마다 조금씩\n직접 만들었어요.\n끝까지 봐 주셔서 고맙습니다.\n예식 날 꼭 뵙고 싶어요.',
   cheerStart:142,          // AirDrop 앱의 축하 불빛 시작 숫자 (시트에 저장하게 되면 실제 횟수로 바뀜)
   // images/ 폴더의 사진. 파일이 없으면 그 칸은 비워 두고, 하나도 없으면 "준비 중" 화면이 나옵니다.
   photos:['images/main.jpg',...Array.from({length:17},(_,i)=>`images/g${String(i+1).padStart(2,'0')}.jpg`)],
@@ -1240,7 +1240,7 @@ set:{name:'설정',title:'설정',dock:true,bg:'linear-gradient(160deg,#aab2c0,#
         ${listHtml()}${n===4?giftHtml():''}`;
       $('#updBack',body).addEventListener('click',()=>{ state.sub=null; openApp('set'); });
     }
-    function giftHtml(){ const M=CONFIG.hiddenMessage; if(!M) return ''; return `<div class="gift"><div class="gt"><span>잠금 해제된 선물</span><b>점검표를 다 채운 분에게만 보입니다</b></div>
+    function giftHtml(){ const M=CONFIG.hiddenMessage; if(!M) return ''; return `<div class="gift"><div class="gt"><span>잠금 해제된 선물</span><b>점검표를 다 채운 분께만</b></div>
         <div class="bmsg"><small>비하인드 메시지</small><p>${esc(M).replace(/\n/g,'<br>')}</p><b>${esc(g.name.slice(1))} · ${esc(b.name.slice(1))}</b></div></div>`; }
     function doneHtml(){ const d=dday(); return `<div class="udone"><b>${d>0?'예식 당일 적용':'적용 완료'}</b><span>${d>0?'2027년 2월 13일 낮 12시 · '+dtxt():'오늘부터 평생 사용합니다'}</span></div>`; }
     function listHtml(){ return `<div class="devcard"><div class="top"><span>하객 점검표</span><b>${n} / 4</b></div>
