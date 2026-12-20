@@ -1558,10 +1558,11 @@ const GRID=['invite','date','map','gallery','guest','acct','log','cake'], GRID2=
 function originOf(from){ const v=view.getBoundingClientRect(); if(!from||!from.isConnected) return '50% 50%';
   const r=(from.querySelector('.ic')||from).getBoundingClientRect(); return `${(r.left+r.width/2-v.left).toFixed(1)}px ${(r.top+r.height/2-v.top).toFixed(1)}px`; }
 let homeZ=null, closeGest=null, backTo=null;
+const sessSave=a=>{ try{ sessionStorage.setItem('jysh_sess',JSON.stringify({in:1,t:Date.now(),app:a||null})); }catch(_){} };
 const setBack=()=>{ const b=$('#appBack'), n=backTo&&APPS[backTo]?APPS[backTo].name:'홈'; if(b.lastChild&&b.lastChild.nodeType===3) b.lastChild.textContent=n; else b.append(n); b.setAttribute('aria-label',n==='홈'?'홈으로':n+'(으)로 돌아가기'); };
 function openApp(id,from){ const app=APPS[id]; if(!app) return;
   token++; const first=!cur; if(cur==='voice'&&id!=='voice') voiceStop(); if(cur==='airdrop') CHEER.flush();
-  if(first) backTo=null; cur=id; state.seen.add(id); setBack();
+  if(first) backTo=null; cur=id; state.seen.add(id); setBack(); sessSave(id);
   if(id==='invite') $('#appTitle').innerHTML=`<span class="mtitle"><span class="avs" aria-hidden="true"><i>${esc(g.name.slice(1,2))}</i><i>${esc(b.name.slice(1,2))}</i></span><small>${esc(app.title)}</small></span>`; else $('#appTitle').textContent=app.title;
   $('#appAct').hidden=id!=='invite'; view.dataset.app=id; bodyEl.textContent=''; bodyEl.scrollTop=0;
   if(first){ origin=from||null; view.hidden=false; home.setAttribute('inert',''); pushLayer(closeApp); document.body.classList.add('inapp');
@@ -1575,7 +1576,7 @@ function openApp(id,from){ const app=APPS[id]; if(!app) return;
   app.render(bodyEl,token);
   if(id==='invite'){ const bd=$('#apps [data-id=invite] .badge'); bd&&bd.remove(); }
 }
-function closeApp(){ backTo=null; token++; if(cur==='voice') voiceStop(); if(cur==='airdrop') CHEER.flush(); cur=null; state.sub=null; document.body.classList.remove('inapp');
+function closeApp(){ backTo=null; sessSave(null); token++; if(cur==='voice') voiceStop(); if(cur==='airdrop') CHEER.flush(); cur=null; state.sub=null; document.body.classList.remove('inapp');
   const gs=closeGest; closeGest=null;
   const fin=()=>{ view.hidden=true; view.style.transform=''; view.style.borderRadius=''; home.removeAttribute('inert'); bodyEl.textContent=''; if(origin&&origin.isConnected) origin.focus({preventScroll:true}); origin=null; };
   if(rmZoom){ fin(); return; }
@@ -1720,7 +1721,7 @@ $('#wD').textContent=dtxt(); $('#battL').textContent=$('#battH').textContent=CON
 
 /* 잠금 해제 → 홈, 잠시 뒤 알림이 내려옴 */
 const banner=$('#banner'), lockEl=$('#lock'); let bT, opened=false;
-function unlock(){ if(opened) return; opened=true; lockEl.classList.add('gone'); wallHome(); setTimeout(()=>gbFetch(false).catch(()=>{}),1200); setTimeout(()=>CAKEW.load(false),1900); setTimeout(()=>CHEER.load(),2600);
+function unlock(){ if(opened) return; opened=true; sessSave(cur); lockEl.classList.add('gone'); wallHome(); setTimeout(()=>gbFetch(false).catch(()=>{}),1200); setTimeout(()=>CAKEW.load(false),1900); setTimeout(()=>CHEER.load(),2600);
   setTimeout(()=>{ lockEl.hidden=true; home.hidden=false; window.scrollTo(0,0);
     setTimeout(()=>{ if(cur) return; banner.classList.add('on'); bT=setTimeout(()=>banner.classList.remove('on'),6500); },1300); },700); }
 banner.addEventListener('click',()=>{ clearTimeout(bT); banner.classList.remove('on'); openApp('invite',$('#apps [data-id=invite]')); });
@@ -1804,6 +1805,10 @@ banner.addEventListener('click',()=>{ clearTimeout(bT); banner.classList.remove(
   $('#sealSkip').addEventListener('click',()=>{ bgmStart();
     if(!LV.ok||reduced||greeting||done){ leave(); return; }       // 영상이 없거나 이미 보는 중이면 바로 넘어감
     greeting=true; holding=false; auto=false; lvPlay(1.6); setCap('WELCOME'); $('#sealSub').textContent='소중한 분, 환영합니다'; setTimeout(leave,Math.min(3600,lvRemain())); });
+  try{ const s=JSON.parse(sessionStorage.getItem('jysh_sess')||'null');
+    if(s&&s.in&&Date.now()-s.t<1800000){ done=true; lockEl.style.transition='none'; lockEl.style.opacity='0'; leave();
+      addEventListener('pointerup',()=>bgmStart(),{once:true});                      // 음악은 다시 손이 닿을 때 이어서
+      if(s.app&&APPS[s.app]) setTimeout(()=>{ if(!cur) openApp(s.app,$('#apps [data-id='+s.app+'], #apps2 [data-id='+s.app+'], #dk-'+s.app)); },780); } }catch(_){}
 })();
 })();
 </script>
