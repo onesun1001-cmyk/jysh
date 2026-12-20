@@ -904,7 +904,7 @@ const CONFIG={
   snow:false,              // 홈 화면에 눈 내리는 효과
   // 잠금 화면·홈 화면의 장난 문구
   battery:'긴장 87%',
-  banner:{who:'지윤 · 지금',msg:'청첩장 다 만들었어? 얼른 보여 줘'},
+  banner:{who:'상현·지윤 · 지금',msg:'우리 결혼해! 2027년 2월 13일 12:00에 축하하러 와 줘!'},
   // 메시지 앱에서 하객이 고를 수 있는 답장과 그에 대한 대답. go: [열 앱, 버튼 글자]
   replies:[
     {q:'꼭 갈게!',a:'진짜지? 방금 캡처해 뒀어 📸 2월 13일 낮 12시, 제일 반갑게 맞이할게.',go:['date','일정 보기']},
@@ -1478,7 +1478,7 @@ $('#dk-share').addEventListener('click',async()=>{ const url=location.href.split
 $('#widget').addEventListener('click',e=>openApp('date',e.currentTarget));
 $('#wD').textContent=dtxt(); $('#battL').textContent=$('#battH').textContent=CONFIG.battery;
 { const [nm,...rest]=CONFIG.banner.who.split(' · '); $('#banWho').innerHTML=esc(nm)+(rest.length?` <em>· ${esc(rest.join(' · '))}</em>`:''); $('#banMsg').textContent=CONFIG.banner.msg;
-  const ic=$('#banner .ic'), who=el('span','who',esc(nm.slice(0,1))); ic.replaceWith(who); who.append(ic); }
+  const ic=$('#banner .ic'), who=el('span','who',nm.includes('·')?'♥':esc(nm.slice(0,1))); ic.replaceWith(who); who.append(ic); }
 
 /* 잠금 해제 → 홈, 잠시 뒤 알림이 내려옴 */
 const banner=$('#banner'), lockEl=$('#lock'); let bT, opened=false;
