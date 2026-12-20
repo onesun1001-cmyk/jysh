@@ -12,6 +12,7 @@
  * 꽃다발·불빛 (요청에 kind 가 붙어 올 때만 동작. 탭은 처음 쓰일 때 자동으로 생깁니다)
  *   - 'bouquet' : A 시간 | B 이름 | C 리본 문구 | D 꽃 종류 | E 숨김
  *   - 'cheer'   : A2 칸에 축하 불빛 누적 횟수
+ *   - 'cake'    : A2 칸에 케이크 쌓기 게임의 전체 최고 기록(단수). 이름은 저장하지 않음
  */
 const SHEET_NAME = 'guestbook-main';
 const BOOKS = { guild: 'guestbook' };      // book 값 → 시트 탭 이름. 목록에 없는 값은 기본 방명록으로
@@ -22,6 +23,7 @@ const BOUQUET_SHEET = 'bouquet', CHEER_SHEET = 'cheer';
 const FLOWERS = ['tulip', 'freesia', 'euca', 'gyp'];
 const MAX_RIBBON = 25, MAX_FLOWERS = 200;
 const MAX_CHEER_PER_POST = 50, MAX_CHEER_POSTS_PER_MIN = 240;
+const CAKE_SHEET = 'cake', MAX_CAKE = 150, MAX_CAKE_POSTS_PER_MIN = 60;   // MAX_CAKE 보다 큰 기록은 장난으로 보고 받지 않음
 
 function sheet_(book) {
   const name = Object.prototype.hasOwnProperty.call(BOOKS, book) ? BOOKS[book] : SHEET_NAME;
@@ -60,6 +62,7 @@ function cheerCount_() {
 function doGet(e) {
   const p = (e && e.parameter) || {};
   if (String(p.kind || '') === 'bouquet') return bouquetGet_();
+  if (String(p.kind || '') === 'cake') return json_({ ok: true, kind: 'cake', best: cakeBest_() });
   const book = String(p.book || '');
   const sh = sheet_(book), last = sh.getLastRow();
   if (last < 2) return json_({ ok: true, items: [] });
@@ -91,6 +94,7 @@ function doPost(e) {
   const kind = String(d.kind || '');
   if (kind === 'cheer') return cheerPost_(d);
   if (kind === 'flower') return flowerPost_(d);
+  if (kind === 'cake') return cakePost_(d);
   if (kind) return json_({ ok: false, error: 'bad_request' });       // 모르는 종류는 방명록에 적지 않음
 
   if (d.website) return json_({ ok: true });                       // 허니팟: 봇이 채우는 숨은 칸
@@ -128,4 +132,24 @@ function cheerPost_(d) {
     cell.setValue(total);
   } finally { lock.releaseLock(); }
   return json_({ ok: true, cheer: total });
+}
+
+// 케이크 쌓기: 전체 최고 기록 숫자 하나만 보관
+function cakeBest_() {
+  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(CAKE_SHEET);
+  return sh ? Math.max(0, Math.floor(Number(sh.getRange(2, 1).getValue()) || 0)) : 0;
+}
+function cakePost_(d) {
+  const n = Math.floor(Number(d.n) || 0);
+  if (n < 1 || n > MAX_CAKE) return json_({ ok: false, error: 'bad_request', best: cakeBest_() });
+  if (!allow_('k', MAX_CAKE_POSTS_PER_MIN)) return json_({ ok: false, error: 'busy', best: cakeBest_() });
+  const lock = LockService.getScriptLock();
+  try { lock.waitLock(5000); } catch (err) { return json_({ ok: false, error: 'busy' }); }
+  let best;
+  try {
+    const cell = tab_(CAKE_SHEET, ['best']).getRange(2, 1);
+    best = Math.max(0, Math.floor(Number(cell.getValue()) || 0));
+    if (n > best) { best = n; cell.setValue(best); }
+  } finally { lock.releaseLock(); }
+  return json_({ ok: true, best: best });
 }
