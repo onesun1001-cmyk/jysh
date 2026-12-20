@@ -1510,7 +1510,7 @@ cake:{name:'케이크 쌓기',title:'케이크 쌓기',p2:true,icon:'<path d="M5
     worldShow(); home0(); requestAnimationFrame(()=>{ if(alive()&&!scrS.hidden) artStart(); });
   }},
 };
-const GRID=['invite','date','map','gallery','guest','acct','log','cert'], GRID2=['voice','health','airdrop','cake'], DOCK=['tel','music','set','share'];
+const GRID=['invite','date','map','gallery','guest','acct','log','cert'], GRID2=['health','airdrop','cake'], DOCK=['tel','music','set','share'];
 
 /* 앱 열기·닫기: 아이콘 자리에서 커지며 열리고, 그 자리로 줄어들며 닫힘 */
 function originOf(from){ const v=view.getBoundingClientRect(); if(!from||!from.isConnected) return '50% 50%';
