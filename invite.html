@@ -1004,7 +1004,7 @@ if(CONFIG.lockVideo){ const v=document.createElement('video'); v.id='lockVid'; v
   if(CONFIG.lockPoster) v.poster=CONFIG.lockPoster;
   v.addEventListener('error',()=>{ LV.ok=false; v.remove(); $('#wall').classList.remove('hasvid'); });     // 영상을 못 불러오면 사진 배경 그대로
   v.src=CONFIG.lockVideo; wall.idle.after(v); $('#wall').classList.add('hasvid'); LV.el=v; LV.ok=true; }
-const lvPlay=from=>{ const v=LV.el; if(!LV.ok||reduced) return; try{ if(from!=null&&Math.abs(v.currentTime-from)>.05) v.currentTime=from; v.playbackRate=CONFIG.lockVideoRate||1; const p=v.play(); p&&p.catch(()=>{}); }catch(_){} };
+const lvPlay=from=>{ const v=LV.el; if(!LV.ok||reduced) return; try{ if(from!=null&&Math.abs(v.currentTime-from)>.05) v.currentTime=from; v.playbackRate=CONFIG.lockVideoRate||1; const p=v.play(); p&&p.then(()=>{ LV.blocked=false; }).catch(e=>{ if(e&&e.name==='NotAllowedError') LV.blocked=true; }); }catch(_){} };
 const lvReset=()=>{ const v=LV.el; if(!LV.ok) return; try{ v.pause(); v.currentTime=0; }catch(_){} };
 function wallScan(p){ wall.gold.style.transition='none'; wall.gold.style.opacity=String(Math.max(0,Math.min(1,p))); }      // 누르는 만큼 금빛이 번짐
 function wallHome(){ wall.gold.style.transition=''; wall.gold.style.opacity=''; wall.gold.classList.remove('on'); wall.idle.classList.remove('on'); wall.home.classList.add('on'); snowStart();
@@ -1722,7 +1722,7 @@ banner.addEventListener('click',()=>{ clearTimeout(bT); banner.classList.remove(
     } else {
       morph=Math.min(1,(now-tDone)/MORPH);
       if(morph>=.5) sealEl.classList.add('fp-ok');
-      if(now-tDone>Math.max(MORPH,stay)) leave();
+      if(now-tDone>Math.max(MORPH,stay)&&!(LV.blocked&&holding&&now-tDone<7000)) leave();
     }
     ctx.clearRect(0,0,Wc,Hc); ctx.save();
     if(done&&morph>=1){ const s=1+Math.sin((now-tDone-MORPH)/420)*0.022; ctx.translate(cx,150); ctx.scale(s,s); ctx.translate(-cx,-150); }
@@ -1746,6 +1746,10 @@ banner.addEventListener('click',()=>{ clearTimeout(bT); banner.classList.remove(
     else if(holding&&!done&&!auto) lvReset();          // 다 차기 전에 손을 떼면 서로 바라보는 처음 모습으로
     holding=false; if(!auto) sealEl.classList.remove('holding');
   };
+  const lvKick=()=>{ const v=LV.el; if(!LV.ok||reduced||leaving||greeting||!(done||auto)||!v||v.ended) return; const was=v.paused||LV.blocked;
+    try{ if(was&&v.currentTime<.9) v.currentTime=.9; v.playbackRate=CONFIG.lockVideoRate||1; const p=v.play(); p&&p.then(()=>{ LV.blocked=false; }).catch(()=>{}); }catch(_){}
+    if(was&&done){ tDone=performance.now(); stay=Math.max(1800,Math.min(4600,((isFinite(v.duration)?v.duration:5)-Math.max(v.currentTime,.9))*1000-80)); } };
+  addEventListener('touchend',lvKick,{passive:true}); addEventListener('click',lvKick);
   addEventListener('pointerup',up); addEventListener('pointercancel',()=>{ if(holding&&!done&&!auto) lvReset(); holding=false; if(!auto) sealEl.classList.remove('holding'); });
   sealEl.addEventListener('contextmenu',e=>e.preventDefault());
   $('#fpBox').addEventListener('keyup',e=>{ if(e.key==='Enter'||e.key===' '){ if(done) bgmStart(); holding=false; sealEl.classList.remove('holding'); } });
