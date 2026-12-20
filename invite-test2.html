@@ -687,7 +687,6 @@ const CONFIG = {
   // 축하 꽃다발·축하 불빛을 방명록과 같은 구글 시트에 저장할지. 시트 쪽 스크립트(tools/guestbook-apps-script.gs)가 새 버전이면 자동으로 연결되고,
   // 예전 버전이면 이 기기(localStorage)에만 저장됩니다. false로 두면 서버에 묻지 않습니다.
   bouquetServer: true,
-  cheerStart: 142,          // 서버 연결 전, 축하 불빛 숫자의 시작값
   guestbookUrl: 'https://script.google.com/macros/s/AKfycbxYdcDjbqHj9gFEUwhXo13Emxm0N9vSDpSF4231ILD7JFB6Sd5qkGRMuJAdOTGk1YwPwg/exec',
 
 };
@@ -1512,10 +1511,12 @@ const lsSet=(k,v)=>{ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){}
 (()=>{  /* ── 축하 불빛: 따라다니는 버튼 + 전 화면 빛방울 + 첫 화면의 별 ── */
   const btn=$('#cheerBtn'), num=$('#cheerNum'), tip=$('#cheerTip'), cv=$('#cheerFx'), stars=$('#heroStars');
   const LS='jysh_cheer_v1', MAXSTAR=40;
-  let mine=Math.max(0,+lsGet(LS,0)||0), base=CONFIG.cheerStart, server=false, pending=0, flushT=0;
+  let mine=Math.max(0,+lsGet(LS,0)||0), base=0, server=false, pending=0, flushT=0, done=false;
+  // 서버 숫자를 받기 전에는 지난번에 받은 숫자를 보여 줌(없으면 '…'). 가짜 시작값을 보여 줬다가 실제 값으로 줄어드는 일이 없게
+  const cached=(()=>{ const n=lsGet('jysh_cheer_srv',null); return typeof n==='number'&&n>=0?Math.floor(n):null; })();
   let lastTap=0, combo=0, tipT=0;
-  const total=()=>server?base+pending:base+mine;
-  const fmtN=n=>n.toLocaleString('ko-KR');
+  const total=()=>server?base+pending:(!done?(cached!=null?cached+pending:null):mine);
+  const fmtN=n=>n==null?'…':n.toLocaleString('ko-KR');
   const paint=()=>{ num.textContent=fmtN(total()); };
 
   // 첫 화면의 별: 번호로 자리가 정해져 다시 열어도 같은 곳에 남아 있음
@@ -1563,7 +1564,7 @@ const lsSet=(k,v)=>{ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){}
     clearTimeout(flushT); flushT=0;
     if(!server||!pending) return;
     const n=Math.min(pending,50); pending-=n; base+=n;                      // 보낸 만큼은 이미 화면 숫자에 들어 있음
-    SHARED.post({kind:'cheer',n},keep).then(j=>{ if(j&&j.ok&&j.cheer>base){ base=j.cheer; paint(); } }).catch(()=>{});
+    SHARED.post({kind:'cheer',n},keep).then(j=>{ if(j&&j.ok&&j.cheer>base){ base=j.cheer; paint(); } if(j&&j.ok&&typeof j.cheer==='number') lsSet('jysh_cheer_srv',j.cheer); }).catch(()=>{});
   }
   addEventListener('pagehide',()=>flush(true));
   document.addEventListener('visibilitychange',()=>{ if(document.hidden) flush(true); });
@@ -1571,7 +1572,7 @@ const lsSet=(k,v)=>{ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){}
   btn.addEventListener('click',()=>{
     const now=performance.now(); combo=(now-lastTap<500)?Math.min(combo+1,6):0; lastTap=now;
     mine++; lsSet(LS,mine);
-    if(server){ pending++; if(!flushT) flushT=setTimeout(()=>flush(false),2500); }
+    if(server||!done){ pending++; if(server&&!flushT) flushT=setTimeout(()=>flush(false),2500); }
     paint();
     btn.classList.remove('pop'); void btn.offsetWidth; btn.classList.add('pop');
     tip.textContent=`지금까지 ${fmtN(total())}개의 축하 불빛이 켜졌어요`; tip.classList.add('on'); clearTimeout(tipT); tipT=setTimeout(()=>tip.classList.remove('on'),2000);
@@ -1581,7 +1582,7 @@ const lsSet=(k,v)=>{ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){}
   });
 
   paint();
-  SHARED.load().then(j=>{ if(j&&typeof j.cheer==='number'){ server=true; base=j.cheer; paint(); } });
+  SHARED.load().then(j=>{ if(j&&typeof j.cheer==='number'){ server=true; base=j.cheer; lsSet('jysh_cheer_srv',base); if(pending&&!flushT) flushT=setTimeout(()=>flush(false),2500); } else pending=0; done=true; paint(); });
 })();
 </script>
 </body>

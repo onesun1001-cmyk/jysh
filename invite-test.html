@@ -963,7 +963,6 @@ const CONFIG={
   health:{bpm:138,makeup:1},
   // 설정 > 소프트웨어 업데이트의 '하객 점검표' 네 가지를 다 채우면 열리는 선물 메모 (\n 으로 줄바꿈). 비우면 안 보입니다.
   hiddenMessage:'여기까지 찾아와 주셨네요ㅎㅎ\n이 청첩장은 저희가 밤마다 조금씩\n직접 만들었어요~\n끝까지 봐 주셔서 고맙습니다!\n예식 날 꼭 뵙고 싶어요♥',
-  cheerStart:142,          // AirDrop 앱의 축하 불빛 시작 숫자 (시트에 저장하게 되면 실제 횟수로 바뀜)
   // images/ 폴더의 사진. 파일이 없으면 그 칸은 비워 두고, 하나도 없으면 "준비 중" 화면이 나옵니다.
   photos:['images/main.jpg',...Array.from({length:17},(_,i)=>`images/g${String(i+1).padStart(2,'0')}.jpg`)],
   accounts:[['신랑','기업','079-107191-01-012'],['신랑 아버지','국민','843102-04-030637'],['신랑 어머니','우리','889-08-006785'],['신부','기업','500-049095-01-011'],['신부 아버지','농협','356-1672-4836-13'],['신부 어머니','경남','599-21-0145518']],
@@ -1069,13 +1068,14 @@ function duck(on){ if(on===ducked) return; ducked=on; clearInterval(duckT);
 function voiceStop(){ if(!voice.paused) voice.pause(); duck(false); }
 
 /* 축하 불빛 횟수: 시트 스크립트가 새 버전이면 함께 세고, 아니면 이 기기에만 저장 (invite-test2 와 같은 저장소) */
-const CHEER=(()=>{ const LS='jysh_cheer_v1', url=CONFIG.guestbookUrl; let mine=Math.max(0,+lsGet(LS,0)||0), base=CONFIG.cheerStart||0, server=false, pending=0, ready=null, fT=0;
+const CHEER=(()=>{ const LS='jysh_cheer_v1', url=CONFIG.guestbookUrl; let mine=Math.max(0,+lsGet(LS,0)||0), base=0, server=false, pending=0, ready=null, fT=0, done=false;
+  const cached=(()=>{ const n=lsGet('jysh_cheer_srv',null); return typeof n==='number'&&n>=0?Math.floor(n):null; })();
   const flush=keep=>{ clearTimeout(fT); fT=0; if(!server||!pending) return; const n=Math.min(pending,50); pending-=n; base+=n;
-    fetch(url,{method:'POST',keepalive:!!keep,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({kind:'cheer',n})}).then(r=>r.json()).then(j=>{ if(j&&j.ok&&j.cheer>base) base=j.cheer; }).catch(()=>{}); };
+    fetch(url,{method:'POST',keepalive:!!keep,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({kind:'cheer',n})}).then(r=>r.json()).then(j=>{ if(j&&j.ok&&j.cheer>base) base=j.cheer; if(j&&j.ok&&typeof j.cheer==='number') lsSet('jysh_cheer_srv',j.cheer); }).catch(()=>{}); };
   addEventListener('pagehide',()=>flush(true));
-  return { total:()=>server?base+pending:base+mine, flush,
-    load(){ return ready||(ready=!url?Promise.resolve():fetch(url+(url.includes('?')?'&':'?')+'kind=bouquet',{cache:'no-store'}).then(r=>r.json()).then(j=>{ if(j&&j.ok&&j.kind==='bouquet'&&typeof j.cheer==='number'){ server=true; base=j.cheer; } }).catch(()=>{})); },
-    add(){ mine++; lsSet(LS,mine); if(server){ pending++; if(!fT) fT=setTimeout(()=>flush(false),2500); } } }; })();
+  return { total:()=>server?base+pending:(!done?(cached!=null?cached+pending:null):mine), flush,
+    load(){ return ready||(ready=!url?Promise.resolve():fetch(url+(url.includes('?')?'&':'?')+'kind=bouquet',{cache:'no-store'}).then(r=>r.json()).then(j=>{ if(j&&j.ok&&j.kind==='bouquet'&&typeof j.cheer==='number'){ server=true; base=j.cheer; lsSet('jysh_cheer_srv',base); if(pending&&!fT) fT=setTimeout(()=>flush(false),2500); } }).catch(()=>{}).then(()=>{ if(!server) pending=0; done=true; })); },
+    add(){ mine++; lsSet(LS,mine); if(server||!done){ pending++; if(server&&!fT) fT=setTimeout(()=>flush(false),2500); } } }; })();
 
 /* 방명록 목록: 구글 시트 응답이 1~3초 걸리므로 미리 받아 둠. fresh=true면 새로 받되, 받는 중인 요청이 있으면 그걸 함께 씀 */
 let gbBusy=null, gbAt=0;
@@ -1348,11 +1348,11 @@ airdrop:{name:'AirDrop',title:'AirDrop',p2:true,icon:'<circle cx="12" cy="13" r=
   render(body,tk){
     body.innerHTML=`<p class="telhint">근처에서 축하를 기다리는 기기를 찾았습니다</p>
       <div class="radar" id="adR"><i></i><i></i><i></i><span class="sweep"></span><div class="tgt" id="adT"><span class="av">${HEART}</span><b>${esc(g.name.slice(1))} · ${esc(b.name.slice(1))}</b><small>축하 받는 중</small></div></div>
-      <div class="adcnt" aria-live="polite"><b id="adN">${CHEER.total().toLocaleString('ko-KR')}</b>개의 축하 불빛이 도착했습니다</div>
+      <div class="adcnt" aria-live="polite"><b id="adN">${CHEER.total()==null?'…':CHEER.total().toLocaleString('ko-KR')}</b>개의 축하 불빛이 도착했습니다</div>
       <button class="btn" type="button" id="adSend">축하 불빛 보내기</button>
       <p class="small">누를 때마다 불빛이 하나씩 날아갑니다</p>`;
     const R=$('#adR',body), N=$('#adN',body), T=$('#adT',body);
-    const show=()=>{ N.textContent=CHEER.total().toLocaleString('ko-KR'); };
+    const show=()=>{ const n=CHEER.total(); N.textContent=n==null?'…':n.toLocaleString('ko-KR'); };
     CHEER.load().then(()=>{ if(tk===token) show(); });
     $('#adSend',body).addEventListener('click',()=>{
       CHEER.add(); show(); N.classList.remove('bump'); void N.offsetWidth; N.classList.add('bump');
@@ -1668,7 +1668,7 @@ $('#wD').textContent=dtxt(); $('#battL').textContent=$('#battH').textContent=CON
 
 /* 잠금 해제 → 홈, 잠시 뒤 알림이 내려옴 */
 const banner=$('#banner'), lockEl=$('#lock'); let bT, opened=false;
-function unlock(){ if(opened) return; opened=true; lockEl.classList.add('gone'); wallHome(); setTimeout(()=>gbFetch(false).catch(()=>{}),1200); setTimeout(()=>CAKEW.load(false),1900);
+function unlock(){ if(opened) return; opened=true; lockEl.classList.add('gone'); wallHome(); setTimeout(()=>gbFetch(false).catch(()=>{}),1200); setTimeout(()=>CAKEW.load(false),1900); setTimeout(()=>CHEER.load(),2600);
   setTimeout(()=>{ lockEl.hidden=true; home.hidden=false; window.scrollTo(0,0);
     setTimeout(()=>{ if(cur) return; banner.classList.add('on'); bT=setTimeout(()=>banner.classList.remove('on'),6500); },1300); },700); }
 banner.addEventListener('click',()=>{ clearTimeout(bT); banner.classList.remove('on'); openApp('invite',$('#apps [data-id=invite]')); });
@@ -1701,7 +1701,8 @@ banner.addEventListener('click',()=>{ clearTimeout(bT); banner.classList.remove(
   }
   const mix=m=>`rgb(${[94,234,212].map((v,i)=>Math.round(lerp(v,[255,69,110][i],m))).join(',')})`;
   let hold=0, morph=0, holding=false, auto=false, greeting=false, done=false, tDone=0, last=performance.now(), alive=true, leaving=false, downAt=0;
-  const STAY=2500;                                   // 인증 뒤 인사 장면을 보여 주는 시간
+  const STAY=2500; let stay=STAY;
+  const lvRemain=()=>{ const v=LV.el; if(!LV.ok||reduced||!v||!isFinite(v.duration)||v.readyState<2) return STAY; return Math.max(1800,Math.min(4600,(v.duration-v.currentTime)/(v.playbackRate||1)*1000-80)); };                                   // 인증 뒤 인사 장면을 보여 주는 시간
   function leave(){ if(leaving) return; leaving=true; setTimeout(()=>alive=false,900); unlock(); }
   function frame(now){
     if(!alive) return;
@@ -1710,13 +1711,13 @@ banner.addEventListener('click',()=>{ clearTimeout(bT); banner.classList.remove(
       const on=holding||auto;
       hold=Math.max(0,Math.min(1,hold+(on?dt/(auto&&!holding?560:HOLD):-dt/500))); wallScan(hold*hold*.85);
       setCap(greeting?'WELCOME':on?`SCANNING… ${String(Math.round(hold*100)).padStart(2,'0')}%`:'BIOMETRIC AUTH REQUIRED');
-      if(hold>=1){ done=true; tDone=now; bgmStart(); lvPlay(); if(navigator.vibrate) try{navigator.vibrate([20,40,30]);}catch(_){}
+      if(hold>=1){ done=true; tDone=now; bgmStart(); lvPlay(); stay=lvRemain(); if(navigator.vibrate) try{navigator.vibrate([20,40,30]);}catch(_){}
         sealEl.classList.remove('holding');
         setCap('IDENTITY VERIFIED'); $('#sealSub').textContent='소중한 분, 환영합니다'; wall.gold.style.transition=''; wall.gold.style.opacity=''; wall.gold.classList.add('on'); }
     } else {
       morph=Math.min(1,(now-tDone)/MORPH);
       if(morph>=.5) sealEl.classList.add('fp-ok');
-      if(now-tDone>Math.max(MORPH,STAY)) leave();
+      if(now-tDone>Math.max(MORPH,stay)) leave();
     }
     ctx.clearRect(0,0,Wc,Hc); ctx.save();
     if(done&&morph>=1){ const s=1+Math.sin((now-tDone-MORPH)/420)*0.022; ctx.translate(cx,150); ctx.scale(s,s); ctx.translate(-cx,-150); }
@@ -1746,7 +1747,7 @@ banner.addEventListener('click',()=>{ clearTimeout(bT); banner.classList.remove(
   $('#fpBox').addEventListener('keydown',e=>{ if((e.key==='Enter'||e.key===' ')&&!done){ e.preventDefault(); holding=true; sealEl.classList.add('holding'); } });
   $('#sealSkip').addEventListener('click',()=>{ bgmStart();
     if(!LV.ok||reduced||greeting||done){ leave(); return; }       // 영상이 없거나 이미 보는 중이면 바로 넘어감
-    greeting=true; holding=false; auto=false; lvPlay(1.6); setCap('WELCOME'); $('#sealSub').textContent='소중한 분, 환영합니다'; setTimeout(leave,2600); });
+    greeting=true; holding=false; auto=false; lvPlay(1.6); setCap('WELCOME'); $('#sealSub').textContent='소중한 분, 환영합니다'; setTimeout(leave,Math.min(3600,lvRemain())); });
 })();
 })();
 </script>
