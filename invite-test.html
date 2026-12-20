@@ -176,9 +176,9 @@ img,video{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-
   <div class="noti"><span class="ic" style="background:linear-gradient(160deg,#5fe07f,#1fa94a)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14v10H10l-4 3v-3H5z"/></svg><img src="images/icons/invite.webp" alt="" onload="this.parentNode.classList.add('has-img')" onerror="this.remove()"></span><div><b>메시지 · 지금</b><span>초대장이 도착했습니다. 잠금을 풀어 확인하세요.</span></div></div>
   <div class="spring" aria-hidden="true"></div>
   <div class="fpwrap">
-    <div class="fpbox" id="fpBox" role="button" tabindex="0" aria-label="지문을 길게 눌러 잠금 풀기"><div class="fpring r-rip"></div><div class="fpring r-out"></div><div class="fpring r-in"></div><canvas id="fp"></canvas></div>
+    <div class="fpbox" id="fpBox" role="button" tabindex="0" aria-label="지문을 터치해 잠금 풀기"><div class="fpring r-rip"></div><div class="fpring r-out"></div><div class="fpring r-in"></div><canvas id="fp"></canvas></div>
     <div class="seal-cap" id="sealCap">BIOMETRIC AUTH REQUIRED</div>
-    <div class="seal-sub" id="sealSub">지문을 길게 눌러 인증하세요</div>
+    <div class="seal-sub" id="sealSub">지문을 터치해 주세요</div>
   </div>
   <button class="seal-skip" id="sealSkip" type="button">SKIP ›</button>
 </div>
@@ -1749,7 +1749,7 @@ banner.addEventListener('click',()=>{ clearTimeout(bT); banner.classList.remove(
   const mix=m=>`rgb(${[94,234,212].map((v,i)=>Math.round(lerp(v,[255,69,110][i],m))).join(',')})`;
   let hold=0, morph=0, holding=false, auto=false, greeting=false, done=false, tDone=0, last=performance.now(), alive=true, leaving=false, downAt=0;
   const STAY=2500; let stay=STAY;
-  const lvRemain=()=>{ const v=LV.el; if(!LV.ok||!v||!isFinite(v.duration)||v.readyState<2) return STAY; return Math.max(1800,Math.min(4600,(v.duration-v.currentTime)/(v.playbackRate||1)*1000-80)); };                                   // 인증 뒤 인사 장면을 보여 주는 시간
+  const lvRemain=()=>{ const v=LV.el; if(!LV.ok||!v||!isFinite(v.duration)||v.readyState<2) return STAY; if(v.paused||LV.blocked) return 1300; return Math.max(1800,Math.min(4600,(v.duration-v.currentTime)/(v.playbackRate||1)*1000-80)); };                                   // 인증 뒤 인사 장면을 보여 주는 시간
   function leave(){ if(leaving) return; leaving=true; setTimeout(()=>alive=false,900); unlock(); }
   function frame(now){
     if(!alive) return;
@@ -1764,7 +1764,7 @@ banner.addEventListener('click',()=>{ clearTimeout(bT); banner.classList.remove(
     } else {
       morph=Math.min(1,(now-tDone)/MORPH);
       if(morph>=.5) sealEl.classList.add('fp-ok');
-      if(now-tDone>Math.max(MORPH,stay)&&!(LV.blocked&&holding&&now-tDone<7000)) leave();
+      if(now-tDone>Math.max(MORPH,stay)&&!(LV.blocked&&holding&&now-tDone<1200)) leave();
     }
     ctx.clearRect(0,0,Wc,Hc); ctx.save();
     if(done&&morph>=1){ const s=1+Math.sin((now-tDone-MORPH)/420)*0.022; ctx.translate(cx,150); ctx.scale(s,s); ctx.translate(-cx,-150); }
@@ -1785,14 +1785,14 @@ banner.addEventListener('click',()=>{ clearTimeout(bT); banner.classList.remove(
   const up=()=>{
     if(done&&!leaving) bgmStart();                // 손을 뗀 순간 = 사용자 동작 → 배경음악 자동재생 허용
     else if(holding&&performance.now()-downAt<350){ auto=true; bgmStart(); lvPlay(.9); }       // 가볍게 탭: 스캔을 끝까지 이어 가고 인사 장면도 재생
-    else if(holding&&!done&&!auto) lvReset();          // 다 차기 전에 손을 떼면 서로 바라보는 처음 모습으로
+    else if(holding&&!done&&!auto){ auto=true; bgmStart(); }      // 누르다 일찍 떼어도 되돌리지 않고 끝까지 진행
     holding=false; if(!auto) sealEl.classList.remove('holding');
   };
   const lvKick=()=>{ const v=LV.el; if(!LV.ok||leaving||greeting||!(done||auto)||!v||v.ended) return; const was=v.paused||LV.blocked;
     try{ if(was&&v.currentTime<.9) v.currentTime=.9; v.playbackRate=CONFIG.lockVideoRate||1; const p=v.play(); p&&p.then(()=>{ LV.blocked=false; }).catch(()=>{}); }catch(_){}
     if(was&&done){ tDone=performance.now(); stay=Math.max(1800,Math.min(4600,((isFinite(v.duration)?v.duration:5)-Math.max(v.currentTime,.9))*1000-80)); } };
   addEventListener('touchend',lvKick,{passive:true}); addEventListener('click',lvKick);
-  addEventListener('pointerup',up); addEventListener('pointercancel',()=>{ if(holding&&!done&&!auto) lvReset(); holding=false; if(!auto) sealEl.classList.remove('holding'); });
+  addEventListener('pointerup',up); addEventListener('pointercancel',()=>{ if(holding&&!done&&!auto) auto=true; holding=false; if(!auto) sealEl.classList.remove('holding'); });
   sealEl.addEventListener('contextmenu',e=>e.preventDefault());
   $('#fpBox').addEventListener('keyup',e=>{ if(e.key==='Enter'||e.key===' '){ if(done) bgmStart(); holding=false; sealEl.classList.remove('holding'); } });
   $('#fpBox').addEventListener('keydown',e=>{ if((e.key==='Enter'||e.key===' ')&&!done){ e.preventDefault(); holding=true; sealEl.classList.add('holding'); } });
