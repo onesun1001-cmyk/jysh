@@ -1086,6 +1086,10 @@ function gbFetch(fresh){
   return gbBusy=fetch(CONFIG.guestbookUrl,{cache:'no-store'}).then(r=>r.json()).then(j=>{ if(j.ok){ state.gb=j.items||[]; gbAt=Date.now(); lsSet('jysh_gb_cache',state.gb.slice(0,30)); } }).finally(()=>{ gbBusy=null; });
 }
 { const c=lsGet('jysh_gb_cache',null); if(Array.isArray(c)&&c.length) state.gb=c.filter(it=>it&&typeof it.name==='string'&&typeof it.msg==='string'); }
+const CAKEW={ v:(()=>{ const n=lsGet('jysh_cake_world',null); return typeof n==='number'&&n>=0?Math.floor(n):null; })(), p:null, at:0,
+  set(n){ if(typeof n!=='number'||!(n>=0)) return; this.v=Math.max(this.v||0,Math.floor(n)); lsSet('jysh_cake_world',this.v); },
+  load(fresh){ const U=CONFIG.guestbookUrl||''; if(!U) return Promise.resolve(); if(this.p) return this.p; if(!fresh&&this.at&&Date.now()-this.at<60000) return Promise.resolve();
+    return this.p=fetch(U+(U.includes('?')?'&':'?')+'kind=cake',{cache:'no-store'}).then(r=>r.json()).then(j=>{ if(j&&j.ok&&j.kind==='cake'&&typeof j.best==='number'){ this.set(j.best); this.at=Date.now(); } }).catch(()=>{}).finally(()=>{ this.p=null; }); } };
 /* ════════════════════ 앱 ════════════════════ */
 const view=$('#appview'), home=$('#home'), bodyEl=$('#appBody');
 let cur=null, origin=null, token=0;
@@ -1370,7 +1374,7 @@ cake:{name:'케이크 쌓기',title:'케이크 쌓기',p2:true,icon:'<path d="M5
     let best=Math.max(0,Math.floor(Number(lsGet(LS,0))||0));
     const alive=()=>tk===token&&body.isConnected;
     // 전체 하객 중 최고 기록: 방명록과 같은 구글 시트에 숫자 하나만 저장 (이름 없음). 시트 스크립트가 새 버전일 때만 보임
-    const URL_=CONFIG.guestbookUrl||''; let world=null;
+    const URL_=CONFIG.guestbookUrl||''; let world=CAKEW.v;      // 잠금 해제 직후 미리 받아 둔 값(또는 지난번 값)을 바로 표시
     const worldTxt=()=>world==null?'':`전체 최고 기록 ${world}단`;
     const worldShow=()=>{ [q('#ckW0'),q('#ckW1')].forEach(e=>{ if(e){ e.textContent=worldTxt(); e.hidden=world==null; } }); };
     body.innerHTML=`<div class="ck">
@@ -1482,8 +1486,8 @@ cake:{name:'케이크 쌓기',title:'케이크 쌓기',p2:true,icon:'<path d="M5
     function finish(){ if(!alive()) return; cancelAnimationFrame(raf); const n=G.tiers.length, isNew=n>best; if(isNew){ best=n; lsSet(LS,best); }
       const gr=GRADES.find(x=>n>=x[0]); q('#ckFinal').textContent=n+'단'; q('#ckGrade').textContent='🏆 '+gr[1]; q('#ckGradeT').textContent=gr[2];
       const b1=q('#ckBest1'); b1.textContent=isNew&&n>0?`새 최고 기록! ${best}단`:`내 최고 기록: ${best}단`; b1.classList.toggle('new',isNew&&n>0);
-      if(world!=null&&n>world){ world=n; b1.textContent=`전체 1등! 새 최고 기록 ${n}단`; b1.classList.add('new');
-        fetch(URL_,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({kind:'cake',n})}).then(r=>r.json()).then(j=>{ if(j&&j.ok&&typeof j.best==='number'&&alive()){ world=Math.max(world,j.best); worldShow(); } }).catch(()=>{}); }
+      if(world!=null&&n>world){ world=n; CAKEW.set(n); b1.textContent=`전체 1등! 새 최고 기록 ${n}단`; b1.classList.add('new');
+        fetch(URL_,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({kind:'cake',n})}).then(r=>r.json()).then(j=>{ if(j&&j.ok&&typeof j.best==='number'){ CAKEW.set(j.best); if(alive()){ world=Math.max(world,j.best); worldShow(); } } }).catch(()=>{}); }
       worldShow(); show(scrO); artOver(n); q('#ckAgain').focus({preventScroll:true}); }
     function home0(){ show(scrS); q('#ckBest0').textContent='🏆 '+best+'단'; artStart(); }
 
@@ -1493,8 +1497,8 @@ cake:{name:'케이크 쌓기',title:'케이크 쌓기',p2:true,icon:'<path d="M5
     addEventListener('keydown',onKey);
     q('#ckGo').addEventListener('click',start); q('#ckAgain').addEventListener('click',start); q('#ckHome').addEventListener('click',()=>popLayer());
     q('#ckHowBtn').addEventListener('click',e=>{ const h=q('#ckHow'); h.hidden=!h.hidden; e.currentTarget.setAttribute('aria-expanded',String(!h.hidden)); artStart(); });
-    if(URL_) fetch(URL_+(URL_.includes('?')?'&':'?')+'kind=cake',{cache:'no-store'}).then(r=>r.json()).then(j=>{ if(j&&j.ok&&j.kind==='cake'&&typeof j.best==='number'&&alive()){ world=Math.max(world||0,j.best); worldShow(); if(!scrS.hidden) artStart(); } }).catch(()=>{});
-    home0(); requestAnimationFrame(()=>{ if(alive()&&!scrS.hidden) artStart(); });
+    CAKEW.load(true).then(()=>{ if(alive()&&CAKEW.v!=null){ world=Math.max(world||0,CAKEW.v); worldShow(); if(!scrS.hidden) artStart(); } });
+    worldShow(); home0(); requestAnimationFrame(()=>{ if(alive()&&!scrS.hidden) artStart(); });
   }},
 };
 const GRID=['invite','date','map','gallery','guest','acct','log','cert'], GRID2=['voice','health','airdrop','cake'], DOCK=['tel','music','set','share'];
@@ -1664,7 +1668,7 @@ $('#wD').textContent=dtxt(); $('#battL').textContent=$('#battH').textContent=CON
 
 /* 잠금 해제 → 홈, 잠시 뒤 알림이 내려옴 */
 const banner=$('#banner'), lockEl=$('#lock'); let bT, opened=false;
-function unlock(){ if(opened) return; opened=true; lockEl.classList.add('gone'); wallHome(); setTimeout(()=>gbFetch(false).catch(()=>{}),1200);
+function unlock(){ if(opened) return; opened=true; lockEl.classList.add('gone'); wallHome(); setTimeout(()=>gbFetch(false).catch(()=>{}),1200); setTimeout(()=>CAKEW.load(false),1900);
   setTimeout(()=>{ lockEl.hidden=true; home.hidden=false; window.scrollTo(0,0);
     setTimeout(()=>{ if(cur) return; banner.classList.add('on'); bT=setTimeout(()=>banner.classList.remove('on'),6500); },1300); },700); }
 banner.addEventListener('click',()=>{ clearTimeout(bT); banner.classList.remove('on'); openApp('invite',$('#apps [data-id=invite]')); });
