@@ -952,6 +952,53 @@ button.set-row:active{background:#E5E5EA}
 
 /* 상단 상태 표시줄 왼쪽의 '상현의 폰' 글자는 숨김 (자리는 그대로 두어 오른쪽 표시가 밀리지 않게) */
 #statL,#lock .sbar b{visibility:hidden}
+/* ═════ 메모 앱 = 축하 꽃다발 (화병에 꽃을 한 송이씩 꽂음. /family·/invite-test2 와 같은 화병을 함께 씀) ═════ */
+.bqa{display:flex;flex-direction:column;align-items:stretch;gap:12px;font-family:var(--sys);color:#000}
+.bqa .bq-head{text-align:center;padding:4px 0 0}
+.bqa .bq-head h3{margin:0;font-size:22px;font-weight:800;letter-spacing:-.02em}
+.bqa .bq-count{margin:4px 0 0;font-size:14.5px;color:#6c6c70}
+.bqa .bq-count b{color:#B8860B;font-weight:800;font-variant-numeric:tabular-nums}
+.bqa .bq-stage{position:relative;width:100%;max-width:310px;margin:0 auto}
+.bqa .bq-svg{display:block;width:100%;height:auto;overflow:visible}
+.bqa .bq-svg .fl{cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent}
+.bqa .bq-svg .fl .in{transition:transform .25s;transform-box:fill-box;transform-origin:50% 100%}
+.bqa .bq-svg .fl.sel .in{transform:scale(1.22)}
+.bqa .bq-svg .fl.new{animation:bqdrop 1.3s cubic-bezier(.3,.9,.3,1) both}
+@keyframes bqdrop{0%{transform:translateY(-260px);opacity:0}22%{opacity:1}76%{transform:translateY(5px)}100%{transform:none}}
+.bqa .bq-bubble{position:absolute;left:var(--bx,50%);top:var(--by,60%);z-index:2;width:min(90%,280px);padding:12px 14px 13px;border-radius:16px;background:rgba(255,255,255,.98);border:1px solid rgba(60,60,67,.14);box-shadow:0 10px 26px rgba(0,0,0,.14);text-align:left;opacity:0;transform:translate(-50%,8px);transition:opacity .25s,transform .25s;pointer-events:none}
+.bqa .bq-bubble.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.bqa .bq-bubble::before{content:'';position:absolute;left:var(--ax,50%);top:-6px;width:10px;height:10px;margin-left:-5px;background:#fff;border-left:1px solid rgba(60,60,67,.14);border-top:1px solid rgba(60,60,67,.14);transform:rotate(45deg)}
+.bqa .bq-bubble .bh{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;flex-wrap:wrap}
+.bqa .bq-bubble .bh svg{flex:0 0 auto;width:24px;height:30px}
+.bqa .bq-bubble .bh small{margin-left:auto;font-size:12.5px;font-weight:500;color:#8e8e93;white-space:nowrap}
+.bqa .bq-bubble p{margin:5px 0 0;font-size:15.5px;line-height:1.5;color:#1c1c1e;word-break:break-word}
+.bqa .bq-form{display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:18px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.bqa .bq-form>b{font-size:15px;font-weight:700}
+.bqa .bq-pick{display:grid;grid-template-columns:1fr 1fr;gap:8px;border:0;margin:0;padding:0;min-width:0}
+.bqa .bq-opt{position:relative}
+.bqa .bq-opt input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0}
+.bqa .bq-opt label{display:flex;align-items:center;gap:8px;min-height:58px;padding:6px 10px;border-radius:14px;background:var(--fill,#f2f2f7);border:2px solid transparent}
+.bqa .bq-opt label svg{flex:0 0 auto;width:28px;height:36px}
+.bqa .bq-opt label span{min-width:0}
+.bqa .bq-opt b{display:block;font-size:15px;font-weight:700;line-height:1.25}
+.bqa .bq-opt em{display:block;font-style:normal;font-size:12px;color:#6c6c70;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bqa .bq-opt input:checked+label{border-color:#FFCC00;background:#FFFBEA}
+.bqa .bq-opt input:focus-visible+label{outline:2px solid #FFCC00;outline-offset:2px}
+.bqa .bq-form input[type=text]{width:100%;min-height:48px;padding:0 14px;border:0;border-radius:12px;background:var(--fill,#f2f2f7);color:#000;font:inherit;font-size:16px}
+.bqa .bq-form input[type=text]::placeholder{color:#8e8e93}
+.bqa .bq-form input[type=text]:focus{outline:0;box-shadow:0 0 0 2px rgba(255,204,0,.7)}
+.bqa .bq-row{display:flex;align-items:center;gap:10px}
+.bqa .bq-row span{font-size:13px;color:#8e8e93;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bqa .bq-send{flex:1;min-height:50px;border:0;border-radius:14px;background:#FFCC00;color:#000;font:inherit;font-size:17px;font-weight:700;cursor:pointer}
+.bqa .bq-send:disabled{opacity:.6}
+.bqa .bq-list>b{display:block;margin:6px 2px 8px;font-size:13px;font-weight:600;color:#6c6c70}
+.bqa .bq-tags{display:flex;flex-wrap:wrap;gap:8px}
+.bqa .bq-tag{display:inline-flex;align-items:center;gap:5px;min-height:38px;padding:0 13px 0 8px;border-radius:999px;background:#fff;border:1px solid rgba(60,60,67,.12);font:inherit;font-size:14px;color:#000;cursor:pointer}
+.bqa .bq-tag svg{flex:0 0 auto;width:18px;height:23px}
+.bqa .bq-tag i{font-style:normal;color:#8e8e93}
+.bqa .bq-tag.sel{border-color:#FFCC00;background:#FFFBEA}
+.bqa .bq-more{align-self:center;margin-top:10px;min-height:40px;padding:0 18px;border:0;border-radius:99px;background:rgba(120,120,128,.14);font:inherit;font-size:14.5px;color:#000;cursor:pointer}
+@media (max-width:340px){.bqa .bq-opt label{min-height:52px;padding:5px 8px;gap:6px}.bqa .bq-opt b{font-size:14px}.bqa .bq-opt em{font-size:11px}}
 </style>
 <script>
 /* ════════════════════ 설정: 내용은 여기만 고치면 됩니다 ════════════════════ */
@@ -973,7 +1020,7 @@ const CONFIG={
   // 메시지 앱에서 하객이 고를 수 있는 답장과 그에 대한 대답. go: [열 앱, 버튼 글자]
   replies:[
     {q:'꼭 갈게요!',a:'정말이죠? 방금 캡처해 뒀어요 📸 2월 13일 낮 12시, 제일 반갑게 맞이하겠습니다.',go:['date','일정 보기']},
-    {q:'축하해요!',a:'고맙습니다! 그 마음, 메모 앱에 한 줄만 남겨 주세요. 평생 보관으로 설정해 뒀어요.',go:['guest','메모 열기']},
+    {q:'축하해요!',a:'고맙습니다! 그 마음, 메모 앱에 꽃 한 송이로 꽂아 주세요. 시들지 않게 평생 보관할게요.',go:['guest','메모 열기']},
     {q:'어디로 가면 돼요?',a:'건대입구역 5번 출구에서 걸어서 3분이에요! 길을 잃으시면 전화 주세요. 신랑이 뛰어나가겠습니다.',go:['map','지도 열기']},
   ],
   // 음성 메모 앱(홈 화면 2쪽). 파일을 audio/ 폴더에 넣으면 재생되고, 없으면 '준비 중'으로 보입니다.
@@ -1105,6 +1152,40 @@ function gbFetch(fresh){
   return gbBusy=fetch(CONFIG.guestbookUrl,{cache:'no-store'}).then(r=>r.json()).then(j=>{ if(j.ok){ state.gb=j.items||[]; gbAt=Date.now(); lsSet('jysh_gb_cache',state.gb.slice(0,30)); } }).finally(()=>{ gbBusy=null; });
 }
 { const c=lsGet('jysh_gb_cache',null); if(Array.isArray(c)&&c.length) state.gb=c.filter(it=>it&&typeof it.name==='string'&&typeof it.msg==='string'); }
+/* 축하 꽃다발 저장소: /family·/invite-test2 와 같은 화병(구글 시트 bouquet 탭)을 함께 씀. 잠금 해제 직후 미리 받아 두고, 지난번 목록은 기기에 남겨 바로 보여 줌 */
+const BQ=(()=>{
+  const KINDS={
+    tulip:{name:'튤립', mean:'영원한 사랑', emoji:'🌷', stem:'#8DB7A2',
+      head:'<path d="M-9.5 -3 C-11 7 -5.5 12.5 0 12.5 C5.5 12.5 11 7 9.5 -3 C6.5 0 4 -7 0 -12.5 C-4 -7 -6.5 0 -9.5 -3Z" fill="#F4B7A8" stroke="#D98A76" stroke-width="1" stroke-linejoin="round"/><path d="M-4 -5 C-5 2 -3 8 0 12.5 C3 8 5 2 4 -5 C2.5 -3 1 -6 0 -8 C-1 -6 -2.5 -3 -4 -5Z" fill="#F8CEC2" stroke="#D98A76" stroke-width=".8" stroke-linejoin="round"/>'},
+    freesia:{name:'프리지아', mean:'새로운 시작', emoji:'🌼', stem:'#9DBF9C',
+      head:'<g fill="#F3E0A6" stroke="#C7A55B" stroke-width=".9" stroke-linejoin="round"><path d="M0 12 C-3 6 -9 3 -12 5" fill="none"/><circle cx="-12.5" cy="3.5" r="2.3"/><circle cx="-8" cy="1.5" r="3"/><g><ellipse cx="0" cy="-8" rx="3.6" ry="5.5"/><ellipse cx="0" cy="-8" rx="3.6" ry="5.5" transform="rotate(72 0 -1)"/><ellipse cx="0" cy="-8" rx="3.6" ry="5.5" transform="rotate(144 0 -1)"/><ellipse cx="0" cy="-8" rx="3.6" ry="5.5" transform="rotate(216 0 -1)"/><ellipse cx="0" cy="-8" rx="3.6" ry="5.5" transform="rotate(288 0 -1)"/></g><circle cx="0" cy="-1" r="2.2" fill="#E2BE6E"/></g>'},
+    euca:{name:'유칼립투스', mean:'변치 않는 믿음', emoji:'🌿', stem:'#7FAE9B',
+      head:'<path d="M0 12V-13" fill="none" stroke="#7FAE9B" stroke-width="1.1" stroke-linecap="round"/><g fill="#BFDDD0" stroke="#6FA08D" stroke-width=".9"><circle cx="-6" cy="7" r="5.2"/><circle cx="6" cy="3" r="5"/><circle cx="-5.5" cy="-2.5" r="4.6"/><circle cx="5" cy="-6.5" r="4.2"/><circle cx="-4" cy="-11" r="3.6"/><circle cx="1.5" cy="-15" r="3"/></g>'},
+    gyp:{name:'안개꽃', mean:'맑은 마음', emoji:'🤍', stem:'#A9C4AE',
+      head:'<g fill="none" stroke="#A9C4AE" stroke-width=".8" stroke-linecap="round"><path d="M0 12 C0 5 -1 0 -6 -6 M0 6 C3 1 7 -2 10 -4 M-1 1 C-5 0 -9 1 -12 3 M0 4 C1 -3 2 -8 2 -13 M-4 -3 C-6 -8 -9 -10 -11 -11 M6 -1 C7 -6 8 -9 11 -11"/></g><g fill="#FFFDF4" stroke="#C4AE80" stroke-width=".85"><circle cx="-6" cy="-6.5" r="2.9"/><circle cx="10" cy="-4.5" r="2.7"/><circle cx="-12.5" cy="3" r="2.5"/><circle cx="2" cy="-14" r="2.9"/><circle cx="-11.5" cy="-11.5" r="2.5"/><circle cx="11.5" cy="-11.5" r="2.5"/><circle cx="-2.5" cy="-12" r="2.1"/><circle cx="5.5" cy="-9" r="2.3"/><circle cx="-7.5" cy="-1" r="2.1"/></g>'}
+  };
+  const ORDER=['tulip','freesia','euca','gyp'];
+  // 처음부터 꽂혀 있는 다섯 송이(신랑·신부가 꽂아 둔 꽃). 다른 페이지와 같아야 꽃 자리가 똑같이 나옴
+  const SEED=[
+    {k:'tulip',   n:'상현 ♥ 지윤', m:'첫 꽃은 저희가 꽂아 둘게요'},
+    {k:'euca',    n:'상현',        m:'와 주셔서 고맙습니다'},
+    {k:'freesia', n:'지윤',        m:'함께해 주셔서 감사해요'},
+    {k:'gyp',     n:'상현 ♥ 지윤', m:'2021.06.20 우리의 시작'},
+    {k:'freesia', n:'상현 ♥ 지윤', m:'2027.02.13 새로운 시작'}
+  ].map(f=>({...f,ts:0,seed:true}));
+  const LS='jysh_bouquet_v1', LC='jysh_bq_cache', U=CONFIG.guestbookUrl||'';
+  const ok=f=>f&&KINDS[f.k]&&typeof f.n==='string'&&typeof f.m==='string';
+  const c0=lsGet(LC,null);
+  let guest=(Array.isArray(c0)?c0:lsGet(LS,[])).filter(ok), server=false, p=null, at=0;
+  return { KINDS, ORDER, all:()=>SEED.concat(guest),
+    load(fresh){ if(!U) return Promise.resolve(); if(p) return p; if(!fresh&&at&&Date.now()-at<60000) return Promise.resolve();
+      return p=fetch(U+(U.includes('?')?'&':'?')+'kind=bouquet',{cache:'no-store'}).then(r=>r.json()).then(j=>{ if(!(j&&j.ok&&j.kind==='bouquet')) return;
+        server=true; at=Date.now(); guest=(j.items||[]).map(it=>({k:it.flower,n:String(it.name||''),m:String(it.msg||''),ts:it.ts})).filter(ok).reverse(); lsSet(LC,guest.slice(-120)); }).catch(()=>{}).finally(()=>{ p=null; }); },
+    // 꽃 한 송이 꽂기. 서버가 꽃다발을 모르는 예전 버전이면 이 기기에만 저장 (모르는 요청을 방명록에 적어 버리지 않게)
+    async add(k,n,m,hp){ if(!server) await this.load(true);
+      if(server){ const j=await fetch(U,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({kind:'flower',flower:k,name:n,msg:m,website:hp||''})}).then(r=>r.json()); if(!j||!j.ok){ const e=new Error('fail'); e.code=j&&j.error; throw e; } }
+      guest.push({k,n,m,ts:Date.now()}); lsSet(server?LC:LS,guest.slice(-200)); return guest.length+SEED.length-1; } };
+})();
 const CAKEW={ id:(()=>{ let s=String(lsGet('jysh_cake_id','')||''); if(!/^[a-z0-9]{12,32}$/.test(s)){ s=Array.from({length:16},()=>'abcdefghijklmnopqrstuvwxyz0123456789'[Math.floor(Math.random()*36)]).join(''); lsSet('jysh_cake_id',s); } return s; })(),
   top:(()=>{ const a=lsGet('jysh_cake_top',null); return Array.isArray(a)?a.filter(n=>typeof n==='number'&&n>0).slice(0,3):null; })(), rank:0, mine:0, p:null, at:0,
   take(j){ if(!j||!j.ok) return; const top=Array.isArray(j.top)?j.top.map(Number).filter(n=>n>0).slice(0,3):(typeof j.best==='number'?(j.best>0?[Math.floor(j.best)]:[]):null); if(!top) return;
@@ -1197,32 +1278,80 @@ gallery:{name:'사진',title:'사진',bg:'linear-gradient(160deg,#ffd166,#f08c00
   }},
 
 /* 메모 = 방명록 */
-guest:{name:'메모',title:'메모 · 방명록',bg:'linear-gradient(160deg,#ffe27a,#e0a800)',icon:'<path d="M6 4h9l4 4v12H6z"/><path d="M9 11h7M9 15h7"/>',
+guest:{name:'메모',title:'메모 · 축하 꽃다발',bg:'linear-gradient(160deg,#ffe27a,#e0a800)',icon:'<path d="M6 4h9l4 4v12H6z"/><path d="M9 11h7M9 15h7"/>',
   render(body,tk){
-    body.innerHTML=`<form class="gcard compose" id="gbForm" novalidate>
-        <div><label class="sr" for="gbN">이름</label><input id="gbN" maxlength="20" autocomplete="name" enterkeyhint="next" placeholder="이름"></div>
-        <div><label class="sr" for="gbM">축하 인사</label><textarea id="gbM" rows="3" maxlength="300" placeholder="축하 인사를 남겨 주세요"></textarea></div>
-        <input class="hp" id="gbHp" tabindex="-1" autocomplete="off" aria-hidden="true">
-        <button class="send" type="submit" id="gbSend">남기기</button></form>
-      <p class="small" id="gbNote">불러오는 중…</p><div id="gbList"></div>
-      <button class="more" type="button" id="gbMore" hidden>더 보기</button>`;
-    const URL_=CONFIG.guestbookUrl, list=$('#gbList',body), note=$('#gbNote',body), more=$('#gbMore',body), send=$('#gbSend',body); const PAGE=6; let shown=PAGE;
-    const fmt=ts=>{ const d=new Date(ts); return `${d.getMonth()+1}월 ${d.getDate()}일`; };
-    function render(){ const items=state.gb||[]; list.textContent='';
-      items.slice(0,shown).forEach(it=>{ const n=el('div','note'), p=el('p'), s=el('small'); p.textContent=it.msg; s.textContent=`${it.name} · ${fmt(it.ts)}`; n.append(p,s); list.append(n); });   // 글은 textContent로만 넣음
-      more.hidden=items.length<=shown; note.hidden=!!items.length; note.textContent='아직 메모가 없습니다. 첫 축하를 남겨 주세요.'; }
-    more.addEventListener('click',()=>{ shown+=PAGE; render(); });
-    if(state.gb) render();
-    gbFetch(true).then(()=>{ if(tk===token) render(); }).catch(()=>{ if(tk===token&&!state.gb){ note.hidden=false; note.textContent='메모를 불러오지 못했습니다. 잠시 후 다시 열어 주세요.'; } });
-    $('#gbForm',body).addEventListener('submit',async e=>{ e.preventDefault();
-      const name=$('#gbN',body).value.trim().slice(0,20), msg=$('#gbM',body).value.trim().slice(0,300);
-      if(!name||!msg){ toast('이름과 글을 모두 적어 주세요'); (name?$('#gbM',body):$('#gbN',body)).focus(); return; }
-      send.disabled=true; send.textContent='남기는 중…'; let it={ts:Date.now(),name,msg}, ok=false;
-      try{ const r=await fetch(URL_,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({name,msg,website:$('#gbHp',body).value})}); const j=await r.json(); ok=!!j.ok; if(j.item) it=j.item;
-           if(!ok) toast(j.error==='busy'?'지금 글이 몰리고 있어요. 잠시 후 다시 눌러 주세요':'메모를 남기지 못했어요. 다시 눌러 주세요'); }
-      catch(err){ toast('메모를 남기지 못했어요. 연결을 확인해 주세요'); }
-      send.disabled=false; send.textContent='남기기'; if(!ok) return;
-      (state.gb=state.gb||[]).unshift(it); state.sign=true; $('#gbM',body).value=''; if(tk===token) render(); toast('메모가 남았습니다. 고맙습니다!'); });
+    const K=BQ.KINDS, NS='http://www.w3.org/2000/svg', MAXV=40, TAGS=8;
+    const ic=k=>`<svg viewBox="-16 -19 32 41" aria-hidden="true"><path d="M0 11V21" fill="none" stroke="${K[k].stem}" stroke-width="1.3" stroke-linecap="round"/>${K[k].head}</svg>`;
+    body.innerHTML=`<div class="bqa">
+      <div class="bq-head"><h3>축하 꽃다발</h3><p class="bq-count" id="bqCount" aria-live="polite"></p></div>
+      <div class="bq-stage" id="bqStage">
+        <svg class="bq-svg" viewBox="0 0 320 372" role="group" aria-label="축하 꽃이 꽂힌 유리 화병">
+          <defs>
+            <linearGradient id="bqGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".8"/><stop offset=".55" stop-color="#E4EFEC" stop-opacity=".38"/><stop offset="1" stop-color="#D5E4E0" stop-opacity=".5"/></linearGradient>
+            <linearGradient id="bqWater" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#BFD9D3" stop-opacity=".34"/><stop offset="1" stop-color="#A9CBC4" stop-opacity=".18"/></linearGradient>
+            <clipPath id="bqClip"><path d="M128 238 C130 250 138 252 138 260 C132 276 108 288 110 314 C112 336 126 348 140 350 L180 350 C194 348 208 336 210 314 C212 288 188 276 182 260 C182 252 190 250 192 238 Z"/></clipPath>
+          </defs>
+          <ellipse cx="160" cy="354" rx="66" ry="6" fill="#000" opacity=".06"/>
+          <g id="bqFlowers"></g>
+          <g clip-path="url(#bqClip)"><path d="M100 296 C128 290 190 302 222 294 L222 360 L100 360 Z" fill="url(#bqWater)"/></g>
+          <path d="M128 238 C130 250 138 252 138 260 C132 276 108 288 110 314 C112 336 126 348 140 350 L180 350 C194 348 208 336 210 314 C212 288 188 276 182 260 C182 252 190 250 192 238" fill="url(#bqGlass)" stroke="#AFC1BD" stroke-width="1.1" stroke-linejoin="round"/>
+          <ellipse cx="160" cy="238" rx="32" ry="5.5" fill="#FFFFFF" fill-opacity=".4" stroke="#AFC1BD" stroke-width="1"/>
+          <path d="M112 296 C132 290 186 302 208 295" fill="none" stroke="#9FBDB7" stroke-width=".8" opacity=".7"/>
+          <path d="M121 300 C118 314 122 330 134 341" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" opacity=".9"/>
+          <path d="M143 262 C140 268 135 273 130 278" fill="none" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" opacity=".75"/>
+        </svg>
+        <div class="bq-bubble" id="bqBubble" role="status"></div>
+      </div>
+      <form class="bq-form" id="bqForm" autocomplete="off" novalidate><b>꽃 한 송이 꽂기</b>
+        <fieldset class="bq-pick" id="bqPick"><legend class="sr">꽂을 꽃 고르기</legend>`+
+        BQ.ORDER.map((k,i)=>`<div class="bq-opt"><input type="radio" name="bqKind" id="bqK-${k}" value="${k}"${i?'':' checked'}><label for="bqK-${k}">${ic(k)}<span><b>${K[k].name}</b><em>${K[k].mean}</em></span></label></div>`).join('')+`</fieldset>
+        <label class="sr" for="bqName">이름</label><input id="bqName" type="text" maxlength="20" placeholder="이름" autocomplete="name" enterkeyhint="next">
+        <label class="sr" for="bqMsg">리본에 적을 말</label><input id="bqMsg" type="text" maxlength="25" placeholder="리본에 적을 말 (25자까지)" enterkeyhint="send">
+        <input class="hp" id="bqHp" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <div class="bq-row"><span id="bqLen">0 / 25</span><button class="bq-send" type="submit" id="bqSend">화병에 꽃 꽂기</button></div></form>
+      <div class="bq-list"><b>리본</b><div class="bq-tags" id="bqTags"></div></div>
+      <button class="bq-more" type="button" id="bqMore" hidden>리본 더 보기</button></div>`;
+    const q=s=>$(s,body), stage=q('#bqStage'), layer=q('#bqFlowers'), bubble=q('#bqBubble'), tags=q('#bqTags'), more=q('#bqMore'), form=q('#bqForm'), nameI=q('#bqName'), msgI=q('#bqMsg'), send=q('#bqSend');
+    let sel=-1, tagShown=TAGS;
+    // i번째 꽃의 자리: 화병 입구(160,238)에서 부채꼴로. 번호로 정해지므로 어느 페이지에서 열어도 같은 모양
+    const fr=x=>x-Math.floor(x);
+    const slot=i=>{ const a=(fr(i*0.75487767+0.5)-0.5)*2*58, r=74+fr(i*0.56984029+0.5)*112, rad=a*Math.PI/180; return {a, hx:160+Math.sin(rad)*r*0.82, hy:238-Math.cos(rad)*r, mx:160+a/58*22, bx:160+a/58*9}; };
+    function draw(f,i,isNew){ const s=slot(i), g=document.createElementNS(NS,'g');
+      g.setAttribute('class','fl'+(isNew?' new':'')); g.setAttribute('tabindex','0'); g.setAttribute('role','button'); g.setAttribute('aria-label',`${f.n}님의 ${K[f.k].name}: ${f.m}`); g.dataset.i=i;
+      const lean=(s.a*0.55).toFixed(1), tx=s.hx-Math.sin(s.a*0.55*Math.PI/180)*14, ty=s.hy+Math.cos(s.a*0.55*Math.PI/180)*14;
+      g.innerHTML=`<path d="M${s.bx.toFixed(1)} 336 Q${s.mx.toFixed(1)} 262 ${s.mx.toFixed(1)} 238 Q${s.mx.toFixed(1)} ${(238-(238-ty)*0.45).toFixed(1)} ${tx.toFixed(1)} ${ty.toFixed(1)}" fill="none" stroke="${K[f.k].stem}" stroke-width="1.3" stroke-linecap="round"/>`
+        +`<g transform="translate(${s.hx.toFixed(1)} ${s.hy.toFixed(1)}) rotate(${lean}) scale(1.22)"><circle r="17" fill="transparent"/><g class="in">${K[f.k].head}</g></g>`;
+      layer.appendChild(g); }
+    function mark(){ $$('.fl',layer).forEach(g=>g.classList.toggle('sel',+g.dataset.i===sel)); $$('.bq-tag',tags).forEach(b=>b.classList.toggle('sel',+b.dataset.i===sel)); }
+    function render(newIdx){ const A=BQ.all(), from=Math.max(0,A.length-MAXV); layer.textContent='';
+      for(let i=from;i<A.length;i++) draw(A[i],i,i===newIdx);
+      q('#bqCount').innerHTML=`지금까지 <b>${A.length}</b>송이의 축하 꽃이 피었습니다`;
+      tags.textContent='';
+      A.map((f,i)=>[f,i]).reverse().slice(0,tagShown).forEach(([f,i])=>{ const b=el('button','bq-tag'); b.type='button'; b.dataset.i=i; b.innerHTML=ic(f.k); const t=el('span'); t.textContent=f.n+' '; const m=el('i'); m.textContent='· '+K[f.k].mean; t.appendChild(m); b.appendChild(t); tags.appendChild(b); });   // 이름·문구는 textContent 로만 넣음
+      more.hidden=A.length<=tagShown; if(sel>=0) mark(); }
+    function show(i){ const A=BQ.all(), f=A[i]; if(!f) return; sel=i; mark(); bubble.textContent='';
+      const h=el('div','bh'); h.innerHTML=ic(f.k); const n=el('span'); n.textContent=f.n; const s=el('small'); s.textContent=K[f.k].name+' · '+K[f.k].mean; h.append(n,s); const p=el('p'); p.textContent=f.m; bubble.append(h,p);
+      const sw=stage.clientWidth, bw=Math.min(sw*0.9,280), sl=slot(i), inVase=i>=A.length-MAXV, fx=inVase?sl.hx/320*sw:sw/2, cx=Math.max(bw/2+2,Math.min(sw-bw/2-2,fx));
+      bubble.style.setProperty('--bx',cx+'px'); bubble.style.setProperty('--by',(inVase?(sl.hy+26)/372*100:62)+'%'); bubble.style.setProperty('--ax',Math.max(16,Math.min(bw-16,fx-(cx-bw/2)))+'px'); bubble.classList.add('on'); }
+    function hide(){ sel=-1; mark(); bubble.classList.remove('on'); }
+    layer.addEventListener('click',e=>{ const g=e.target.closest('.fl'); if(g){ e.stopPropagation(); +g.dataset.i===sel?hide():show(+g.dataset.i); } });
+    layer.addEventListener('keydown',e=>{ const g=e.target.closest('.fl'); if(g&&(e.key==='Enter'||e.key===' ')){ e.preventDefault(); show(+g.dataset.i); } });
+    tags.addEventListener('click',e=>{ const b=e.target.closest('.bq-tag'); if(!b) return; e.stopPropagation(); if(+b.dataset.i===sel){ hide(); return; } show(+b.dataset.i); stage.scrollIntoView({behavior:'smooth',block:'center'}); });
+    body.firstElementChild.addEventListener('click',e=>{ if(sel>=0&&!e.target.closest('#bqBubble')) hide(); });
+    more.addEventListener('click',()=>{ tagShown+=12; render(); });
+    msgI.addEventListener('input',()=>{ q('#bqLen').textContent=`${msgI.value.length} / 25`; });
+    form.addEventListener('submit',async e=>{ e.preventDefault();
+      const k=(form.querySelector('input[name=bqKind]:checked')||{}).value, n=nameI.value.trim().slice(0,20), m=msgI.value.trim().slice(0,25);
+      if(!K[k]||!n||!m){ toast('이름과 리본에 적을 말을 모두 적어 주세요'); (n?msgI:nameI).focus(); return; }
+      send.disabled=true; send.textContent='꽂는 중…'; let idx=-1;
+      try{ idx=await BQ.add(k,n,m,q('#bqHp').value); }
+      catch(err){ toast(err&&err.code==='busy'?'지금 꽃이 몰리고 있어요. 잠시 후 다시 눌러 주세요':'꽃을 꽂지 못했어요. 연결을 확인하고 다시 눌러 주세요'); }
+      if(tk!==token) return; send.disabled=false; send.textContent='화병에 꽃 꽂기'; if(idx<0) return;
+      state.sign=true; msgI.value=''; msgI.blur(); q('#bqLen').textContent='0 / 25'; tagShown=Math.max(tagShown,TAGS); hide(); render(idx);
+      stage.scrollIntoView({behavior:'smooth',block:'center'}); try{ navigator.vibrate&&navigator.vibrate(20); }catch(_){}
+      toast(`${K[k].emoji} ${K[k].name} 한 송이가 꽂혔습니다`); });
+    render();
+    BQ.load(true).then(()=>{ if(tk===token&&body.isConnected) render(); });
   }},
 
 /* 지갑 = 마음 전하실 곳 */
@@ -1290,7 +1419,7 @@ set:{name:'설정',title:'설정',dock:true,bg:'linear-gradient(160deg,#aab2c0,#
     if(state.sub==='update'&&!state.dev){ state.dev=true; const bd=$('#dk-set .badge'); bd&&bd.remove(); }      // 업데이트 화면을 찾아 들어오면 완료
     if(state.opened.size) state.wopen=true;
     lsSet('jysh_chk_v1',{u:state.dev?1:0,w:state.wopen?1:0,s:state.sign?1:0});
-    const items=[['지문으로 잠금 해제',true],['지갑 봉인 스티커 개봉',state.wopen],['숨은 업데이트 찾기',state.dev],['메모에 축하 글 남기기',state.sign]], n=items.filter(x=>x[1]).length;
+    const items=[['지문으로 잠금 해제',true],['지갑 봉인 스티커 개봉',state.wopen],['숨은 업데이트 찾기',state.dev],['메모에 꽃 한 송이 꽂기',state.sign]], n=items.filter(x=>x[1]).length;
     const CHEV='<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>';
     if(state.sub==='update'){ renderUpdate(); return; }
     body.innerHTML=`<div class="pf"><span class="av" aria-hidden="true">${HEART}</span><div><b>${esc(g.name.slice(1))} · ${esc(b.name.slice(1))}</b><small>결혼 계정 · ${dtxt()}</small></div></div>
@@ -1718,7 +1847,7 @@ $('#wD').textContent=dtxt(); $('#battL').textContent=$('#battH').textContent=CON
 
 /* 잠금 해제 → 홈, 잠시 뒤 알림이 내려옴 */
 const banner=$('#banner'), lockEl=$('#lock'); let bT, opened=false;
-function unlock(){ if(opened) return; opened=true; sessSave(cur); lockEl.classList.add('gone'); wallHome(); setTimeout(()=>gbFetch(false).catch(()=>{}),1200); setTimeout(()=>CAKEW.load(false),1900); setTimeout(()=>CHEER.load(),2600);
+function unlock(){ if(opened) return; opened=true; sessSave(cur); lockEl.classList.add('gone'); wallHome(); setTimeout(()=>BQ.load(false),1200); setTimeout(()=>CAKEW.load(false),1900); setTimeout(()=>CHEER.load(),2600);
   setTimeout(()=>{ lockEl.hidden=true; home.hidden=false; window.scrollTo(0,0);
     setTimeout(()=>{ if(cur) return; banner.classList.add('on'); bT=setTimeout(()=>banner.classList.remove('on'),6500); },1300); },700); }
 banner.addEventListener('click',()=>{ clearTimeout(bT); banner.classList.remove('on'); openApp('invite',$('#apps [data-id=invite]')); });
