@@ -439,7 +439,6 @@
     <div id="accounts"></div>
   </section>
 
-  <!-- 축하 글 -->
   <!-- 축하 꽃다발 -->
   <section id="bouquet">
     <h2>축하 꽃다발</h2>
@@ -477,21 +476,6 @@
       <button class="btn" id="bqSend" type="submit" style="width:100%">화병에 꽃 꽂기</button>
     </form>
     <div class="bq-note" id="bqNote" hidden></div>
-  </section>
-
-  <section>
-    <h2>축하 글 남기기</h2>
-    <form class="gb-form" id="gbForm" autocomplete="off">
-      <label for="gbName">이름</label>
-      <input id="gbName" type="text" maxlength="20" required>
-      <label for="gbMsg">축하 글</label>
-      <textarea id="gbMsg" maxlength="300" required></textarea>
-      <input id="gbHp" type="text" name="website" tabindex="-1" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
-      <button class="btn" id="gbSend" type="submit" style="width:100%">축하 글 올리기</button>
-    </form>
-    <div class="gb-note" id="gbNote" hidden></div>
-    <div id="gbList"></div>
-    <div class="btns"><button class="btn line" type="button" id="gbMore" hidden>이전 글 더 보기</button></div>
   </section>
 
   <!-- 전달 -->
@@ -725,48 +709,6 @@ $('#accounts').innerHTML = [['신랑측',CONFIG.accounts.groom],['신부측',CON
   list.map(a=>`<div class="row"><div class="who">${a.who}</div><div class="num">${a.bank} ${a.num}</div>`+
     `<button class="btn line" type="button" data-copy="${a.bank} ${a.num}">계좌번호 복사하기</button></div>`).join('')+`</details>`).join('');
 document.addEventListener('click',e=>{ const t=e.target.closest('[data-copy]'); if(t) copyText(t.dataset.copy,'계좌번호를 복사했습니다'); });
-
-/* ── 축하 글 (젊은 하객용과 같은 저장소) ── */
-(function(){
-  const URL_=CONFIG.guestbookUrl, list=$('#gbList'), form=$('#gbForm'), nameI=$('#gbName'), msgI=$('#gbMsg'), send=$('#gbSend'), more=$('#gbMore'), note=$('#gbNote');
-  const PAGE=5; let items=[], shown=PAGE;
-  const fmt=ts=>{ const d=new Date(ts); return `${d.getFullYear()}.${pad(d.getMonth()+1)}.${pad(d.getDate())}`; };
-  function render(){
-    list.textContent='';
-    if(!items.length){ const e=document.createElement('div'); e.className='gb-empty'; e.textContent='아직 올라온 글이 없습니다. 첫 축하 글을 남겨 주세요.'; list.appendChild(e); }
-    items.slice(0,shown).forEach(it=>{              // 글은 반드시 textContent로만 넣음 (스크립트 삽입 방지)
-      const el=document.createElement('div'); el.className='gb-item';
-      const nm=document.createElement('span'); nm.className='nm'; nm.textContent=it.name;
-      const tm=document.createElement('span'); tm.className='tm'; tm.textContent=fmt(it.ts);
-      const tx=document.createElement('div'); tx.className='tx'; tx.textContent=it.msg;
-      el.append(nm,tm,tx); list.appendChild(el);
-    });
-    more.hidden=items.length<=shown;
-  }
-  async function load(){
-    if(!URL_){ form.hidden=true; note.hidden=false; note.textContent='축하 글 기능은 준비 중입니다.'; return; }
-    if(!items.length){ try{ const c=JSON.parse(localStorage.getItem('jysh_gb_cache')||'null'); if(Array.isArray(c)) items=c.filter(it=>it&&typeof it.name==='string'&&typeof it.msg==='string'); }catch(e){} if(items.length) render(); }      // 지난번에 받은 목록을 먼저 보여 줌
-    try{ const r=await fetch(URL_,{cache:'no-store'}); const j=await r.json(); if(j.ok){ items=j.items||[]; try{ localStorage.setItem('jysh_gb_cache',JSON.stringify(items.slice(0,30))); }catch(e){} } }
-    catch(e){ if(!items.length){ note.hidden=false; note.textContent='축하 글을 불러오지 못했습니다. 잠시 후 다시 열어 주세요.'; } }
-    render();
-  }
-  more.onclick=()=>{ shown+=PAGE; render(); };
-  form.addEventListener('submit',async e=>{
-    e.preventDefault();
-    const name=nameI.value.trim().slice(0,20), msg=msgI.value.trim().slice(0,300);
-    if(!name||!msg){ toast('이름과 축하 글을 모두 적어 주세요'); return; }
-    send.disabled=true; send.textContent='올리는 중입니다…';
-    let it={ts:Date.now(),name,msg}, ok=false;
-    try{ const r=await fetch(URL_,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({name,msg,website:$('#gbHp').value})});
-         const j=await r.json(); ok=!!j.ok; if(j.item) it=j.item;
-         if(!ok) toast(j.error==='busy'?'지금 글이 몰리고 있습니다. 잠시 후 다시 눌러 주세요':'글을 올리지 못했습니다. 다시 눌러 주세요'); }
-    catch(err){ toast('글을 올리지 못했습니다. 인터넷 연결을 확인해 주세요'); }
-    send.disabled=false; send.textContent='축하 글 올리기';
-    if(!ok) return;
-    items.unshift(it); msgI.value=''; render(); toast('축하 글이 올라갔습니다. 감사합니다');
-  });
-  load();
-})();
 
 /* ══════════ 축하 꽃다발 ══════════
    저장: 시트 스크립트가 새 버전(응답에 kind:'bouquet')일 때만 서버에 저장·조회합니다.
