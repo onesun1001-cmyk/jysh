@@ -841,7 +841,7 @@ const lsSet=(k,v)=>{ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){}
   guest=lsGet(LS,[]).filter(okF); render();
   SHARED.load().then(j=>{
     if(!j) return;
-    server=true;
+    server=true; lsSet(LS,[]);      // 서버에 연결되기 전에 이 기기에만 저장해 둔 꽃(시험용 등)은 이제 지움. 화병은 시트에 있는 꽃만 보여 줌
     guest=(j.items||[]).map(it=>({k:it.flower,n:String(it.name||''),m:String(it.msg||''),ts:it.ts})).filter(okF).reverse();   // 서버는 최신순 → 오래된 순으로
     render();
   });

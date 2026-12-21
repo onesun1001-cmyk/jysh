@@ -1180,7 +1180,7 @@ const BQ=(()=>{
   return { KINDS, ORDER, all:()=>SEED.concat(guest),
     load(fresh){ if(!U) return Promise.resolve(); if(p) return p; if(!fresh&&at&&Date.now()-at<60000) return Promise.resolve();
       return p=fetch(U+(U.includes('?')?'&':'?')+'kind=bouquet',{cache:'no-store'}).then(r=>r.json()).then(j=>{ if(!(j&&j.ok&&j.kind==='bouquet')) return;
-        server=true; at=Date.now(); guest=(j.items||[]).map(it=>({k:it.flower,n:String(it.name||''),m:String(it.msg||''),ts:it.ts})).filter(ok).reverse(); lsSet(LC,guest.slice(-120)); }).catch(()=>{}).finally(()=>{ p=null; }); },
+        server=true; at=Date.now(); lsSet(LS,[]); guest=(j.items||[]).map(it=>({k:it.flower,n:String(it.name||''),m:String(it.msg||''),ts:it.ts})).filter(ok).reverse(); lsSet(LC,guest.slice(-120)); }).catch(()=>{}).finally(()=>{ p=null; }); },
     // 꽃 한 송이 꽂기. 서버가 꽃다발을 모르는 예전 버전이면 이 기기에만 저장 (모르는 요청을 방명록에 적어 버리지 않게)
     async add(k,n,m,hp){ if(!server) await this.load(true);
       if(server){ const j=await fetch(U,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({kind:'flower',flower:k,name:n,msg:m,website:hp||''})}).then(r=>r.json()); if(!j||!j.ok){ const e=new Error('fail'); e.code=j&&j.error; throw e; } }
